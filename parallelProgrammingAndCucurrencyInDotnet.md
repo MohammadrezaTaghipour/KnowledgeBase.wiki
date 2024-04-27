@@ -233,6 +233,109 @@ other code and use Process.Kill to terminate the other process.
 Any other thread termination should be handled cooperatively using cancelation.
 
 
+## Handling threading exceptions
+
+It is important to implement comprehensive exception handling in multithreaded applications. If code in managed threads begins to fail silently without any logging or causing the process to terminate, the application can fall into an invalid state. This can also result in degrading performance and unresponsiveness. While this kind of degradation might be noticed quickly for many applications, some services, and other non-GUI-based applications, could continue for some time without any issues being noticed. Adding logging to the exception handlers along with a process to alert users when logs are reporting failures will help to prevent problems with undetected failing threads.
+
+
+## Synchronizing data across threads
+
+Shared data across threads can be one of the primary pain points of multithreaded development if not handled properly. Classes in .NET that have protections in place for threading are said to be thread-safe.
+
+Data in multithreaded applications can be synchronized in several different ways:
+- Synchronized code regions: Only synchronize the block of code that is necessary using the Monitor class or with some help from the .NET compiler
+- Manual synchronization: There are several synchronization primitives in .NET that can be used to manually synchronize data
+- Synchronized context: This is only available in .NET Framework and Xamarin applications
+- System.Collections.Concurrent classes: There are specialized .NET collections to handle concurrency
+
+
+## Synchronizing code regions
+
+- Monitor class: You can surround a block of code that can be accessed by multiple threads with calls to Monitor.Enter and Monitor.Exit:
+
+```cs
+Monitor.Enter(order);
+order.AddDetails(orderDetail);
+Monitor.Exit(order);
+```
+
+- Interlocked class: It provides several methods for performing atomic operations on objects shared across multiple threads.
+
+- lock statement: it can be used to lock access to a block of code to only a single thread. The lock statement is a language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
+
+
+```cs
+var src = Enumerable.Range(1, 10_000);
+long sum = 0;
+Parallel.ForEach(src, n =>
+{
+    // Other code if needed...
+
+    Interlocked.Add(ref sum, n)
+});
+
+// The result IS 50,005,000
+```
+
+The following list of methods is part of the Interlocked class:
+- Add: This adds two integers, replacing the first one with the sum of the two
+- And: This is a bitwise and operation for two integers
+- CompareExchange: This compares two objects for equality and replaces the first if they are equal
+- Decrement: This decrements an integer
+- Exchange: This sets a variable to a new value
+- Increment: This increments an integer
+- Or: This is a bitwise or operation for two integers
+
+### Interlocked.Increment scenario:
+
+```cs
+long sum = 0;
+Parallel.ForEach(src, n =>
+{
+    if (predicate(n))
+    {
+        Interlocked.Increment(ref sum);
+    }
+});
+return sum;
+```
+
+### Interlocked.Exchange scenario
+
+We can use an integer as a flag. If that integer is 1 then we can call the method, but if it is 0 then a different thread is already calling it.
+
+```cs
+Parallel.For(0, load, (i, loop) =>
+{
+    // Other code if needed...
+
+    // Try to set _isSafe to 0 and check the original value.
+    // If the original value is 1 then we can safely call the method.
+    if (Interlocked.Exchange(ref _isSafe, 0) == 1)
+    {
+        DummyDoWork();
+
+        // Remember to set _isSafe back to 1 so that other threads can call the method.
+        Interlocked.Exchange(ref _isSafe, 1);
+    }
+});
+```
+
+## Why is Interlocked so fast?
+
+Not all synchronization constructs are created equal. There are three types of synchronization constructs in .NET.
+
+- User-mode constructs: use special CPU instructions to coordinate threads. If a thread cannot acquire some resource, it will keep spinning in user-mode and waits until that resource becomes available. Because the coordination happen  in hardware, user-mode constructs are very fast. Example: volatile, Interlocked.
+- 
+
+
+**TIP -** There is some built-in compiler support for the lock and Monitor blocks. If an exception is thrown inside one of these blocks, the lock is automatically released. The C# compiler generates a try/finally block around the synchronized code and makes a call to Monitor.Exit in the finally block.
+
+
+
+
+
+
 
 
 
