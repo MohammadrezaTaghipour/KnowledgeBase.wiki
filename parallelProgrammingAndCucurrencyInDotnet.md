@@ -236,9 +236,9 @@ Any other thread termination should be handled cooperatively using cancelation.
 It is important to implement comprehensive exception handling in multithreaded applications. If code in managed threads begins to fail silently without any logging or causing the process to terminate, the application can fall into an invalid state. This can also result in degrading performance and unresponsiveness. While this kind of degradation might be noticed quickly for many applications, some services, and other non-GUI-based applications, could continue for some time without any issues being noticed. Adding logging to the exception handlers along with a process to alert users when logs are reporting failures will help to prevent problems with undetected failing threads.
 
 
-## Synchronizing data across threads
+### Synchronizing data across threads
 
-Shared data across threads can be one of the primary pain points of multithreaded development if not handled properly. Classes in .NET that have protections in place for threading are said to be thread-safe.
+Shared data across threads can be one of the primary pain points of multithreaded development if not handled properly. Classes in .NET that have protections in place for threading are said to be **thread-safe**.
 
 Data in multithreaded applications can be synchronized in several different ways:
 - Synchronized code regions: Only synchronize the block of code that is necessary using the Monitor class or with some help from the .NET compiler
@@ -311,7 +311,7 @@ The following list of methods is part of the Interlocked class:
 - Increment: This increments an integer
 - Or: This is a bitwise or operation for two integers
 
-### Interlocked.Increment scenario
+#### Interlocked.Increment scenario
 
 ```cs
 long sum = 0;
@@ -325,7 +325,7 @@ Parallel.ForEach(src, n =>
 return sum;
 ```
 
-### Interlocked.Exchange scenario
+#### Interlocked.Exchange scenario
 
 We can use an integer as a flag. If that integer is 1 then we can call the method, but if it is 0 then a different thread is already calling it.
 
@@ -346,7 +346,7 @@ Parallel.For(0, load, (i, loop) =>
 });
 ```
 
-## Why is Interlocked so fast?
+### Why is Interlocked so fast?
 
 Not all synchronization constructs are created equal. There are three types of synchronization constructs in .NET.
 
