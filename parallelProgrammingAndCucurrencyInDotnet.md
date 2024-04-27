@@ -267,9 +267,11 @@ lock (x)
 {
     // Your code...
 }
+```
 
 When x is a reference type, the code above is equal to.
 
+```cs
 object __lockObj = x;
 bool __lockWasTaken = false;
 try
@@ -311,7 +313,7 @@ The following list of methods is part of the Interlocked class:
 - Increment: This increments an integer
 - Or: This is a bitwise or operation for two integers
 
-### Interlocked.Increment scenario:
+### Interlocked.Increment scenario
 
 ```cs
 long sum = 0;
