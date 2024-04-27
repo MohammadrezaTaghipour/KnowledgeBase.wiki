@@ -150,7 +150,7 @@ Additionally, it is possible to pass Timeout.Infinite to Thread.Sleep. This will
 
 The exception handler should allow the thread to continue working or clean up any remaining work. If the exception is unhandled, the runtime will catch the exception and stop the thread.
 
-*TIP -* Calling Thread.Interrupt on a running thread will have *no effect* until that thread has been blocked. In fact, if the thread is not currenctly in a wait, sleep or join state, it will be interupted when it next begins to block.
+*TIP -* Calling Thread.Interrupt on a running thread will have *no effect* until that thread has been *blocked*. In fact, if the thread is not currenctly in a *wait, sleep or join* state, it will be interupted when it next begins to block.
 
 *TIP -* *ThreadInteruptedException* is thrown in the interupted thread, but not until the thread blocks. If the thread never blocks, the exception is never thrown, and thus the thread might complete without ever being intrupted.
 
@@ -219,6 +219,23 @@ class StayAwake
 }
 
 ```
+
+
+## Thread.Sleep() vs Thread.SpinWait()
+
+??
+
+
+## Destroying managed threads
+
+Generally, destroying a managed thread is considered an unsafe practice. That is why .NET 6 no longer supports the Thread.Abort method.
+
+If some code needs to be forcibly stopped, it is recommended that you run it in a *separate process* from your
+other code and use Process.Kill to terminate the other process.
+
+Any other thread termination should be handled cooperatively using cancelation.
+
+
 
 
 

@@ -1,2 +1,4 @@
 Variuos ways of destroying Thread in .Net:
-. Let it be destroyed during application termination 
+- Let it be destroyed during application termination 
+- Intrupt it when it's in block state and don't handle the ThreadIntruptedException and let the main thread destroy it
+- 
