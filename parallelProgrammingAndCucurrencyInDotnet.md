@@ -20,21 +20,21 @@ In this chapter, we will cover the following topics:
 
 ## .NET threading basics
 
-A *process* encapsulates all the execution of an application. In .NET, you can think of a process as your .exe or hosted service.
+A **process** encapsulates all the execution of an application. In .NET, you can think of a process as your .exe or hosted service.
 
-*TIP -* Application domains (app domains):
+**TIP -** Application domains (app domains):
 
 
-A *thread* represents a single unit of execution within a process. By default, a .NET application will execute all its logic on a *single thread* (that is, the primary or main thread).
+A *thread** represents a single unit of execution within a process. By default, a .NET application will execute all its logic on a **single thread** (that is, the primary or main thread).
 
 
 ## When should we use multithreading in .NET?
 
 There are multiple factors both internal and external to the application deciding whether to introduce threading to an application. Such factors include:
 - The hardware in terms of resources allocated during deployment
-- Mission-Critical applications need more resource to remain *responsive*
-- Desktop and Mobile application need to keep the user interface (UI) *responsive*
-- Executing long-running tasks in parallel on multiple threads can reduce the overall execution time of the task
+- Mission-Critical applications need more resource to remain **responsive**
+- Desktop and Mobile application need to keep the user interface (UI) **responsive**
+- Executing **long-running tasks in parallel** on multiple threads can reduce the overall execution time of the task
 
 
 ## Background vs Foreground threads
