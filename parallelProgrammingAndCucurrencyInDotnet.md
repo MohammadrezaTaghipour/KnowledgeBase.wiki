@@ -18,7 +18,7 @@ In this chapter, we will cover the following topics:
 • Scheduling and canceling work
 
 
-## .NET threading basics
+### .NET threading basics
 
 A **process** encapsulates all the execution of an application. In .NET, you can think of a process as your .exe or hosted service.
 
@@ -28,7 +28,7 @@ A **process** encapsulates all the execution of an application. In .NET, you can
 A *thread** represents a single unit of execution within a process. By default, a .NET application will execute all its logic on a **single thread** (that is, the primary or main thread).
 
 
-## When should we use multithreading in .NET?
+### When should we use multithreading in .NET?
 
 There are multiple factors both internal and external to the application deciding whether to introduce threading to an application. Such factors include:
 - The hardware in terms of resources allocated during deployment
