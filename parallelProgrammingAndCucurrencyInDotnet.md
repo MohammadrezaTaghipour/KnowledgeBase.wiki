@@ -8,7 +8,7 @@ This part contains the following chapters:
 - Chapter 4, User Interface Responsiveness with Threading
 
 
-# Chapter 1: Managed Threading Concepts
+## Chapter 1: Managed Threading Concepts
 
 In this chapter, we will cover the following topics:
 • .NET threading basics
@@ -249,7 +249,7 @@ Data in multithreaded applications can be synchronized in several different ways
 - System.Collections.Concurrent classes: There are specialized .NET collections to handle concurrency
 
 
-## Synchronizing code regions
+### Synchronizing code regions
 
 - Monitor class: You can surround a block of code that can be accessed by multiple threads with calls to Monitor.Enter and Monitor.Exit:
 
