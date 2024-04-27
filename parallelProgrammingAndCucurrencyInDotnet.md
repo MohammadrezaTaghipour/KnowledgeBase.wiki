@@ -283,6 +283,10 @@ finally
 }
 ```
 
+
+**TIP -** There is some built-in compiler support for the lock and Monitor blocks. If an exception is thrown inside one of these blocks, the lock is automatically released. The C# compiler generates a try/finally block around the synchronized code and makes a call to Monitor.Exit in the finally block.
+
+
 - Interlocked class: It provides several methods for performing atomic operations on objects shared across multiple threads.
 
 ```cs
@@ -350,8 +354,6 @@ Not all synchronization constructs are created equal. There are three types of s
 - Kernel-model constructs: require coordination from the **operating system**. These constructs cause the calling thread to transit between managed code, native user-mode code, and native kernel-mode code. All those contexts switching can greatly affect performance. Example: Semaphore, Mutex.
 - Hybrid constructs: is as fast as user-mode constructs when there is no **contention**, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time. Example: Monitor, SemaphoreSlim, ReaderWriterLockSlim.
 
-
-**TIP -** There is some built-in compiler support for the lock and Monitor blocks. If an exception is thrown inside one of these blocks, the lock is automatically released. The C# compiler generates a try/finally block around the synchronized code and makes a call to Monitor.Exit in the finally block.
 
 
 
