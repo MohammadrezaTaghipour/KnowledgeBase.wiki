@@ -357,7 +357,7 @@ Not all synchronization constructs are created equal. There are three types of s
 - Hybrid constructs: is as fast as user-mode constructs when there is no **contention**, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time. Example: Monitor, SemaphoreSlim, ReaderWriterLockSlim.
 
 
-
+## 
 
 
 
