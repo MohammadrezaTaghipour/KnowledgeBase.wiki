@@ -72,11 +72,9 @@ By default, newly created threads are **foreground** threads. To create a new ba
 
 ### What is managed threading?
 
-In .NET, managed threading is implemented by the System.Threading.Thread *class* that we used in the previous example. The managed execution environment for the current process *monitors* all the threads that have been run as part of the process.
+In .NET, managed threading is implemented by the System.Threading.Thread **class** that we used in the previous example. The managed execution environment for the current process **monitors** all the threads that have been run as part of the process.
 
-
-A managed thread can be uniquely identified using the ManagedThreadId property of the Thread object. This property is an integer that is guaranteed to be unique across all threads and will not change over time regardless of the app domain from which you obtain this value.
-
+A managed thread can be uniquely identified using the **ManagedThreadId** property of the Thread object. This property is an integer that is guaranteed to be unique across all threads and will not change over time regardless of the app domain from which you obtain this value.
 
 The ThreadState property is a read-only property that provides the current execution state of the Thread object. Here is a full list of the ThreadState enum values:
 - Aborted: The thread has been aborted
@@ -92,14 +90,14 @@ to true)
 - WaitSleepJoin: The thread is currently blocked
 
 
-*TIP -* The Thread.IsAlive property is a less specific property that can tell you whether a thread is currently running. It is a boolean property that will return true if the thread has started and has not been stopped or aborted in some way.
+**TIP -** The Thread.IsAlive property is a less specific property that can tell you whether a thread is currently running. It is a boolean property that will return true if the thread has started and has not been stopped or aborted in some way.
 
-*TIP -* Threads also have a Name property that defaults to null if they have never been set. Once a Name property is set on a thread, it cannot be changed. If you attempt to set the Name property of a thread that is not null, it will throw InvalidOperationException.
+**TIP -** Threads also have a Name property that defaults to null if they have never been set. Once a Name property is set on a thread, it cannot be changed. If you attempt to set the Name property of a thread that is not null, it will throw InvalidOperationException.
 
 
-## Creating and destroying threads
+### Creating and destroying threads
 
-### Creating managed threads	
+#### Creating managed threads	
 - Thread(ParameterizedThreadStart)
 - Thread(ThreadStart)
 - Thread(ParameterizedThreadStart, Int32)
@@ -139,7 +137,7 @@ Console.ReadKey();
 ```
 
 
-## Pausing thread execution
+#### Pausing thread execution
 
 Sometimes, it is necessary to pause the execution of a thread. A common real-life example of this is a retry mechanism on a background thread. If you have a method that sends log data to a network resource, but the network is unavailable, you can call Thread.Sleep to wait for a specific interval before trying again. Thread.Sleep is a static method that will block the current thread for the number of milliseconds specified. It is not possible to call Thread.Sleep on a thread other than the current one.
 
@@ -147,9 +145,9 @@ Additionally, it is possible to pass Timeout.Infinite to Thread.Sleep. This will
 
 The exception handler should allow the thread to continue working or clean up any remaining work. If the exception is unhandled, the runtime will catch the exception and stop the thread.
 
-*TIP -* Calling Thread.Interrupt on a running thread will have *no effect* until that thread has been *blocked*. In fact, if the thread is not currenctly in a *wait, sleep or join* state, it will be interupted when it next begins to block.
+**TIP -** Calling Thread.Interrupt on a running thread will have *no effect* until that thread has been *blocked*. In fact, if the thread is not currenctly in a **wait, sleep or join** state, it will be interupted when it next begins to block.
 
-*TIP -* *ThreadInteruptedException* is thrown in the interupted thread, but not until the thread blocks. If the thread never blocks, the exception is never thrown, and thus the thread might complete without ever being intrupted.
+**TIP -** **ThreadInteruptedException** is thrown in the interupted thread, but not until the thread blocks. If the thread never blocks, the exception is never thrown, and thus the thread might complete without ever being intrupted.
 
 ```cs
 using System;
@@ -218,22 +216,22 @@ class StayAwake
 ```
 
 
-## Thread.Sleep() vs Thread.SpinWait()
+#### Thread.Sleep() vs Thread.SpinWait()
 
 ??
 
 
-## Destroying managed threads
+#### Destroying managed threads
 
 Generally, destroying a managed thread is considered an unsafe practice. That is why .NET 6 no longer supports the Thread.Abort method.
 
-If some code needs to be forcibly stopped, it is recommended that you run it in a *separate process* from your
+If some code needs to be forcibly stopped, it is recommended that you run it in a **separate process** from your
 other code and use Process.Kill to terminate the other process.
 
 Any other thread termination should be handled cooperatively using cancelation.
 
 
-## Handling threading exceptions
+### Handling threading exceptions
 
 It is important to implement comprehensive exception handling in multithreaded applications. If code in managed threads begins to fail silently without any logging or causing the process to terminate, the application can fall into an invalid state. This can also result in degrading performance and unresponsiveness. While this kind of degradation might be noticed quickly for many applications, some services, and other non-GUI-based applications, could continue for some time without any issues being noticed. Adding logging to the exception handlers along with a process to alert users when logs are reporting failures will help to prevent problems with undetected failing threads.
 
