@@ -37,13 +37,13 @@ There are multiple factors both internal and external to the application decidin
 - Executing **long-running tasks in parallel** on multiple threads can reduce the overall execution time of the task
 
 
-## Background vs Foreground threads
+### Background vs Foreground threads
 
 Foreground threads are threads that will prevent the managed process from terminating if they are running. If an application is terminated, any running background threads will be stopped so that the process can shut down.
 
-By default, newly created threads are *foreground* threads. To create a new background thread, set the Thread.IsBackground property to true before starting the thread.
+By default, newly created threads are **foreground** threads. To create a new background thread, set the Thread.IsBackground property to true before starting the thread.
 
-*TIP -* Setting the IsBackground property to true is what makes our new thread a background thread. This tells our application that the code executing inside the thread is *not critical* to the application, and the process can terminate without needing to wait for the thread to complete its work. If you set the the IsBackground property to false, the application will no longer terminate app.
+**TIP -** Setting the IsBackground property to true is what makes our new thread a background thread. This tells our application that the code executing inside the thread is **not critical** to the application, and the process can terminate without needing to wait for the thread to complete its work. If you set the the IsBackground property to false, the application will no longer terminate app.
 
 ```cs
 	Console.WriteLine("Hello, World!");
@@ -70,7 +70,7 @@ By default, newly created threads are *foreground* threads. To create a new back
 ```
 
 
-## What is managed threading?
+### What is managed threading?
 
 In .NET, managed threading is implemented by the System.Threading.Thread *class* that we used in the previous example. The managed execution environment for the current process *monitors* all the threads that have been run as part of the process.
 
