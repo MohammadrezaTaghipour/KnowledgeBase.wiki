@@ -259,10 +259,31 @@ order.AddDetails(orderDetail);
 Monitor.Exit(order);
 ```
 
-- Interlocked class: It provides several methods for performing atomic operations on objects shared across multiple threads.
-
 - lock statement: it can be used to lock access to a block of code to only a single thread. The lock statement is a language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
 
+
+```cs
+lock (x)
+{
+    // Your code...
+}
+
+When x is a reference type, the code above is equal to.
+
+object __lockObj = x;
+bool __lockWasTaken = false;
+try
+{
+    System.Threading.Monitor.Enter(__lockObj, ref __lockWasTaken);
+    // Your code...
+}
+finally
+{
+    if (__lockWasTaken) System.Threading.Monitor.Exit(__lockObj);
+}
+```
+
+- Interlocked class: It provides several methods for performing atomic operations on objects shared across multiple threads.
 
 ```cs
 var src = Enumerable.Range(1, 10_000);
