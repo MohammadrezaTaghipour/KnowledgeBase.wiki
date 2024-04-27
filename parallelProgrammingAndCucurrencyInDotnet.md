@@ -269,7 +269,7 @@ lock (x)
 }
 ```
 
-When x is a reference type, the code above is equal to.
+When x is a reference type, the code above is equal to:
 
 ```cs
 object __lockObj = x;
