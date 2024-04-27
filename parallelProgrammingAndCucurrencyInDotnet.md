@@ -1,6 +1,3 @@
-# Parallel Programming and Cuncurrency in .Net
-
-
 
 # Part 1: Introducation to threading in .Net
 
