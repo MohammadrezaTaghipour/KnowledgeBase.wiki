@@ -333,7 +333,7 @@ The FirstChanceException event of the AppDomain class lets you receive a notific
 
 #### Receiving First-Chance Exception Notifications in the Default Application Domain
 
-1- Define an event handler for the FirstChanceException event, using a lambda function, and attach it to the event. In this example, the event handler prints the name of the application domain where the event was handled and the exception's Message property.
+1. Define an event handler for the FirstChanceException event, using a lambda function, and attach it to the event. In this example, the event handler prints the name of the application domain where the event was handled and the exception's Message property.
 
 ```cs
 using System;
