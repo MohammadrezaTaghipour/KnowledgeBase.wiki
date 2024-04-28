@@ -102,6 +102,31 @@ There is not a one-to-one correlation between application domains and threads. T
 Culture, which is represented by a CultureInfo object, is associated with threads. If the culture that is associated with a thread has been explicitly set by using the Thread.CurrentCulture property, it continues to be associated with that thread when the thread crosses application domain boundaries. Otherwise, the culture that is associated with the thread at any given time is determined by the value of the CultureInfo.DefaultThreadCurrentCulture property in the application domain in which the thread is executing.
 
 
+## Using Application Domains
+
+### How to: Create an Application Domain
+
+
+### How to: Unload an Application Domain
+
+
+### How to: Configure an Application Domain
+
+
+
+### Retrieving Setup Information from an Application Domain
+
+
+### How to: Load Assemblies into an Application Domain
+
+
+### Shadow Copying Assemblies
+
+
+### How to: Receive First-Chance Exception Notifications
+
+
+### Resolving Assembly Loads
 
 
 
