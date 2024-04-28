@@ -51,8 +51,27 @@ The isolation provided by application domains has the following benefits:
 **TIP -** You cannot unload individual assemblies or types. Only a complete domain can be unloaded.
 
 
+### Application domains and assemblies
 
+You must load an assembly into an application domain before you can execute the code it contains. Running a typical application causes several assemblies to be loaded into an application domain.
 
+The way an assembly is loaded determines whether its just-in-time (JIT) compiled code can be **shared** by multiple application domains in the process, and whether the assembly can be **unloaded** from the process.
+
+- If an assembly is loaded **domain-neutral**, all application domains that share the same security grant set can share the same JIT-compiled code, which reduces the memory required by the application. **However, the assembly can never be unloaded from the process**.
+
+- If an assembly is not loaded domain-neutral, it must be JIT-compiled **in every application domain** in which it is loaded. However, the assembly can be unloaded from the process by unloading all the application domains in which it is loaded.
+
+The runtime host determines whether to load assemblies as domain-neutral when it loads the runtime into a process. For managed applications, apply the LoaderOptimizationAttribute attribute to the entry-point method for the process, and specify a value from the associated LoaderOptimization enumeration.
+
+There are three options for loading domain-neutral assemblies:
+
+- **LoaderOptimization.SingleDomain:** Loads **no assemblies as domain-neutral**, **except Mscorlib**, which is always loaded domain-neutral. This setting is called single domain because it is commonly used when the host is running only a single application in the process.
+
+- **LoaderOptimization.MultiDomain:** Loads **all assemblies as domain-neutral**. Use this setting when there are multiple application domains in the process, all of which run the same code.
+
+- **LoaderOptimization.MultiDomainHost:** Loads strong-named assemblies as domain-neutral, if they and all their dependencies have been installed in the global assembly cache. Other assemblies are loaded and JIT-compiled separately for each application domain in which they are loaded, and thus can be unloaded from the process. Use this setting when running more than one application in the same process, or if you have a mixture of assemblies that are shared by many application domains and assemblies that need to be unloaded from the process.
+
+**TIP -** So, you always have 3 options: share the JIT-compiled or ability to unload the assebmlies. Otherwise, mixure of both. 
 
 
 
