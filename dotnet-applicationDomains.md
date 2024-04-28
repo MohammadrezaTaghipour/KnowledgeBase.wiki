@@ -79,6 +79,32 @@ There are three options for loading domain-neutral assemblies:
 **TIP -** Assemblies that have been compiled to native code by using the [Ngen.exe (Native Image Generator)](https://learn.microsoft.com/en-us/dotnet/framework/tools/ngen-exe-native-image-generator) can be shared between application domains, if they are loaded domain-neutral the first time they are loaded into a process.
 
 
+**TIP -** JIT-compiled code for the assembly that contains the application entry point is shared only if all its dependencies can be shared.
+
+**TIP -** A domain-neutral assembly can be JIT-compiled more than once. For example, when the security grant sets of two application domains are different, they cannot share the same JIT-compiled code. However, each copy of the JIT-compiled assembly can be shared with other application domains that have the same grant set.
+
+When you decide whether to **load assemblies as domain-neutral**, you must make a tradeoff between **reducing memory** use and other **performance factors**.
+
+- Access to **static data** and **methods** is slower for domain-neutral assemblies because of the need to **isolate assemblies**. Each application domain that accesses the assembly must have a separate copy of the static data, to prevent references to objects in static fields from crossing domain boundaries. As a result, the runtime contains additional logic to direct a caller to the appropriate copy of the static data or method. This extra logic slows down the call.
+
+- All the dependencies of an assembly must be located and loaded when the assembly is loaded domain-neutral, because a dependency that cannot be loaded domain-neutral prevents the assembly from being loaded domain-neutral.
+
+
+### 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
