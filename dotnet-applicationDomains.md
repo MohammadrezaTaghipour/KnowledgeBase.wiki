@@ -480,7 +480,7 @@ Enables access to objects across application domain boundaries in applications t
 
 **Example 1**
 
-The following code example shows the simplest way to execute code in another application domain. The example defines a class named **CreateInstanceWorker** that inherits **MarshalByRefObject**, with a method that displays the name of the application domain in which it is executing. The example creates instances of CreateInstanceWorker in the default application domain and in a new application domain.
+The following code example shows the simplest way to execute code in another application domain. The example defines a class named **Worker** that inherits **MarshalByRefObject**, with a method that displays the name of the application domain in which it is executing. The example creates instances of **CreateInstanceWorker** in the default application domain and in a new application domain.
 
 ```cs
 using System;
@@ -504,8 +504,7 @@ class CreateInstanceAndUnwrapSourceSnippet
         localWorker.PrintDomain();
 
         // Create a new application domain, create an instance
-        // of Worker in the application domain, and execute code
-        // there.
+        // of Worker in the application domain, and execute code there.
         AppDomain ad = AppDomain.CreateDomain("New domain");
         CreateInstanceWorker remoteWorker = (CreateInstanceWorker) ad.CreateInstanceAndUnwrap(
             typeof(CreateInstanceWorker).Assembly.FullName,
@@ -519,7 +518,7 @@ class CreateInstanceAndUnwrapSourceSnippet
 Object is executing in AppDomain "source.exe"
 Object is executing in AppDomain "New domain"
  */
-``
+```
 
 
 
