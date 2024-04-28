@@ -25,6 +25,8 @@ A **process** encapsulates all the execution of an application. In .NET, you can
 **TIP -** Application domains (app domains):
 
 
+
+
 A *thread** represents a single unit of execution within a process. By default, a .NET application will execute all its logic on a **single thread** (that is, the primary or main thread).
 
 
