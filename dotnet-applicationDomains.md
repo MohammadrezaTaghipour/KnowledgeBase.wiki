@@ -287,11 +287,43 @@ public class Asmload0
         myMethod.Invoke(obj, null);
     }
 }
-``
-
+```
 
 
 ### Shadow Copying Assemblies
+
+Shadow copying enables assemblies that are used in an application domain to be **updated without unloading the application domain**. This is particularly useful for applications that must be available continuously, such as ASP.NET sites.
+
+The common language runtime locks an assembly file when the assembly is loaded, so the file cannot be updated until the assembly is unloaded. The only way to unload an assembly from an application domain is by unloading the application domain, so under normal circumstances, an assembly cannot be updated on disk until all the application domains that are using it have been unloaded.
+
+When an application domain is configured to shadow copy files, assemblies from the application path are copied to another location and loaded from that location. The copy is locked, but the original assembly file is unlocked and can be updated.
+
+**TIP -** The only assemblies that can be shadow copied are those stored in the application directory or its subdirectories, specified by the **ApplicationBase** and **PrivateBinPath** properties when the application domain is configured. Assemblies stored in the **global assembly cache** are not shadow copied.
+
+#### Enabling and Using Shadow Copying
+
+You can use the properties of the AppDomainSetup class as follows to configure an application domain for shadow copying:
+
+- Enable shadow copying by setting the **ShadowCopyFiles** property to the string value "true".
+
+By default, this setting causes all assemblies in the application path to be copied to a download cache before they are loaded. This is the same cache maintained by the common language runtime to store files downloaded from other computers, and the common language runtime automatically deletes the files when they are no longer needed.
+
+- Optionally set a custom location for shadow copied files by using the CachePath property and the ApplicationName property.
+
+The base path for the location is formed by concatenating the ApplicationName property to the CachePath property as a subdirectory. Assemblies are shadow copied to subdirectories of this path, not to the base path itself.
+
+**TIP -** If the ApplicationName property is not set, the CachePath property is ignored and the download cache is used. No exception is thrown.
+
+- Optionally limit the assemblies that are shadow copied by using the ShadowCopyDirectories property.
+
+When you enable shadow copying for an application domain, the default is to copy all assemblies in the application path — that is, in the directories specified by the ApplicationBase and PrivateBinPath properties. You can limit the copying to selected directories by creating a string that contains only those directories you want to shadow copy, and assigning the string to the ShadowCopyDirectories property. Separate the directories with semicolons.
+
+#### Startup Performance
+
+When an application domain that uses shadow copying starts, there is a delay while assemblies in the application directory are copied to the shadow copy directory, or verified if they are already in that location. Before the .NET Framework 4, all assemblies were copied to a temporary directory. Each assembly was opened to verify the assembly name, and the strong name was validated. Each assembly was checked to see whether it had been updated more recently than the copy in the shadow copy directory. If so, it was copied to the shadow copy directory. Finally, the temporary copies were discarded.
+
+Beginning with the .NET Framework 4, the default startup behavior is to directly compare the file date and time of each assembly in the application directory with the file date and time of the copy in the **shadow copy directory**. If the assembly has been updated, it is copied by using the same procedure as in earlier versions of the .NET Framework; otherwise, the copy in the shadow copy directory is loaded.
+
 
 
 ### How to: Receive First-Chance Exception Notifications
