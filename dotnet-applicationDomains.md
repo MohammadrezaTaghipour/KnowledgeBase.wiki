@@ -83,16 +83,23 @@ There are three options for loading domain-neutral assemblies:
 
 **TIP -** A domain-neutral assembly can be JIT-compiled more than once. For example, when the security grant sets of two application domains are different, they cannot share the same JIT-compiled code. However, each copy of the JIT-compiled assembly can be shared with other application domains that have the same grant set.
 
-When you decide whether to **load assemblies as domain-neutral**, you must make a tradeoff between **reducing memory** use and other **performance factors**.
+When you decide whether to **load assemblies as domain-neutral**, you must make a tradeoff between **reducing memory use**  and other **performance factors**.
 
 - Access to **static data** and **methods** is slower for domain-neutral assemblies because of the need to **isolate assemblies**. Each application domain that accesses the assembly must have a separate copy of the static data, to prevent references to objects in static fields from crossing domain boundaries. As a result, the runtime contains additional logic to direct a caller to the appropriate copy of the static data or method. This extra logic slows down the call.
 
 - All the dependencies of an assembly must be located and loaded when the assembly is loaded domain-neutral, because a dependency that cannot be loaded domain-neutral prevents the assembly from being loaded domain-neutral.
 
 
-### 
+### Application domains and threads
+
+A **thread** is the operating system construct used by the common language runtime to execute code. At run time, all managed code is loaded into an application domain and is run by one or more managed threads.
+
+There is not a one-to-one correlation between application domains and threads. There is not a one-to-one correlation between application domains and threads. Several threads can execute in a single application domain at any given time, and a particular thread is not confined to a single application domain. That is, threads are free to cross application domain boundaries; a new thread is not created for each application domain.
 
 
+### Application domains and cultures
+
+Culture, which is represented by a CultureInfo object, is associated with threads. If the culture that is associated with a thread has been explicitly set by using the Thread.CurrentCulture property, it continues to be associated with that thread when the thread crosses application domain boundaries. Otherwise, the culture that is associated with the thread at any given time is determined by the value of the CultureInfo.DefaultThreadCurrentCulture property in the application domain in which the thread is executing.
 
 
 
