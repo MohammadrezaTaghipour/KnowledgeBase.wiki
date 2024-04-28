@@ -325,11 +325,33 @@ When an application domain that uses shadow copying starts, there is a delay whi
 Beginning with the .NET Framework 4, the default startup behavior is to directly compare the file date and time of each assembly in the application directory with the file date and time of the copy in the **shadow copy directory**. If the assembly has been updated, it is copied by using the same procedure as in earlier versions of the .NET Framework; otherwise, the copy in the shadow copy directory is loaded.
 
 
-
 ### How to: Receive First-Chance Exception Notifications
 
+The FirstChanceException event of the AppDomain class lets you receive a notification that an exception has been thrown, before the common language runtime has begun searching for exception handlers.
 
+**The event is raised at the application domain level**. A thread of execution can pass through multiple application domains, so an exception that is unhandled in one application domain could be handled in another application domain. The notification occurs in each application domain that has added a handler for the event, until an application domain handles the exception.
 
+#### Receiving First-Chance Exception Notifications in the Default Application Domain
+
+1- Define an event handler for the FirstChanceException event, using a lambda function, and attach it to the event. In this example, the event handler prints the name of the application domain where the event was handled and the exception's Message property.
+
+```cs
+using System;
+using System.Runtime.ExceptionServices;
+
+class Example
+{
+    static void Main()
+    {
+        AppDomain.CurrentDomain.FirstChanceException +=
+            (object source, FirstChanceExceptionEventArgs e) =>
+            {
+                Console.WriteLine("FirstChanceException event raised in {0}: {1}",
+                    AppDomain.CurrentDomain.FriendlyName, e.Exception.Message);
+            };
+    }
+}
+```
 
 
 
