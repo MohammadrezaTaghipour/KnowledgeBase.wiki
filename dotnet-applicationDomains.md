@@ -372,7 +372,28 @@ class Example
 }
 ```
 
+#### To receive first-chance exception notifications in an application domain that you create
 
+```cs
+
+using System;
+using System.Runtime.ExceptionServices;
+
+class Example
+{
+    static void Main()
+    {
+	AppDomain ad = AppDomain.CreateDomain("AD1");
+	ad.FirstChanceException += FirstChanceHandler;
+    }
+
+    static void FirstChanceHandler(object source, FirstChanceExceptionEventArgs e)
+    {
+	Console.WriteLine("FirstChanceException event raised in {0}: {1}",
+        	AppDomain.CurrentDomain.FriendlyName, e.Exception.Message);
+    }
+}
+```
 
 
 
