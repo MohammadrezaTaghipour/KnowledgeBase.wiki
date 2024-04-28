@@ -520,7 +520,47 @@ Object is executing in AppDomain "New domain"
  */
 ```
 
+***TIP -* The assembly that contains Worker must be loaded into both application domains, but it could load other assemblies that would exist only in the new application domain.
 
+
+**Example 2**
+
+The following example demonstrates a class derived from MarshalByRefObject that is used later in remoting.
+
+
+```cs
+using System;
+using System.Runtime.Remoting;
+
+public class SetObjectUriForMarshalTest  {
+
+    class TestClass : MarshalByRefObject {
+    }
+
+    public static void Main()  {
+
+        TestClass obj = new TestClass();
+
+        RemotingServices.SetObjectUriForMarshal(obj, "testUri");
+        RemotingServices.Marshal(obj);
+
+        Console.WriteLine(RemotingServices.GetObjectUri(obj));
+    }
+}
+```
+
+
+Attention that :
+
+- An application domain is a partition in an operating system process where one or more applications reside. Objects in the same application domain communicate directly. Objects in different application domains communicate either by transporting copies of objects across application domain boundaries, or by using a proxy to exchange messages.
+
+- MarshalByRefObject is the base class for objects that communicate across application domain boundaries by exchanging messages using a proxy. Objects that do not inherit from MarshalByRefObject are implicitly marshal by value. When a remote application references a marshal by value object, a copy of the object is passed across application domain boundaries.
+
+- MarshalByRefObject objects are accessed directly within the boundaries of the local application domain. The first time an application in a remote application domain accesses a MarshalByRefObject, a proxy is passed to the remote application. Subsequent calls on the proxy are marshaled back to the object residing in the local application domain.
+
+- Types must inherit from MarshalByRefObject when the type is used across application domain boundaries, and the state of the object must not be copied because the members of the object are not usable outside the application domain where they were created.
+
+- When you derive an object from MarshalByRefObject for use across application domain boundaries, you should not override any of its members, nor should you call its methods directly. The runtime recognizes that classes derived from MarshalByRefObject should be marshaled across app domain boundaries.
 
 
 
