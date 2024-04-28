@@ -74,7 +74,9 @@ There are three options for loading domain-neutral assemblies:
 **TIP -** So, you always have 3 options: share the JIT-compiled or ability to unload the assebmlies. Otherwise, mixure of both. 
 
 
+**TIP -** JIT-compiled code cannot be shared for assemblies loaded into the load-from context, using the LoadFrom method of the Assembly class, or loaded from images using overloads of the Load method that specify byte arrays.
 
+**TIP -** Assemblies that have been compiled to native code by using the [Ngen.exe (Native Image Generator)](https://learn.microsoft.com/en-us/dotnet/framework/tools/ngen-exe-native-image-generator) can be shared between application domains, if they are loaded domain-neutral the first time they are loaded into a process.
 
 
 
