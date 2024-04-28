@@ -125,6 +125,8 @@ class AppDomain1
 }
 ```
 
+**TIP -** The name of the default application domain is the same as the name of the executable.
+
 
 ### How to: Unload an Application Domain
 
@@ -396,6 +398,80 @@ class Example
 ```
 
 
+**Full Example**
+
+```cs
+using System;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+
+class Example
+{
+    static void Main()
+    {
+        // To receive first chance notifications of exceptions in
+        // an application domain, handle the FirstChanceException
+        // event in that application domain.
+        AppDomain ad = AppDomain.CreateDomain("AD1");
+        ad.FirstChanceException += FirstChanceHandler;
+
+        // Create a worker object in the application domain.
+        Worker w = (Worker) ad.CreateInstanceAndUnwrap(
+                                typeof(Worker).Assembly.FullName, "Worker");
+
+        // The worker throws an exception and catches it.
+        w.Thrower(true);
+
+        try
+        {
+            // The worker throws an exception and doesn't catch it.
+            w.Thrower(false);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine("ArgumentException caught in {0}: {1}",
+                AppDomain.CurrentDomain.FriendlyName, ex.Message);
+        }
+    }
+
+    static void FirstChanceHandler(object source, FirstChanceExceptionEventArgs e)
+    {
+        Console.WriteLine("FirstChanceException event raised in {0}: {1}",
+            AppDomain.CurrentDomain.FriendlyName, e.Exception.Message);
+    }
+}
+
+public class Worker : MarshalByRefObject
+{
+    public void Thrower(bool catchException)
+    {
+        if (catchException)
+        {
+            try
+            {
+                throw new ArgumentException("Thrown in " + AppDomain.CurrentDomain.FriendlyName);
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine("ArgumentException caught in {0}: {1}",
+                    AppDomain.CurrentDomain.FriendlyName, ex.Message);
+            }
+        }
+        else
+        {
+            throw new ArgumentException("Thrown in " + AppDomain.CurrentDomain.FriendlyName);
+        }
+    }
+}
+
+/* This example produces output similar to the following:
+
+FirstChanceException event raised in AD1: Thrown in AD1
+ArgumentException caught in AD1: Thrown in AD1
+FirstChanceException event raised in AD1: Thrown in AD1
+ArgumentException caught in Example.exe: Thrown in AD1
+ */
+```
 
 
 
