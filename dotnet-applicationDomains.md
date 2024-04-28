@@ -165,10 +165,91 @@ class AppDomain2
 
 ### How to: Configure an Application Domain
 
+You can provide the common language runtime with configuration information for a new application domain using the AppDomainSetup class. When creating your own application domains, the most important property is **ApplicationBase**.
 
+The ApplicationBase property defines the root directory of the application. When the runtime needs to satisfy a type request, it probes for the assembly containing the type in the directory specified by the ApplicationBase property.
+
+**TIP -** A new application domain inherits only the **ApplicationBase** property of the creator.
+
+```cs
+using System;
+using System.Reflection;
+
+class AppDomain4
+{
+    public static void Main()
+    {
+        // Create application domain setup information.
+        AppDomainSetup domaininfo = new AppDomainSetup();
+        domaininfo.ApplicationBase = "f:\\work\\development\\latest";
+
+        // Create the application domain.
+        AppDomain domain = AppDomain.CreateDomain("MyDomain", null, domaininfo);
+
+        // Write application domain information to the console.
+        Console.WriteLine("Host domain: " + AppDomain.CurrentDomain.FriendlyName);
+        Console.WriteLine("child domain: " + domain.FriendlyName);
+        Console.WriteLine("Application base is: " + domain.SetupInformation.ApplicationBase);
+
+        // Unload the application domain.
+        AppDomain.Unload(domain);
+    }
+}
+```
 
 
 ### Retrieving Setup Information from an Application Domain
+
+``` cs
+using System;
+using System.Reflection;
+
+class AppDomain3
+{
+    public static void Main()
+    {
+        // Create the new application domain.
+        AppDomain domain = AppDomain.CreateDomain("MyDomain", null);
+
+        // Output to the console.
+        Console.WriteLine("Host domain: " + AppDomain.CurrentDomain.FriendlyName);
+        Console.WriteLine("New domain: " + domain.FriendlyName);
+        Console.WriteLine("Application base is: " + domain.BaseDirectory);
+        Console.WriteLine("Relative search path is: " + domain.RelativeSearchPath);
+        Console.WriteLine("Shadow copy files is set to: " + domain.ShadowCopyFiles);
+        AppDomain.Unload(domain);
+    }
+}
+```
+
+``` cs
+using System;
+using System.Reflection;
+
+class AppDomain5
+{
+    public static void Main()
+    {
+        // Application domain setup information.
+        AppDomainSetup domaininfo = new AppDomainSetup();
+        domaininfo.ApplicationBase = "f:\\work\\development\\latest";
+        domaininfo.ConfigurationFile = "f:\\work\\development\\latest\\appdomain5.exe.config";
+
+        // Creates the application domain.
+        AppDomain domain = AppDomain.CreateDomain("MyDomain", null, domaininfo);
+
+        // Write the application domain information to the console.
+        Console.WriteLine("Host domain: " + AppDomain.CurrentDomain.FriendlyName);
+        Console.WriteLine("Child domain: " + domain.FriendlyName);
+        Console.WriteLine();
+        Console.WriteLine("Application base is: " + domain.SetupInformation.ApplicationBase);
+        Console.WriteLine("Configuration file is: " + domain.SetupInformation.ConfigurationFile);
+
+        // Unloads the application domain.
+        AppDomain.Unload(domain);
+    }
+}
+```
 
 
 ### How to: Load Assemblies into an Application Domain
