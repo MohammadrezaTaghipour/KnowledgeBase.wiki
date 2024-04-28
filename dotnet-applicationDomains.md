@@ -29,7 +29,7 @@ Application domains provide an isolation boundary for **security**, **reliabilit
 
 **Type-safe:** Managed code must be passed through a verification process before it can be run (unless the administrator has granted permission to skip the verification). The verification process determines whether the code can attempt to access invalid memory addresses or perform some other action that could cause the process in which it is running to fail to operate properly. Code that passes the verification test is said to be type-safe.
 
-**TIP - ** Type-safe code provide as great a level of isolation as the process boundry, at a much lower performance cost.
+**TIP -** Type-safe code provide as great a level of isolation as the process boundry, at a much lower performance cost.
 
 
 
