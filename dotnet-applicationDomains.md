@@ -32,13 +32,23 @@ Application domains provide an isolation boundary for **security**, **reliabilit
 **TIP -** Type-safe code provide as great a level of isolation as the process boundry, at a much lower performance cost.
 
 
+**Server scalability:** You can run several application domains in a single process with the same level of isolation that would exist in separate processes, but without incurring the additional overhead of making cross-process calls or switching between processes. The ability to run multiple applications within a single process dramatically increases server scalability.
 
+**Security:** Isolating applications is also important for application security. For example, you can run controls from several Web applications in a single browser process in such a way that the controls cannot access each other's **data** and **resources**.
 
+The isolation provided by application domains has the following benefits:
 
+- **Faults** in one application cannot affect other applications. Because type-safe code cannot cause memory faults, using application domains ensures that code running in one domain cannot affect other applications in the process.
 
+- Individual applications can be **stopped** without stopping the entire process. Using application domains enables you to **unload** the code running in a single application.
 
+- Code running in one application cannot directly access code or resources from another application. The common language runtime enforces this isolation by preventing direct calls between objects in different application domains. Objects that pass between domains are either copied or accessed by proxy. If the object is copied, the call to the object is local. That is, both the caller and the object being referenced are in the same application domain. If the object is accessed through a proxy, the call to the object is remote.
 
+- **The behavior of code** is scoped by the application in which it runs. In other words, the application domain provides configuration settings such as application version policies, the location of any remote assemblies it accesses, and information about where to locate assemblies that are loaded into the domain.
 
+- Permissions granted to code can be controlled by the application domain in which the code is running.
+
+**TIP -** You cannot unload individual assemblies or types. Only a complete domain can be unloaded.
 
 
 
