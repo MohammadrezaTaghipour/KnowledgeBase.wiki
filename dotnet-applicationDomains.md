@@ -106,11 +106,65 @@ Culture, which is represented by a CultureInfo object, is associated with thread
 
 ### How to: Create an Application Domain
 
+A common language runtime host creates application domains automatically when they are needed. However, you can create your own application domains and load into them those assemblies that you want to manage personally. You can also create application domains from which you execute code.
+
+```cs
+using System;
+using System.Reflection;
+
+class AppDomain1
+{
+    public static void Main()
+    {
+        Console.WriteLine("Creating new AppDomain.");
+        AppDomain domain = AppDomain.CreateDomain("MyDomain");
+
+        Console.WriteLine("Host domain: " + AppDomain.CurrentDomain.FriendlyName);
+        Console.WriteLine("child domain: " + domain.FriendlyName);
+    }
+}
+```
+
 
 ### How to: Unload an Application Domain
 
+When you have finished using an application domain, unload it using the AppDomain.Unload method. The Unload method **gracefully shuts down the specified application domain**. During the unloading process, no new threads can access the application domain, and all application domain–specific data structures are freed.
+
+If an assembly in the application domain is domain-neutral, data for the assembly remains in memory until the entire process is shut down. There is no mechanism to unload a domain-neutral assembly other than shutting down the entire process. 
+
+```cs
+using System;
+using System.Reflection;
+
+class AppDomain2
+{
+    public static void Main()
+    {
+        Console.WriteLine("Creating new AppDomain.");
+        AppDomain domain = AppDomain.CreateDomain("MyDomain", null);
+
+        Console.WriteLine("Host domain: " + AppDomain.CurrentDomain.FriendlyName);
+        Console.WriteLine("child domain: " + domain.FriendlyName);
+        try
+        {
+            AppDomain.Unload(domain);
+            Console.WriteLine();
+            Console.WriteLine("Host domain: " + AppDomain.CurrentDomain.FriendlyName);
+            // The following statement creates an exception because the domain no longer exists.
+            Console.WriteLine("child domain: " + domain.FriendlyName);
+        }
+        catch (AppDomainUnloadedException e)
+        {
+            Console.WriteLine(e.GetType().FullName);
+            Console.WriteLine("The appdomain MyDomain does not exist.");
+        }
+    }
+}
+```
+
 
 ### How to: Configure an Application Domain
+
 
 
 
@@ -126,7 +180,6 @@ Culture, which is represented by a CultureInfo object, is associated with thread
 ### How to: Receive First-Chance Exception Notifications
 
 
-### Resolving Assembly Loads
 
 
 
