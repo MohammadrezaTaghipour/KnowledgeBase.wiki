@@ -17,6 +17,7 @@ However, if you're creating an application that will host the common language ru
 ## Application Domains
 
 Operating systems and runtime environments typically provide some form of **isolation** between applications. For example, Windows uses **processes** to isolate applications. 
+
 Application domains provide an isolation boundary for **security**, **reliability**, and **versioning**, and for **unloading assemblies**.
 
 
