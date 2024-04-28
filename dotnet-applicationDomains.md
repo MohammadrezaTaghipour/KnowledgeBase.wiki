@@ -347,6 +347,7 @@ class Example
 {
     static void Main()
     {
+	// step 1
         AppDomain.CurrentDomain.FirstChanceException +=
             (object source, FirstChanceExceptionEventArgs e) =>
             {
@@ -354,6 +355,7 @@ class Example
                     AppDomain.CurrentDomain.FriendlyName, e.Exception.Message);
             };
 
+	// step 2
 	try
 	{
     		throw new ArgumentException("Thrown in " + AppDomain.CurrentDomain.FriendlyName);
@@ -363,6 +365,7 @@ class Example
     		Console.WriteLine("ArgumentException caught in {0}: {1}", AppDomain.CurrentDomain.FriendlyName, ex.Message);
 	}
 
+	// step 3
         throw new ArgumentException("Thrown in " + AppDomain.CurrentDomain.FriendlyName);
 
     }
