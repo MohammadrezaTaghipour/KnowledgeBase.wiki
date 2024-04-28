@@ -46,27 +46,26 @@ By default, newly created threads are **foreground** threads. To create a new ba
 **TIP -** Setting the IsBackground property to true is what makes our new thread a background thread. This tells our application that the code executing inside the thread is **not critical** to the application, and the process can terminate without needing to wait for the thread to complete its work. If you set the the IsBackground property to false, the application will no longer terminate app.
 
 ```cs
-	Console.WriteLine("Hello, World!");
-	var bgThread = new Thread(() =>
+Console.WriteLine("Hello, World!");
+var bgThread = new Thread(() =>
+{
+	while (true)
 	{
-		while (true)
-		{
-			bool isNetworkUp = System.Net.NetworkInformation
-			.NetworkInterface.GetIsNetworkAvailable();
-			Console.WriteLine($"Is network available? Answer: {isNetworkUp}");
-			Thread.Sleep(100);
-		}
-	});
-	bgThread.IsBackground = true;
-	bgThread.Start();
-
-	for (int i = 0; i < 10; i++)
-	{
-		Console.WriteLine("Main thread working...");
-		Task.Delay(500);
+		bool isNetworkUp = System.Net.NetworkInformation
+		.NetworkInterface.GetIsNetworkAvailable();
+		Console.WriteLine($"Is network available? Answer: {isNetworkUp}");
+		Thread.Sleep(100);
 	}
-	Console.WriteLine("Done");
-	Console.ReadKey();
+});
+bgThread.IsBackground = true;
+bgThread.Start();
+for (int i = 0; i < 10; i++)
+{
+	Console.WriteLine("Main thread working...");
+	Task.Delay(500);
+}
+Console.WriteLine("Done");
+Console.ReadKey();
 ```
 
 
