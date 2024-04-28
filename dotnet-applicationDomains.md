@@ -254,6 +254,42 @@ class AppDomain5
 
 ### How to: Load Assemblies into an Application Domain
 
+There are several ways to load an assembly into an application domain. The recommended way is to use the static Load method of the System.Reflection.Assembly class. Other ways assemblies can be loaded include:
+
+- The **LoadFrom** method of the **Assembly** class loads an assembly given its file location. Loading assemblies with this method uses a different load context.
+
+- The **ReflectionOnlyLoad** and **ReflectionOnlyLoadFrom** methods load an assembly into the **reflection-only** context. Assemblies loaded into this context can be examined but not executed, allowing the examination of assemblies that target other platforms. 
+
+- Methods such as **CreateInstance** and **CreateInstanceAndUnwrap** of the **AppDomain** class can load assemblies into an application domain.
+
+- The **GetType** method of the **Type** class can load assemblies.
+
+The following code loads an assembly named "example.exe" or "example.dll" into the current application domain, gets a type named Example from the assembly, gets a parameterless method named MethodA for that type, and executes the method.
+
+```cs
+using System;
+using System.Reflection;
+
+public class Asmload0
+{
+    public static void Main()
+    {
+        // Use the file name to load the assembly into the current
+        // application domain.
+        Assembly a = Assembly.Load("example");
+        // Get the type to use.
+        Type myType = a.GetType("Example");
+        // Get the method to call.
+        MethodInfo myMethod = myType.GetMethod("MethodA");
+        // Create an instance.
+        object obj = Activator.CreateInstance(myType);
+        // Execute the method.
+        myMethod.Invoke(obj, null);
+    }
+}
+``
+
+
 
 ### Shadow Copying Assemblies
 
