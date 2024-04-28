@@ -21,6 +21,16 @@ Operating systems and runtime environments typically provide some form of **isol
 Application domains provide an isolation boundary for **security**, **reliability**, and **versioning**, and for **unloading assemblies**.
 
 
+### The benefits of isolating applications
+
+**Process:** Historically, process boundaries have been used to isolate applications running on the same computer. Each application is loaded into a separate process, which isolates the application from other applications running on the same computer.
+
+**Isolation:** The applications are isolated because memory addresses are process-relative; a memory pointer passed from one process to another cannot be used in any meaningful way in the target process. In addition, you cannot make direct calls between two processes. Instead, you must use proxies, which provide a level of indirection.
+
+**Type-safe:** Managed code must be passed through a verification process before it can be run (unless the administrator has granted permission to skip the verification). The verification process determines whether the code can attempt to access invalid memory addresses or perform some other action that could cause the process in which it is running to fail to operate properly. Code that passes the verification test is said to be type-safe.
+
+**TIP - ** Type-safe code provide as great a level of isolation as the process boundry, at a much lower performance cost.
+
 
 
 
