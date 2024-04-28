@@ -10,8 +10,6 @@ However, if you're creating an application that will host the common language ru
 
 - **Application Domains**: Provides a conceptual overview of application domains
 - **Using Application Domains**: Provides examples of creating, configuring, and using application domains
-- **Assemblies in .NET**: Provides a conceptual overview of assemblies
-- **Programming with Assemblies**: Describes how to create, sign, and set attributes on assemblies
 
   
 ## Application Domains
