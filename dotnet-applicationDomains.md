@@ -335,6 +335,10 @@ The FirstChanceException event of the AppDomain class lets you receive a notific
 
 1. Define an event handler for the FirstChanceException event, using a lambda function, and attach it to the event. In this example, the event handler prints the name of the application domain where the event was handled and the exception's Message property.
 
+2. Throw an exception and catch it. Before the runtime locates the exception handler, the FirstChanceException event is raised and displays a message. This message is followed by the message that is displayed by the exception handler.
+
+3. Throw an exception, but do not catch it. Before the runtime looks for an exception handler, the FirstChanceException event is raised and displays a message. There is no exception handler, so the application terminates.
+
 ```cs
 using System;
 using System.Runtime.ExceptionServices;
@@ -349,6 +353,18 @@ class Example
                 Console.WriteLine("FirstChanceException event raised in {0}: {1}",
                     AppDomain.CurrentDomain.FriendlyName, e.Exception.Message);
             };
+
+	try
+	{
+    		throw new ArgumentException("Thrown in " + AppDomain.CurrentDomain.FriendlyName);
+	}
+	catch (ArgumentException ex)
+	{
+    		Console.WriteLine("ArgumentException caught in {0}: {1}", AppDomain.CurrentDomain.FriendlyName, ex.Message);
+	}
+
+        throw new ArgumentException("Thrown in " + AppDomain.CurrentDomain.FriendlyName);
+
     }
 }
 ```
