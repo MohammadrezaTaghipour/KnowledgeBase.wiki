@@ -392,7 +392,7 @@ object when you are finished using it.
 
 **TIP -** Mutex is a synchronization primitive that grants exclusive access to the shared resource to only one thread. If a thread acquires a mutex, the second thread that wants to acquire that mutex is suspended until the first thread releases the mutex.
 
-##### Mutex and thread identity
+**Mutex and thread identity:**
 
 The **Mutex** class enforces thread identity, so a mutex can be released only by the thread that acquired it. By contrast, the **Semaphore** class does not enforce thread identity. A mutex can also be passed across application domain boundaries. 
 
@@ -449,12 +449,111 @@ public class ContactListManager
 ```
 
 
-#### Semaphore and SemaphoreSlim
+#### Semaphore
 
 Limits the number of threads that can access a **resource** or **pool of resources** concurrently.
 
 
+How it works internally:
 
+It is a thin wrapper around the Win32 semaphore object. Win32 semaphores are **counting semaphores**, which can be used to control access to a pool of resources. So, It is a **Kernel-model constructs** that requires coordination from the operating system.
+
+The count on a semaphore is decremented each time a thread enters the semaphore, and incremented when a thread releases the semaphore. When the count is zero, subsequent requests block until other threads release the semaphore. When all threads have released the semaphore, the count is at the maximum value specified when the semaphore was created.
+
+There is no guaranteed order, such as FIFO or LIFO, in which blocked threads enter the semaphore.
+
+
+**Semaphores and Thread Identity:**
+
+The semaphore type do not enforce thread identity on calls to the WaitOne, Wait, Release, and SemaphoreSlim.Release methods. For example, a common usage scenario for semaphores involves a producer thread and a consumer thread, with one thread always incrementing the semaphore count and the other always decrementing it.
+
+
+**Named Semaphores:**
+
+Semaphores are of two types: **local semaphores** and named **system semaphores**. If you create a Semaphore object using a constructor that accepts a name, it is associated with an operating-system semaphore of that name. Named system semaphores are visible throughout the **operating system (At the moment only The Windows operating system allows semaphores to have names.)**, and can be used to synchronize the activities of processes.
+
+A **local semaphore** exists only within your process. It can be used by any thread in your process that has a reference to the local Semaphore object. Each Semaphore object is a separate local semaphore.
+
+
+```cs
+using System;
+using System.Threading;
+
+public class Example
+{
+    // A semaphore that simulates a limited resource pool.
+    //
+    private static Semaphore _pool;
+
+    // A padding interval to make the output more orderly.
+    private static int _padding;
+
+    public static void Main()
+    {
+        // Create a semaphore that can satisfy up to three
+        // concurrent requests. Use an initial count of zero,
+        // so that the entire semaphore count is initially
+        // owned by the main program thread.
+        //
+        _pool = new Semaphore(initialCount: 0, maximumCount: 3);
+
+        // Create and start five numbered threads. 
+        //
+        for(int i = 1; i <= 5; i++)
+        {
+            Thread t = new Thread(new ParameterizedThreadStart(Worker));
+
+            // Start the thread, passing the number.
+            //
+            t.Start(i);
+        }
+
+        // Wait for half a second, to allow all the
+        // threads to start and to block on the semaphore.
+        //
+        Thread.Sleep(500);
+
+        // The main thread starts out holding the entire
+        // semaphore count. Calling Release(3) brings the 
+        // semaphore count back to its maximum value, and
+        // allows the waiting threads to enter the semaphore,
+        // up to three at a time.
+        //
+        Console.WriteLine("Main thread calls Release(3).");
+        _pool.Release(releaseCount: 3);
+
+        Console.WriteLine("Main thread exits.");
+    }
+
+    private static void Worker(object num)
+    {
+        // Each worker thread begins by requesting the
+        // semaphore.
+        Console.WriteLine("Thread {0} begins " +
+            "and waits for the semaphore.", num);
+        _pool.WaitOne();
+
+        // A padding interval to make the output more orderly.
+        int padding = Interlocked.Add(ref _padding, 100);
+
+        Console.WriteLine("Thread {0} enters the semaphore.", num);
+        
+        // The thread's "work" consists of sleeping for 
+        // about a second. Each thread "works" a little 
+        // longer, just to make the output more orderly.
+        //
+        Thread.Sleep(1000 + padding);
+
+        Console.WriteLine("Thread {0} releases the semaphore.", num);
+        Console.WriteLine("Thread {0} previous semaphore count: {1}",
+            num, _pool.Release());
+    }
+}
+```
+
+
+
+#### SemaphoreSlim
 
 
 
