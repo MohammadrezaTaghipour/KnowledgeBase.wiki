@@ -555,12 +555,30 @@ public class Example
 
 #### SemaphoreSlim class
 
+Represents a lightweight alternative to Semaphore that limits the number of threads that can access a **resource** or **pool of resources** concurrently.
 
 
+***How it works internally:*
+
+The SemaphoreSlim is a lightweight alternative to the Semaphore class that **doesn't use Windows kernel** semaphores. SemaphoreSlim relies as much as possible on synchronization primitives provided by the common language runtime (CLR). However, it also provides lazily initialized, kernel-based wait handles as necessary to support waiting on multiple semaphores. So, It is a Hybrid construct that is as fast as user-mode constructs when there is no contention, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time.
+
+Unlike the Semaphore class, the SemaphoreSlim class doesn't support named system semaphores. You can use it as a local semaphore only. The SemaphoreSlim class is the recommended semaphore for synchronization within a single app.
+
+**TIP -** SemaphoreSlim is a class in C# that provides a lightweight alternative to traditional semaphores for managing concurrent access to resources. In this context, synchronization primitives refer to built-in mechanisms in the CLR that allow for synchronization between multiple threads. These primitives include locks, thread-safe collections, and other constructs that help ensure thread safety.
+
+In the case of SemaphoreSlim, it aims to leverage these CLR-provided primitives whenever possible for efficient and reliable synchronization. However, there are situations where kernel-based wait handles are needed to handle more complex scenarios, such as waiting on multiple semaphores concurrently. These wait handles are initialized lazily, meaning they are only created when needed, to minimize overhead and improve performance.
+
+Overall, SemaphoreSlim strikes a balance between using CLR synchronization primitives and implementing additional functionality, like kernel-based wait handles, to provide a versatile and efficient synchronization mechanism for multi-threaded applications.
 
 
-
-
+```cs
+' Enter semaphore by calling one of the Wait or WaitAsync methods.
+SemaphoreSlim.Wait()
+'
+' Execute code protected by the semaphore.
+'
+SemaphoreSlim.Release()
+```
 
 
 
