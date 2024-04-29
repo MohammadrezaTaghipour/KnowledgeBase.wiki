@@ -392,9 +392,9 @@ object when you are finished using it.
 
 **TIP -** Mutex is a synchronization primitive that grants exclusive access to the shared resource to only one thread. If a thread acquires a mutex, the second thread that wants to acquire that mutex is suspended until the first thread releases the mutex.
 
-**Mutex and thread identity:**
+##### Mutex and thread identity
 
-**TIP -** The **Mutex** class enforces thread identity, so a mutex can be released only by the thread that acquired it. By contrast, the **Semaphore** class does not enforce thread identity. A mutex can also be passed across application domain boundaries. 
+The **Mutex** class enforces thread identity, so a mutex can be released only by the thread that acquired it. By contrast, the **Semaphore** class does not enforce thread identity. A mutex can also be passed across application domain boundaries. 
 
 
 **TIP -** The thread that owns a mutex can request the same mutex in repeated calls to WaitOne without blocking its execution. However, the thread must call the ReleaseMutex method the same number of times to release ownership of the mutex. For instance, let's say you have a worker thread that needs to wait for two separate events to occur before continuing. You could use a WaitHandle like ManualResetEvent to block the thread until both events have occurred.
