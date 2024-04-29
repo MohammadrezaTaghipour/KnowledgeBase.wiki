@@ -119,8 +119,8 @@ var bgThread = new Thread((object? data) =>
 		bool isNetworkUp = System.Net.NetworkInformation
 		.NetworkInterface.GetIsNetworkAvailable();
 		Console.WriteLine($"Is network available? Answer: {isNetworkUp}");
-	Thread.Sleep(100);
-	counter++;
+		Thread.Sleep(100);
+		counter++;
 	}
 });
 
