@@ -1,12 +1,11 @@
-
 # Part 1: Introduction to threading in .Net
 
 This part contains the following chapters:
+
 - Chapter 1, Managed Threading Concepts
 - Chapter 2, Evolution of Multithreaded Programming in .NET
 - Chapter 3, Best Practices for Managed Threading
 - Chapter 4, User Interface Responsiveness with Threading
-
 
 ## Chapter 1: Managed Threading Concepts
 
@@ -17,33 +16,39 @@ In this chapter, we will cover the following topics:
 • Synchronizing data across threads
 • Scheduling and canceling work
 
-
 ### .NET threading basics
 
-A **process** encapsulates all the execution of an application. In .NET, you can think of a process as your .exe or hosted service.
+A **process** encapsulates all the execution of an application. In .NET, you can think of a process as your .exe or
+hosted service.
 
-**TIP -** Application domains (app domains): Visit [Programming with Application Domains and Assemblies](https://github.com/MohammadrezaTaghipour/KnowledgeBase/wiki/dotnet-applicationDomains#programming-with-application-domains-and-assemblies)
+**TIP -** Application domains (app domains):
+Visit [Programming with Application Domains and Assemblies](https://github.com/MohammadrezaTaghipour/KnowledgeBase/wiki/dotnet-applicationDomains#programming-with-application-domains-and-assemblies)
 
-
-A *thread** represents a single unit of execution within a process. By default, a .NET application will execute all its logic on a **single thread** (that is, the primary or main thread).
-
+A *thread** represents a single unit of execution within a process. By default, a .NET application will execute all its
+logic on a **single thread** (that is, the primary or main thread).
 
 ### When should we use multithreading in .NET?
 
-There are multiple factors both internal and external to the application deciding whether to introduce threading to an application. Such factors include:
+There are multiple factors both internal and external to the application deciding whether to introduce threading to an
+application. Such factors include:
+
 - The hardware in terms of resources allocated during deployment
 - Mission-Critical applications need more resource to remain **responsive**
 - Desktop and Mobile application need to keep the user interface (UI) **responsive**
 - Executing **long-running tasks in parallel** on multiple threads can reduce the overall execution time of the task
 
-
 ### Background vs Foreground threads
 
-Foreground threads are threads that will prevent the managed process from terminating if they are running. If an application is terminated, any running background threads will be stopped so that the process can shut down.
+Foreground threads are threads that will prevent the managed process from terminating if they are running. If an
+application is terminated, any running background threads will be stopped so that the process can shut down.
 
-By default, newly created threads are **foreground** threads. To create a new background thread, set the Thread.IsBackground property to true before starting the thread.
+By default, newly created threads are **foreground** threads. To create a new background thread, set the
+Thread.IsBackground property to true before starting the thread.
 
-**TIP -** Setting the IsBackground property to true is what makes our new thread a background thread. This tells our application that the code executing inside the thread is **not critical** to the application, and the process can terminate without needing to wait for the thread to complete its work. If you set the the IsBackground property to false, the application will no longer terminate app.
+**TIP -** Setting the IsBackground property to true is what makes our new thread a background thread. This tells our
+application that the code executing inside the thread is **not critical** to the application, and the process can
+terminate without needing to wait for the thread to complete its work. If you set the the IsBackground property to
+false, the application will no longer terminate app.
 
 ```cs
 Console.WriteLine("Hello, World!");
@@ -68,18 +73,23 @@ Console.WriteLine("Done");
 Console.ReadKey();
 ```
 
-
 ### What is managed threading?
 
-In .NET, managed threading is implemented by the System.Threading.Thread **class** that we used in the previous example. The managed execution environment for the current process **monitors** all the threads that have been run as part of the process.
+In .NET, managed threading is implemented by the System.Threading.Thread **class** that we used in the previous example.
+The managed execution environment for the current process **monitors** all the threads that have been run as part of the
+process.
 
-A managed thread can be uniquely identified using the **ManagedThreadId** property of the Thread object. This property is an integer that is guaranteed to be unique across all threads and will not change over time regardless of the app domain from which you obtain this value.
+A managed thread can be uniquely identified using the **ManagedThreadId** property of the Thread object. This property
+is an integer that is guaranteed to be unique across all threads and will not change over time regardless of the app
+domain from which you obtain this value.
 
-The ThreadState property is a read-only property that provides the current execution state of the Thread object. Here is a full list of the ThreadState enum values:
+The ThreadState property is a read-only property that provides the current execution state of the Thread object. Here is
+a full list of the ThreadState enum values:
+
 - Aborted: The thread has been aborted
 - AbortRequested: An abort has been requested but has not yet been completed
 - Background: The thread is running in the background (IsBackground has been set
-to true)
+  to true)
 - Running: The thread is currently running
 - Stopped: The thread has been stopped
 - StopRequested: A stop has been requested but has not yet been completed
@@ -88,21 +98,25 @@ to true)
 - Unstarted: The thread has been created but not yet started
 - WaitSleepJoin: The thread is currently blocked
 
+**TIP -** The Thread.IsAlive property is a less specific property that can tell you whether a thread is currently
+running. It is a boolean property that will return true if the thread has started and has not been stopped or aborted in
+some way.
 
-**TIP -** The Thread.IsAlive property is a less specific property that can tell you whether a thread is currently running. It is a boolean property that will return true if the thread has started and has not been stopped or aborted in some way.
-
-**TIP -** Threads also have a Name property that defaults to null if they have never been set. Once a Name property is set on a thread, it cannot be changed. If you attempt to set the Name property of a thread that is not null, it will throw InvalidOperationException.
-
+**TIP -** Threads also have a Name property that defaults to null if they have never been set. Once a Name property is
+set on a thread, it cannot be changed. If you attempt to set the Name property of a thread that is not null, it will
+throw InvalidOperationException.
 
 ### Creating and destroying threads
 
-#### Creating managed threads	
+#### Creating managed threads
+
 - Thread(ParameterizedThreadStart)
 - Thread(ThreadStart)
 - Thread(ParameterizedThreadStart, Int32)
 - Thread(ThreadStart, Int32)
 
-Our first example used the Thread(ThreadStart) constructor. Let’s look at a version of that code that uses ParameterizedThreadStart to pass a value by limiting the number of iterations of the while loop:
+Our first example used the Thread(ThreadStart) constructor. Let’s look at a version of that code that uses
+ParameterizedThreadStart to pass a value by limiting the number of iterations of the while loop:
 
 ```cs
 Console.WriteLine("Hello, World!");
@@ -135,18 +149,28 @@ Console.WriteLine("Done");
 Console.ReadKey();
 ```
 
-
 #### Pausing thread execution
 
-Sometimes, it is necessary to pause the execution of a thread. A common real-life example of this is a retry mechanism on a background thread. If you have a method that sends log data to a network resource, but the network is unavailable, you can call Thread.Sleep to wait for a specific interval before trying again. Thread.Sleep is a static method that will block the current thread for the number of milliseconds specified. It is not possible to call Thread.Sleep on a thread other than the current one.
+Sometimes, it is necessary to pause the execution of a thread. A common real-life example of this is a retry mechanism
+on a background thread. If you have a method that sends log data to a network resource, but the network is unavailable,
+you can call Thread.Sleep to wait for a specific interval before trying again. Thread.Sleep is a static method that will
+block the current thread for the number of milliseconds specified. It is not possible to call Thread.Sleep on a thread
+other than the current one.
 
-Additionally, it is possible to pass Timeout.Infinite to Thread.Sleep. This will cause the thread to pause until it is interrupted or aborted by another thread or the managed environment. Interrupting a blocked or paused thread is accomplished by calling Thread.Interrupt. When a thread is interrupted, it will receive a ThreadInterruptedException exception.
+Additionally, it is possible to pass Timeout.Infinite to Thread.Sleep. This will cause the thread to pause until it is
+interrupted or aborted by another thread or the managed environment. Interrupting a blocked or paused thread is
+accomplished by calling Thread.Interrupt. When a thread is interrupted, it will receive a ThreadInterruptedException
+exception.
 
-The exception handler should allow the thread to continue working or clean up any remaining work. If the exception is unhandled, the runtime will catch the exception and stop the thread.
+The exception handler should allow the thread to continue working or clean up any remaining work. If the exception is
+unhandled, the runtime will catch the exception and stop the thread.
 
-**TIP -** Calling Thread.Interrupt on a running thread will have *no effect* until that thread has been *blocked*. In fact, if the thread is not currenctly in a **wait, sleep or join** state, it will be interupted when it next begins to block.
+**TIP -** Calling Thread.Interrupt on a running thread will have *no effect* until that thread has been *blocked*. In
+fact, if the thread is not currenctly in a **wait, sleep or join** state, it will be interupted when it next begins to
+block.
 
-**TIP -** **ThreadInteruptedException** is thrown in the interupted thread, but not until the thread blocks. If the thread never blocks, the exception is never thrown, and thus the thread might complete without ever being intrupted.
+**TIP -** **ThreadInteruptedException** is thrown in the interupted thread, but not until the thread blocks. If the
+thread never blocks, the exception is never thrown, and thus the thread might complete without ever being intrupted.
 
 ```cs
 using System;
@@ -214,41 +238,47 @@ class StayAwake
 
 ```
 
-
 #### Thread.Sleep() vs Thread.SpinWait()
 
 ??
 
-
 #### Destroying managed threads
 
-Generally, destroying a managed thread is considered an unsafe practice. That is why .NET 6 no longer supports the Thread.Abort method.
+Generally, destroying a managed thread is considered an unsafe practice. That is why .NET 6 no longer supports the
+Thread.Abort method.
 
 If some code needs to be forcibly stopped, it is recommended that you run it in a **separate process** from your
 other code and use Process.Kill to terminate the other process.
 
 Any other thread termination should be handled cooperatively using cancelation.
 
-
 ### Handling threading exceptions
 
-It is important to implement comprehensive exception handling in multithreaded applications. If code in managed threads begins to fail silently without any logging or causing the process to terminate, the application can fall into an invalid state. This can also result in degrading performance and unresponsiveness. While this kind of degradation might be noticed quickly for many applications, some services, and other non-GUI-based applications, could continue for some time without any issues being noticed. Adding logging to the exception handlers along with a process to alert users when logs are reporting failures will help to prevent problems with undetected failing threads.
-
+It is important to implement comprehensive exception handling in multithreaded applications. If code in managed threads
+begins to fail silently without any logging or causing the process to terminate, the application can fall into an
+invalid state. This can also result in degrading performance and unresponsiveness. While this kind of degradation might
+be noticed quickly for many applications, some services, and other non-GUI-based applications, could continue for some
+time without any issues being noticed. Adding logging to the exception handlers along with a process to alert users when
+logs are reporting failures will help to prevent problems with undetected failing threads.
 
 ### Synchronizing data across threads
 
-Shared data across threads can be one of the primary pain points of multithreaded development if not handled properly. Classes in .NET that have protections in place for threading are said to be **thread-safe**.
+Shared data across threads can be one of the primary pain points of multithreaded development if not handled properly.
+Classes in .NET that have protections in place for threading are said to be **thread-safe**.
 
 Data in multithreaded applications can be synchronized in several different ways:
-- **Synchronized code regions**: Only synchronize the block of code that is necessary using the Monitor class or with some help from the .NET compiler
-- **Manual synchronization**: There are several synchronization primitives in .NET that can be used to manually synchronize data
+
+- **Synchronized code regions**: Only synchronize the block of code that is necessary using the Monitor class or with
+  some help from the .NET compiler
+- **Manual synchronization**: There are several synchronization primitives in .NET that can be used to manually
+  synchronize data
 - **Synchronized context**: This is only available in .NET Framework and Xamarin applications
 - **System.Collections.Concurrent classes**: There are specialized .NET collections to handle concurrency
 
-
 ### Synchronizing code regions
 
-- Monitor class: You can surround a block of code that can be accessed by multiple threads with calls to Monitor.Enter and Monitor.Exit:
+- Monitor class: You can surround a block of code that can be accessed by multiple threads with calls to Monitor.Enter
+  and Monitor.Exit:
 
 ```cs
 Monitor.Enter(order);
@@ -256,8 +286,8 @@ order.AddDetails(orderDetail);
 Monitor.Exit(order);
 ```
 
-- lock statement: it can be used to lock access to a block of code to only a single thread. The lock statement is a language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
-
+- lock statement: it can be used to lock access to a block of code to only a single thread. The lock statement is a
+  language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
 
 ```cs
 lock (x)
@@ -282,11 +312,12 @@ finally
 }
 ```
 
+**TIP -** There is some built-in compiler support for the lock and Monitor blocks. If an exception is thrown inside one
+of these blocks, the lock is automatically released. The C# compiler generates a try/finally block around the
+synchronized code and makes a call to Monitor.Exit in the finally block.
 
-**TIP -** There is some built-in compiler support for the lock and Monitor blocks. If an exception is thrown inside one of these blocks, the lock is automatically released. The C# compiler generates a try/finally block around the synchronized code and makes a call to Monitor.Exit in the finally block.
-
-
-- Interlocked class: It provides several methods for performing atomic operations on objects shared across multiple threads.
+- Interlocked class: It provides several methods for performing atomic operations on objects shared across multiple
+  threads.
 
 ```cs
 var src = Enumerable.Range(1, 10_000);
@@ -302,6 +333,7 @@ Parallel.ForEach(src, n =>
 ```
 
 The following list of methods is part of the Interlocked class:
+
 - Add: This adds two integers, replacing the first one with the sum of the two
 - And: This is a bitwise and operation for two integers
 - CompareExchange: This compares two objects for equality and replaces the first if they are equal
@@ -326,7 +358,8 @@ return sum;
 
 #### Interlocked.Exchange scenario
 
-We can use an integer as a flag. If that integer is 1 then we can call the method, but if it is 0 then a different thread is already calling it.
+We can use an integer as a flag. If that integer is 1 then we can call the method, but if it is 0 then a different
+thread is already calling it.
 
 ```cs
 Parallel.For(0, load, (i, loop) =>
@@ -349,28 +382,61 @@ Parallel.For(0, load, (i, loop) =>
 
 Not all synchronization constructs are created equal. There are three types of synchronization constructs in .NET.
 
-- **User-mode constructs**: use special **CPU instructions** to coordinate threads. If a thread cannot acquire some resource, it will keep spinning in user-mode and waits until that resource becomes available. Because the coordination happen  in **hardware**, user-mode constructs are very fast. Example: volatile, Interlocked.
+- **User-mode constructs**: use special **CPU instructions** to coordinate threads. If a thread cannot acquire some
+  resource, it will keep spinning in user-mode and waits until that resource becomes available. Because the coordination
+  happen in **hardware**, user-mode constructs are very fast. Example: volatile, Interlocked.
 
-- **Kernel-model constructs**: require coordination from the **operating system**. These constructs cause the calling thread to transit between managed code, native user-mode code, and native kernel-mode code. All those contexts switching can greatly affect performance. Example: Semaphore, Mutex.
+- **Kernel-model constructs**: require coordination from the **operating system**. These constructs cause the calling
+  thread to transit between managed code, native user-mode code, and native kernel-mode code. All those contexts
+  switching can greatly affect performance. Example: Semaphore, Mutex.
 
-- **Hybrid constructs**: is as fast as user-mode constructs when there is no **contention**, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time. Example: Monitor, SemaphoreSlim, ReaderWriterLockSlim.
+- **Hybrid constructs**: is as fast as user-mode constructs when there is no **contention**, and only change to
+  kernel-mode when multiple threads are trying to access the same resource at the same time. Example: Monitor,
+  SemaphoreSlim, ReaderWriterLockSlim.
 
+Multiple .NET synchronization primitives derive from the System.Threading.WaitHandle class, which encapsulates a native
+operating system synchronization handle and uses a signaling mechanism for thread interaction. Those classes include:
+
+| Rely on operating system synchronization handles |
+|--------------------------------------------------|
+| System.Threading.Mutex                           |
+| System.Threading.Semaphore                       |
+| System.Threading.EventWaitHandle                 |
+| System.Threading.AutoResetEvent                  |
+| System.Threading.ManualResetEvent                |
+
+Lightweight synchronization types don't rely on underlying operating system handles and typically provide better
+performance. However, they cannot be used for the inter-process synchronization. Use those types for thread
+synchronization within one application.
+
+| Don't Rely on operating system synchronization handles |
+|--------------------------------------------------------|
+| System.Threading.Interlocked                           |
+| System.Threading.Monitor                               |
+| System.Threading.SemaphoreSlim                         |
+| System.Threading.ManualResetEventSlim                  |
+| System.Threading.ReaderWriterLockSlim                  |
+| System.Threading.SpinLock                              |
+| System.Threading.SpinWait                              |
 
 ### Manual synchronization
 
-The use of manual synchronization is common when synchronizing **data** across multiple threads. Some types of data cannot be protected in other ways, such as these: 
+The use of manual synchronization is common when synchronizing **data** across multiple threads. Some types of data
+cannot be protected in other ways, such as these:
 
 - Global **fields**: These are variables that can be accessed globally across the application.
 - Static **fields**: These are static variables in a class.
 - Instance **fields**: These are instance variables in a class.
 
-
-**These fields do not have method bodies**, so there is no way to put a synchronized code region aroun them. With manual synchronization, you can protect all the areas where these objects are used. These regions can be protected with lock statements in C#, but some other synchronization primitives provide access to shared data and can coordinate the interactions between threads on a more **granular level**.
-
+**These fields do not have method bodies**, so there is no way to put a synchronized code region aroun them. With manual
+synchronization, you can protect all the areas where these objects are used. These regions can be protected with lock
+statements in C#, but some other synchronization primitives provide access to shared data and can coordinate the
+interactions between threads on a more **granular level**.
 
 #### Mutex class
 
-The Mutex class is similar to the Monitor class in that it blocks access to a region of code, but it can also provide the ability to **grant access to other processes**.
+The Mutex class is similar to the Monitor class in that it blocks access to a region of code, but it can also provide
+the ability to **grant access to other processes**.
 
 ```cs
 private static Mutex orderMutex = new Mutex();
@@ -390,34 +456,41 @@ orderMutex.WaitOne(500);
 It is important to note that Mutex is a disposable type. You should always call Dispose() on the
 object when you are finished using it.
 
-**TIP -** Mutex is a synchronization primitive that grants exclusive access to the shared resource to only one thread. If a thread acquires a mutex, the second thread that wants to acquire that mutex is suspended until the first thread releases the mutex.
+**TIP -** Mutex is a synchronization primitive that grants exclusive access to the shared resource to only one thread.
+If a thread acquires a mutex, the second thread that wants to acquire that mutex is suspended until the first thread
+releases the mutex.
 
 **Mutex and thread identity:**
 
-The **Mutex** class enforces thread identity, so a mutex can be released only by the thread that acquired it. By contrast, the **Semaphore** class does not enforce thread identity. A mutex can also be passed across application domain boundaries. 
+The **Mutex** class enforces thread identity, so a mutex can be released only by the thread that acquired it. By
+contrast, the **Semaphore** class does not enforce thread identity. A mutex can also be passed across application domain
+boundaries.
 
+**Local and system mutexes:**
 
-**Local and system mutexes:** 
+Mutexes are of two types: local mutexes and named system mutexes. If you create a Mutex object using a constructor that
+accepts a name, it is associated with an operating-system object of that name. Named system mutexes are visible
+throughout the operating system and can be used to synchronize the activities of processes. You can create multiple
+Mutex objects that represent the same named system mutex, and you can use the OpenExisting method to open an existing
+named system mutex.
 
-Mutexes are of two types: local mutexes and named system mutexes. If you create a Mutex object using a constructor that accepts a name, it is associated with an operating-system object of that name. Named system mutexes are visible throughout the operating system and can be used to synchronize the activities of processes. You can create multiple Mutex objects that represent the same named system mutex, and you can use the OpenExisting method to open an existing named system mutex.
+A local mutex exists only within your process. It can be used by any thread in your process that has a reference to the
+local Mutex object. Each Mutex object is a separate local mutex.
 
-A local mutex exists only within your process. It can be used by any thread in your process that has a reference to the local Mutex object. Each Mutex object is a separate local mutex.
+**TIP -** The thread that owns a mutex can request the same mutex in repeated calls to WaitOne without blocking its
+execution. However, the thread must call the ReleaseMutex method the same number of times to release ownership of the
+mutex. For instance, let's say you have a worker thread that needs to wait for two separate events to occur before
+continuing. You could use a WaitHandle like ManualResetEvent to block the thread until both events have occurred.
 
-
-**TIP -** The thread that owns a mutex can request the same mutex in repeated calls to WaitOne without blocking its execution. However, the thread must call the ReleaseMutex method the same number of times to release ownership of the mutex. For instance, let's say you have a worker thread that needs to wait for two separate events to occur before continuing. You could use a WaitHandle like ManualResetEvent to block the thread until both events have occurred.
-
-
-**TIP -** The Mutex class uses more system resources than the Monitor class, but it can be **marshalled** across application domain boundaries.
-
-
-
+**TIP -** The Mutex class uses more system resources than the Monitor class, but it can be **marshalled** across
+application domain boundaries.
 
 #### ReaderWriterLockSlim class
 
 It is referred to as "multiple readers, single writer."
 
-Use it when You don’t want to lock access to the object in the blocks of code that are reading data, but you do want to prevent reading while the object is being updated or simultaneously written.
-
+Use it when You don’t want to lock access to the object in the blocks of code that are reading data, but you do want to
+prevent reading while the object is being updated or simultaneously written.
 
 ```cs
 public class ContactListManager
@@ -460,32 +533,37 @@ public class ContactListManager
 }
 ```
 
-
 #### Semaphore class
 
 Limits the number of threads that can access a **resource** or **pool of resources** concurrently.
 
-
 How it works internally:
 
-It is a thin wrapper around the Win32 semaphore object. Win32 semaphores are **counting semaphores**, which can be used to control access to a pool of resources. So, It is a **Kernel-model construct** that requires coordination from the operating system.
+It is a thin wrapper around the Win32 semaphore object. Win32 semaphores are **counting semaphores**, which can be used
+to control access to a pool of resources. So, It is a **Kernel-model construct** that requires coordination from the
+operating system.
 
-The count on a semaphore is decremented each time a thread enters the semaphore, and incremented when a thread releases the semaphore. When the count is zero, subsequent requests block until other threads release the semaphore. When all threads have released the semaphore, the count is at the maximum value specified when the semaphore was created.
+The count on a semaphore is decremented each time a thread enters the semaphore, and incremented when a thread releases
+the semaphore. When the count is zero, subsequent requests block until other threads release the semaphore. When all
+threads have released the semaphore, the count is at the maximum value specified when the semaphore was created.
 
 There is no guaranteed order, such as FIFO or LIFO, in which blocked threads enter the semaphore.
 
-
 **Semaphores and Thread Identity:**
 
-The semaphore type do not enforce thread identity on calls to the WaitOne, Wait, Release, and SemaphoreSlim.Release methods. For example, a common usage scenario for semaphores involves a producer thread and a consumer thread, with one thread always incrementing the semaphore count and the other always decrementing it.
-
+The semaphore type do not enforce thread identity on calls to the WaitOne, Wait, Release, and SemaphoreSlim.Release
+methods. For example, a common usage scenario for semaphores involves a producer thread and a consumer thread, with one
+thread always incrementing the semaphore count and the other always decrementing it.
 
 **Named Semaphores:**
 
-Semaphores are of two types: **local semaphores** and named **system semaphores**. If you create a Semaphore object using a constructor that accepts a name, it is associated with an operating-system semaphore of that name. Named system semaphores are visible throughout the **operating system (At the moment only The Windows operating system allows semaphores to have names.)**, and can be used to synchronize the activities of processes.
+Semaphores are of two types: **local semaphores** and named **system semaphores**. If you create a Semaphore object
+using a constructor that accepts a name, it is associated with an operating-system semaphore of that name. Named system
+semaphores are visible throughout the **operating system (At the moment only The Windows operating system allows
+semaphores to have names.)**, and can be used to synchronize the activities of processes.
 
-A **local semaphore** exists only within your process. It can be used by any thread in your process that has a reference to the local Semaphore object. Each Semaphore object is a separate local semaphore.
-
+A **local semaphore** exists only within your process. It can be used by any thread in your process that has a reference
+to the local Semaphore object. Each Semaphore object is a separate local semaphore.
 
 ```cs
 using System;
@@ -563,25 +641,35 @@ public class Example
 }
 ```
 
-
-
 #### SemaphoreSlim class
 
-Represents a lightweight alternative to Semaphore that limits the number of threads that can access a **resource** or **pool of resources** concurrently.
-
+Represents a lightweight alternative to Semaphore that limits the number of threads that can access a **resource** or *
+*pool of resources** concurrently.
 
 **How it works internally:**
 
-The SemaphoreSlim is a lightweight alternative to the Semaphore class that **doesn't use Windows kernel** semaphores. SemaphoreSlim relies as much as possible on synchronization primitives provided by the common language runtime (CLR). However, it also provides lazily initialized, kernel-based wait handles as necessary to support waiting on multiple semaphores. So, It is a Hybrid construct that is as fast as user-mode constructs when there is no contention, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time.
+The SemaphoreSlim is a lightweight alternative to the Semaphore class that **doesn't use Windows kernel** semaphores.
+SemaphoreSlim relies as much as possible on synchronization primitives provided by the common language runtime (CLR).
+However, it also provides lazily initialized, kernel-based wait handles as necessary to support waiting on multiple
+semaphores. So, It is a Hybrid construct that is as fast as user-mode constructs when there is no contention, and only
+change to kernel-mode when multiple threads are trying to access the same resource at the same time.
 
-Unlike the Semaphore class, the SemaphoreSlim class doesn't support named system semaphores. You can use it as a local semaphore only. The SemaphoreSlim class is the recommended semaphore for synchronization within a single app.
+Unlike the Semaphore class, the SemaphoreSlim class doesn't support named system semaphores. You can use it as a local
+semaphore only. The SemaphoreSlim class is the recommended semaphore for synchronization within a single app.
 
-**TIP -** SemaphoreSlim is a class in C# that provides a lightweight alternative to traditional semaphores for managing concurrent access to resources. In this context, synchronization primitives refer to built-in mechanisms in the CLR that allow for synchronization between multiple threads. These primitives include locks, thread-safe collections, and other constructs that help ensure thread safety.
+**TIP -** SemaphoreSlim is a class in C# that provides a lightweight alternative to traditional semaphores for managing
+concurrent access to resources. In this context, synchronization primitives refer to built-in mechanisms in the CLR that
+allow for synchronization between multiple threads. These primitives include locks, thread-safe collections, and other
+constructs that help ensure thread safety.
 
-In the case of SemaphoreSlim, it aims to leverage these CLR-provided primitives whenever possible for efficient and reliable synchronization. However, there are situations where kernel-based wait handles are needed to handle more complex scenarios, such as waiting on multiple semaphores concurrently. These wait handles are initialized lazily, meaning they are only created when needed, to minimize overhead and improve performance.
+In the case of SemaphoreSlim, it aims to leverage these CLR-provided primitives whenever possible for efficient and
+reliable synchronization. However, there are situations where kernel-based wait handles are needed to handle more
+complex scenarios, such as waiting on multiple semaphores concurrently. These wait handles are initialized lazily,
+meaning they are only created when needed, to minimize overhead and improve performance.
 
-Overall, SemaphoreSlim strikes a balance between using CLR synchronization primitives and implementing additional functionality, like kernel-based wait handles, to provide a versatile and efficient synchronization mechanism for multi-threaded applications.
-
+Overall, SemaphoreSlim strikes a balance between using CLR synchronization primitives and implementing additional
+functionality, like kernel-based wait handles, to provide a versatile and efficient synchronization mechanism for
+multi-threaded applications.
 
 ```cs
 ' Enter semaphore by calling one of the Wait or WaitAsync methods.
