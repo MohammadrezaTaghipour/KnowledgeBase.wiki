@@ -397,7 +397,19 @@ object when you are finished using it.
 The **Mutex** class enforces thread identity, so a mutex can be released only by the thread that acquired it. By contrast, the **Semaphore** class does not enforce thread identity. A mutex can also be passed across application domain boundaries. 
 
 
+**Local and system mutexes:** 
+
+Mutexes are of two types: local mutexes and named system mutexes. If you create a Mutex object using a constructor that accepts a name, it is associated with an operating-system object of that name. Named system mutexes are visible throughout the operating system and can be used to synchronize the activities of processes. You can create multiple Mutex objects that represent the same named system mutex, and you can use the OpenExisting method to open an existing named system mutex.
+
+A local mutex exists only within your process. It can be used by any thread in your process that has a reference to the local Mutex object. Each Mutex object is a separate local mutex.
+
+
 **TIP -** The thread that owns a mutex can request the same mutex in repeated calls to WaitOne without blocking its execution. However, the thread must call the ReleaseMutex method the same number of times to release ownership of the mutex. For instance, let's say you have a worker thread that needs to wait for two separate events to occur before continuing. You could use a WaitHandle like ManualResetEvent to block the thread until both events have occurred.
+
+
+**TIP -** The Mutex class uses more system resources than the Monitor class, but it can be **marshalled** across application domain boundaries.
+
+
 
 
 #### ReaderWriterLockSlim class
