@@ -366,11 +366,35 @@ The use of manual synchronization is common when synchronizing **data** across m
 **These fields do not have method bodies**, so there is no way to put a synchronized code region aroun them. With manual synchronization, you can protect all the areas where these objects are used. These regions can be protected with lock statements in C#, but some other synchronization primitives provide access to shared data and can coordinate the interactions between threads on a more **granular level**.
 
 
+#### Mutex class
+
+The Mutex class is similar to the Monitor class in that it blocks access to a region of code, but it can also provide the ability to **grant access to other processes**.
+
+```cs
+private static Mutex orderMutex = new Mutex();
+...
+orderMutex.WaitOne();
+order.AddDetails(orderDetail);
+orderMutex.ReleaseMutex();
+...
+```
+
+If you want to enforce a timeout period on the Mutex class, you can call the WaitOne overload with a timeout value:
+
+```cs
+orderMutex.WaitOne(500);
+``
+
+It is important to note that Mutex is a disposable type. You should always call Dispose() on the
+object when you are finished using it.
+
+**TIP -** Mutex is a synchronization primitive that grants exclusive access to the shared resource to only one thread. If a thread acquires a mutex, the second thread that wants to acquire that mutex is suspended until the first thread releases the mutex.
 
 
+**TIP -** The **Mutex** class enforces thread identity, so a mutex can be released only by the thread that acquired it. By contrast, the **Semaphore** class does not enforce thread identity. A mutex can also be passed across application domain boundaries. 
 
 
-
+**TIP -** The thread that owns a mutex can request the same mutex in repeated calls to WaitOne without blocking its execution. However, the thread must call the ReleaseMutex method the same number of times to release ownership of the mutex. For instance, let's say you have a worker thread that needs to wait for two separate events to occur before continuing. You could use a WaitHandle like ManualResetEvent to block the thread until both events have occurred.
 
 
 
