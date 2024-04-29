@@ -558,7 +558,7 @@ public class Example
 Represents a lightweight alternative to Semaphore that limits the number of threads that can access a **resource** or **pool of resources** concurrently.
 
 
-***How it works internally:*
+**How it works internally:**
 
 The SemaphoreSlim is a lightweight alternative to the Semaphore class that **doesn't use Windows kernel** semaphores. SemaphoreSlim relies as much as possible on synchronization primitives provided by the common language runtime (CLR). However, it also provides lazily initialized, kernel-based wait handles as necessary to support waiting on multiple semaphores. So, It is a Hybrid construct that is as fast as user-mode constructs when there is no contention, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time.
 
