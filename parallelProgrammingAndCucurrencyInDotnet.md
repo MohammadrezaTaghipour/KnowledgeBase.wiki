@@ -1,5 +1,5 @@
 
-# Part 1: Introducation to threading in .Net
+# Part 1: Introduction to threading in .Net
 
 This part contains the following chapters:
 - Chapter 1, Managed Threading Concepts
