@@ -354,7 +354,34 @@ Not all synchronization constructs are created equal. There are three types of s
 - Hybrid constructs: is as fast as user-mode constructs when there is no **contention**, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time. Example: Monitor, SemaphoreSlim, ReaderWriterLockSlim.
 
 
-## 
+### Manual synchronization
+
+The use of manual synchronization is common when synchronizing **data** across multiple threads. Some types of data cannot be protected in other ways, such as these: 
+
+- Global **fields**: These are variables that can be accessed globally across the application.
+- Static **fields**: These are static variables in a class.
+- Instance **fields**: These are instance variables in a class.
+
+
+**These fields do not have method bodies**, so there is no way to put a synchronized code region aroun them. With manual synchronization, you can protect all the areas where these objects are used. These regions can be protected with lock statements in C#, but some other synchronization primitives provide access to shared data and can coordinate the interactions between threads on a more **granular level**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
