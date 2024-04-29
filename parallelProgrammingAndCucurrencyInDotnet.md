@@ -383,7 +383,7 @@ If you want to enforce a timeout period on the Mutex class, you can call the Wai
 
 ```cs
 orderMutex.WaitOne(500);
-``
+```
 
 It is important to note that Mutex is a disposable type. You should always call Dispose() on the
 object when you are finished using it.
