@@ -349,9 +349,11 @@ Parallel.For(0, load, (i, loop) =>
 
 Not all synchronization constructs are created equal. There are three types of synchronization constructs in .NET.
 
-- User-mode constructs: use special **CPU instructions** to coordinate threads. If a thread cannot acquire some resource, it will keep spinning in user-mode and waits until that resource becomes available. Because the coordination happen  in **hardware**, user-mode constructs are very fast. Example: volatile, Interlocked.
-- Kernel-model constructs: require coordination from the **operating system**. These constructs cause the calling thread to transit between managed code, native user-mode code, and native kernel-mode code. All those contexts switching can greatly affect performance. Example: Semaphore, Mutex.
-- Hybrid constructs: is as fast as user-mode constructs when there is no **contention**, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time. Example: Monitor, SemaphoreSlim, ReaderWriterLockSlim.
+- **User-mode constructs**: use special **CPU instructions** to coordinate threads. If a thread cannot acquire some resource, it will keep spinning in user-mode and waits until that resource becomes available. Because the coordination happen  in **hardware**, user-mode constructs are very fast. Example: volatile, Interlocked.
+
+- **Kernel-model constructs**: require coordination from the **operating system**. These constructs cause the calling thread to transit between managed code, native user-mode code, and native kernel-mode code. All those contexts switching can greatly affect performance. Example: Semaphore, Mutex.
+
+- **Hybrid constructs**: is as fast as user-mode constructs when there is no **contention**, and only change to kernel-mode when multiple threads are trying to access the same resource at the same time. Example: Monitor, SemaphoreSlim, ReaderWriterLockSlim.
 
 
 ### Manual synchronization
@@ -397,12 +399,53 @@ object when you are finished using it.
 **TIP -** The thread that owns a mutex can request the same mutex in repeated calls to WaitOne without blocking its execution. However, the thread must call the ReleaseMutex method the same number of times to release ownership of the mutex. For instance, let's say you have a worker thread that needs to wait for two separate events to occur before continuing. You could use a WaitHandle like ManualResetEvent to block the thread until both events have occurred.
 
 
+#### ReaderWriterLockSlim class
+
+It is referred to as "multiple readers, single writer."
+
+Use it when You don’t want to lock access to the object in the blocks of code that are reading data, but you do want to prevent reading while the object is being updated or simultaneously written.
 
 
+```cs
+public class ContactListManager
+{
 
+	private readonly List<Contact> contacts;
+	private readonly ReaderWriterLockSlim contactLock =
+	new ReaderWriterLockSlim();
 
+	public ContactListManager(List<Contact> initialContacts)
+	{
+		contacts = initialContacts;
+	}
 
-
+	public void AddContact(Contact newContact)
+	{
+		try
+		{
+			contactLock.EnterWriteLock();
+			contacts.Add(newContact);
+		}
+		finally
+		{
+			contactLock.ExitWriteLock();
+		}
+	}
+	
+	public Contact GetContactByPhoneNumber(stringphoneNumber)
+	{
+		try
+		{	
+			contactLock.EnterReadLock();
+			return contacts.FirstOrDefault(x => x.PhoneNumber == phoneNumber);
+		}
+		finally
+		{
+			contactLock.ExitReadLock();
+		}
+	}
+}
+```
 
 
 
