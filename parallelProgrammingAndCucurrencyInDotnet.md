@@ -750,8 +750,8 @@ public void CheckNetworkStatus2(object data)
     bool finish = false;
     var cancelToken = (CancellationToken)data;
     cancelToken.Register(() => {
-    // Clean up and end pending work
-    finish = true;
+        // Clean up and end pending work
+        finish = true;
     });
     
     while (!finish)
