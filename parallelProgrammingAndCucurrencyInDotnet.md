@@ -1,5 +1,3 @@
-<a href="#bottom">Go to bottom of page</a>
-
 
 # Part 1: Introducation to threading in .Net
 
@@ -588,8 +586,6 @@ SemaphoreSlim.Release()
 
 
 
-
-<p id="bottom">Bottom of page</p>
 
 
 
