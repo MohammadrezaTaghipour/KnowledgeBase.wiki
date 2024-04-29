@@ -680,20 +680,87 @@ SemaphoreSlim.Wait()
 SemaphoreSlim.Release()
 ```
 
+### Scheduling and canceling work
+
+#### Scheduling managed threads
+
+There is no mechanism to tell the operating system to kick off work at specific times or to execute within certain
+intervals.
+
+The process of  scheduling managed threads is simply managed by setting priorities on the threads. To do this, set  the Thread.Priority property to one of the available ThreadPriority values: Highest,  AboveNormal, Normal (default), BelowNormal, or Lowest.
+
+Generally, higher priority threads will execute before those of lower priority. Usually, a thread of  Lowest priority will not execute until all the higher priority threads have been completed. If the
+Lowest priority thread has started and a Normal thread kicks off, the Lowest priority thread  will be suspended so that the Normal thread can be run. These rules are not absolute, but you can  use them as a guide. Most of the time, you will leave the default of Normal for your threads.
+
+When there are multiple threads of the same priority, the operating system will cycle through them,  giving each thread up to a maximum allotment of time before suspending work and moving on to the  next thread of the same priority.
+
+#### Canceling managed threads
+
+important concept to understand about managed threading.
+
+If you have long-running operations running on **foreground** threads, they should support cancellation. There are times when you might want to allow users to cancel the processes through your  application’s UI, or the cancelation might be part of a cleanup process while the **application is closing**.
+
+```csharp
+public class Example
+{
+    public void CheckNetworkStatus(object data)
+    {
+        var cancelToken = (CancellationToken)data;
+        while (!cancelToken.IsCancellationRequested)
+        {
+            bool isNetworkUp = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();
+            Console.WriteLine($"Is network available?
+            Answer: {isNetworkUp}");
+        }
+    }    
+    
+    public static void Main()
+    {
+        var pingThread = new Thread(networkingWork.CheckNetworkStatus);
+        var ctSource = new CancellationTokenSource();
+        pingThread.Start(ctSource.Token);
+        
+        for (int i = 0; i < 10; i++)
+        {
+            Console.WriteLine("Main thread working...");
+            Thread.Sleep(100);
+        }
+        
+        // After the for loop is complete, invoke the Cancel() method, join the thread back to the
+        // main thread, and dispose of the ctSource object. The Join method will block the current
+        // thread and wait for pingThread to complete using this thread:
+        ctSource.Cancel();
+        pingThread.Join();
+        ctSource.Dispose();
+        
+        // Now the network checker application is gracefully canceling the threaded work before listening for
+        // a keystroke to close the application.
+    }
+}
+```
+
+**TIP -** When you have a long-running process on a managed thread, you should check for cancellation as  the code iterates through loops, begins a new step in a process, and at other logical checkpoints in  the process. If the operation uses a timer to periodically perform work, the token should be checked  each time the timer executes.
 
 
+if you have multiple parts of your code that need to listen for  a cancellation request there is another way to **listen for cancellation** is by registering a **delegate** to be invoked when a cancellation  has been requested.
 
+```csharp
+public void CheckNetworkStatus2(object data)
+{
+    bool finish = false;
+    var cancelToken = (CancellationToken)data;
+    cancelToken.Register(() => {
+    // Clean up and end pending work
+    finish = true;
+    });
+    
+    while (!finish)
+    {
+        bool isNetworkUp = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();
+        Console.WriteLine($"Is network available? Answer: {isNetworkUp}");
+    }
+}
+```
 
-
-
-
-
-
-
-
-
-
-
-
-
+A callback method can call several cleanup methods or set another flag that  is monitored throughout the thread. It encapsulates the cleanup operation nicely.
 
