@@ -240,10 +240,10 @@ It is important to implement comprehensive exception handling in multithreaded a
 Shared data across threads can be one of the primary pain points of multithreaded development if not handled properly. Classes in .NET that have protections in place for threading are said to be **thread-safe**.
 
 Data in multithreaded applications can be synchronized in several different ways:
-- Synchronized code regions: Only synchronize the block of code that is necessary using the Monitor class or with some help from the .NET compiler
-- Manual synchronization: There are several synchronization primitives in .NET that can be used to manually synchronize data
-- Synchronized context: This is only available in .NET Framework and Xamarin applications
-- System.Collections.Concurrent classes: There are specialized .NET collections to handle concurrency
+- **Synchronized code regions**: Only synchronize the block of code that is necessary using the Monitor class or with some help from the .NET compiler
+- **Manual synchronization**: There are several synchronization primitives in .NET that can be used to manually synchronize data
+- **Synchronized context**: This is only available in .NET Framework and Xamarin applications
+- **System.Collections.Concurrent classes**: There are specialized .NET collections to handle concurrency
 
 
 ### Synchronizing code regions
