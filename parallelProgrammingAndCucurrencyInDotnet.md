@@ -77,7 +77,10 @@ Console.ReadKey();
 
 In .NET, managed threading is implemented by the System.Threading.Thread **class** that we used in the previous example.
 The managed execution environment for the current process **monitors** all the threads that have been run as part of the
-process.
+process. In fact, In .NET all threads are managed by the execution environment.
+
+**TIP -** **Unmanaged threading** is how threads  are managed when programming in C++ with native Win32 threading elements. It is possible for unmanaged threads to enter a managed process through COM interop or through platform invoke
+(PInvoke) calls from .NET code. If this thread is entering the managed environment for the first time, .NET will create a new Thread object to be managed by the execution environment.
 
 A managed thread can be uniquely identified using the **ManagedThreadId** property of the Thread object. This property
 is an integer that is guaranteed to be unique across all threads and will not change over time regardless of the app
