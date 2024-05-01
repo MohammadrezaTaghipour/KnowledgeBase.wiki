@@ -280,8 +280,9 @@ Data in multithreaded applications can be synchronized in several different ways
 
 ### Synchronizing code regions
 
-- Monitor class: You can surround a block of code that can be accessed by multiple threads with calls to Monitor.Enter
-  and Monitor.Exit:
+#### Monitor class
+
+You can surround a block of code that can be accessed by multiple threads with calls to Monitor.Enter and Monitor.Exit:
 
 ```cs
 Monitor.Enter(order);
@@ -289,8 +290,8 @@ order.AddDetails(orderDetail);
 Monitor.Exit(order);
 ```
 
-- lock statement: it can be used to lock access to a block of code to only a single thread. The lock statement is a
-  language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
+#### lock statement
+It can be used to lock access to a block of code to only a single thread. The lock statement is a language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
 
 ```cs
 lock (x)
@@ -319,8 +320,8 @@ finally
 of these blocks, the lock is automatically released. The C# compiler generates a try/finally block around the
 synchronized code and makes a call to Monitor.Exit in the finally block.
 
-- Interlocked class: It provides several methods for performing atomic operations on objects shared across multiple
-  threads.
+#### Interlocked class
+It provides several methods for performing atomic operations on objects shared across multiple threads.
 
 ```cs
 var src = Enumerable.Range(1, 10_000);
@@ -345,7 +346,7 @@ The following list of methods is part of the Interlocked class:
 - Increment: This increments an integer
 - Or: This is a bitwise or operation for two integers
 
-#### Interlocked.Increment scenario
+##### Interlocked.Increment scenario
 
 ```cs
 long sum = 0;
@@ -359,7 +360,7 @@ Parallel.ForEach(src, n =>
 return sum;
 ```
 
-#### Interlocked.Exchange scenario
+##### Interlocked.Exchange scenario
 
 We can use an integer as a flag. If that integer is 1 then we can call the method, but if it is 0 then a different
 thread is already calling it.
@@ -381,7 +382,7 @@ Parallel.For(0, load, (i, loop) =>
 });
 ```
 
-### Why is Interlocked so fast?
+#### Why is Interlocked so fast?
 
 Not all synchronization constructs are created equal. There are three types of synchronization constructs in .NET.
 
