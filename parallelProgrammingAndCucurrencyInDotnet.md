@@ -382,7 +382,7 @@ Parallel.For(0, load, (i, loop) =>
 });
 ```
 
-#### Why is Interlocked so fast?
+##### Why is Interlocked so fast?
 
 Not all synchronization constructs are created equal. There are three types of synchronization constructs in .NET.
 
