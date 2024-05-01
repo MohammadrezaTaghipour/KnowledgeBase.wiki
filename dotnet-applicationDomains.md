@@ -516,7 +516,7 @@ Object is executing in AppDomain "New domain"
  */
 ```
 
-***TIP -* The assembly that contains Worker must be loaded into both application domains, but it could load other assemblies that would exist only in the new application domain.
+**TIP -** The assembly that contains Worker must be loaded into both application domains, but it could load other assemblies that would exist only in the new application domain.
 
 
 **Example 2**
