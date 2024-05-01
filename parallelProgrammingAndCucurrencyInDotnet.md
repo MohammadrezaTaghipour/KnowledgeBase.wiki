@@ -320,7 +320,7 @@ finally
 of these blocks, the lock is automatically released. The C# compiler generates a try/finally block around the
 synchronized code and makes a call to Monitor.Exit in the finally block.
 
-#### Interlocked class
+#### InterLocked class
 It provides several methods for performing atomic operations on objects shared across multiple threads.
 
 ```cs
