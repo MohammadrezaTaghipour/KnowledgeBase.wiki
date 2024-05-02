@@ -290,6 +290,25 @@ order.AddDetails(orderDetail);
 Monitor.Exit(order);
 ```
 
+**TIP -** Use the Monitor class to lock objects other than strings (that is, reference types other than String), not value types.
+
+If a critical section spans an entire method, the locking facility can be achieved by placing the System.Runtime.CompilerServices.MethodImplAttribute on the method, and specifying the Synchronized value in the constructor of System.Runtime.CompilerServices.MethodImplAttribute. When you use this attribute, the Enter and Exit method calls are not needed. The following code fragment illustrates this pattern:
+
+```csharp
+[MethodImplAttribute(MethodImplOptions.Synchronized)]
+void MethodToLock()
+{
+    // Method implementation.
+}
+```
+
+##### Monitors and wait handles
+
+It is important to note the distinction between the use of the Monitor class and WaitHandle objects.
+
+- The Monitor class is purely managed, fully portable, and might be more efficient in terms of operating-system resource requirements.
+- WaitHandle objects represent operating-system waitable objects, are useful for synchronizing between managed and unmanaged code, and expose some advanced operating-system features like the ability to wait on many objects at once.
+
 #### lock statement
 It can be used to lock access to a block of code to only a single thread. The lock statement is a language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
 
@@ -664,7 +683,7 @@ semaphore only. The SemaphoreSlim class is the recommended semaphore for synchro
 **TIP -** SemaphoreSlim is a class in C# that provides a lightweight alternative to traditional semaphores for managing
 concurrent access to resources. In this context, synchronization primitives refer to built-in mechanisms in the CLR that
 allow for synchronization between multiple threads. These primitives include locks, thread-safe collections, and other
-constructs that help ensure thread safety.
+constructs that help ensure **thread safety**.
 
 In the case of SemaphoreSlim, it aims to leverage these CLR-provided primitives whenever possible for efficient and
 reliable synchronization. However, there are situations where kernel-based wait handles are needed to handle more
