@@ -290,7 +290,7 @@ order.AddDetails(orderDetail);
 Monitor.Exit(order);
 ```
 
-**TIP -** Use the Monitor class to lock objects other than strings (that is, reference types other than String), not value types.
+**TIP -** Use the Monitor class to lock objects other than strings (that is, reference types other than String), not value types or this, System.Type.
 
 If a critical section spans an entire method, the locking facility can be achieved by placing the System.Runtime.CompilerServices.MethodImplAttribute on the method, and specifying the Synchronized value in the constructor of System.Runtime.CompilerServices.MethodImplAttribute. When you use this attribute, the Enter and Exit method calls are not needed. The following code fragment illustrates this pattern:
 
