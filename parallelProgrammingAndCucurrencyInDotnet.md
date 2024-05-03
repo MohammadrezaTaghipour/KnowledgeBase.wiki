@@ -707,7 +707,7 @@ SemaphoreSlim.Release()
 
 The System.Threading.EventWaitHandle class represents a thread synchronization event.
 
-A synchronization event can be either in an unsignaled or signaled state. When the state of an event is unsignaled, a thread that calls the event's WaitOne overload is blocked until an event is signaled. The EventWaitHandle.Set method sets the state of an event to signaled.
+A synchronization event can be either in an **unsignaled** or **signaled** state. When the state of an event is unsignaled, a thread that calls the event's WaitOne overload is blocked until an event is signaled. The EventWaitHandle.Set method sets the state of an event to signaled.
 
 The behavior of an EventWaitHandle that has been signaled depends on its reset mode:
 
