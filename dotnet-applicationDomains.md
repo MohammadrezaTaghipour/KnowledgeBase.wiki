@@ -558,3 +558,10 @@ Attention that :
 
 - When you derive an object from MarshalByRefObject for use across application domain boundaries, you should not override any of its members, nor should you call its methods directly. The runtime recognizes that classes derived from MarshalByRefObject should be marshaled across app domain boundaries.
 
+
+### Note
+
+On .NET Core, the AppDomain implementation is limited by design and does not provide isolation, unloading, or security boundaries. For .NET Core, there is **exactly one** AppDomain. Isolation and unloading are provided through **AssemblyLoadContext**. Security boundaries should be provided by process boundaries and appropriate remoting techniques.
+
+## AssemblyLoadContext
+

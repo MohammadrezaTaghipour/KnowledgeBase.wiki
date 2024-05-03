@@ -787,3 +787,8 @@ public void CheckNetworkStatus2(object data)
 
 A callback method can call several cleanup methods or set another flag that  is monitored throughout the thread. It encapsulates the cleanup operation nicely.
 
+
+
+
+## Chapter 2: Evolution of Multithreaded Programming in .NET
+
