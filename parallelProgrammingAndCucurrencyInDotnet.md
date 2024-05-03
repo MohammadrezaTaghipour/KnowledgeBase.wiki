@@ -972,6 +972,9 @@ class CancelableCountdownEvent
 } //end class
 ```
 
+#### Barrier class
+
+
 ### Scheduling and canceling work
 
 #### Scheduling managed threads
