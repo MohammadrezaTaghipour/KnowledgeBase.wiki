@@ -714,7 +714,7 @@ The behavior of an EventWaitHandle that has been signaled depends on its reset m
 - An EventWaitHandle created with the EventResetMode.AutoReset flag resets automatically after releasing a single waiting thread. It's like a turnstile that allows only one thread through each time it's signaled. The System.Threading.AutoResetEvent class, which derives from EventWaitHandle, represents that behavior.
 - An EventWaitHandle created with the EventResetMode.ManualReset flag remains signaled until its Reset method is called. It's like a gate that is closed until signaled and then stays open until someone closes it. The System.Threading.ManualResetEvent class, which derives from EventWaitHandle, represents that behavior.
 
-##### Named Events
+**Named Events**
 
 The Windows operating system allows event wait handles to have names. A named event is system wide. That is, once the named event is created, it is visible to all threads in all processes. Thus, named events can be used to synchronize the activities of processes as well as threads.
 
@@ -844,6 +844,7 @@ public class Example
     }
 }
 ```
+
 
 
 ### Scheduling and canceling work
