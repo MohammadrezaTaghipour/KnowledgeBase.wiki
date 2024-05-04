@@ -1049,6 +1049,59 @@ class BarrierDemo
 }
 ```
 
+#### SpinWait structure
+
+The System.Threading.SpinWait structure provides support for spin-based waiting. You might want to use it when a thread has to wait for an event to be signaled or a condition to be met, but when the actual wait time is expected to be less than the waiting time required by using a wait handle or by otherwise blocking the thread. 
+
+By using SpinWait, you can specify a short period of time to spin while waiting, and then yield (for example, by waiting or sleeping) only if the condition was not met in the specified time.
+
+```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+class SpinWaitDemo
+{
+    // Demonstrates:
+    //      SpinWait construction
+    //      SpinWait.SpinOnce()
+    //      SpinWait.NextSpinWillYield
+    //      SpinWait.Count
+    static void Main()
+    {
+        bool someBoolean = false;
+        int numYields = 0;
+
+        // First task: SpinWait until someBoolean is set to true
+        Task t1 = Task.Factory.StartNew(() =>
+        {
+            SpinWait sw = new SpinWait();
+            while (!someBoolean)
+            {
+                // The NextSpinWillYield property returns true if
+                // calling sw.SpinOnce() will result in yielding the
+                // processor instead of simply spinning.
+                if (sw.NextSpinWillYield) numYields++;
+                sw.SpinOnce();
+            }
+
+            // As of .NET Framework 4: After some initial spinning, SpinWait.SpinOnce() will yield every time.
+            Console.WriteLine("SpinWait called {0} times, yielded {1} times", sw.Count, numYields);
+        });
+
+        // Second task: Wait 100ms, then set someBoolean to true
+        Task t2 = Task.Factory.StartNew(() =>
+        {
+            Thread.Sleep(100);
+            someBoolean = true;
+        });
+
+        // Wait for tasks to complete
+        Task.WaitAll(t1, t2);
+    }
+}
+```
+
 
 ### Scheduling and canceling work
 
