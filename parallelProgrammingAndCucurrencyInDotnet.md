@@ -243,7 +243,12 @@ class StayAwake
 
 #### Thread.Sleep() vs Thread.SpinWait()
 
-??
+- SpinLock: SpinLock is a synchronization primitive in .NET that allows multiple threads to access a shared resource concurrently while ensuring that only one thread can modify the resource at a time. It uses a spinning loop to wait for the lock to become available, which can be more efficient than other locking mechanisms in cases where the lock is held for a short period of time.
+
+- SpinWait: SpinWait is a utility class in .NET that provides methods for spinning in a loop while waiting for a condition to become true. It is often used in combination with SpinLock to implement efficient spinning loops. SpinWait contains methods such as SpinOnce() and Pause() that can be used to wait for a certain condition to be met before continuing execution.
+
+In summary, SpinLock is a synchronization primitive for managing access to shared resources, while SpinWait is a utility class for implementing spinning loops. Both can be used together to create efficient synchronization mechanisms in multi-threaded applications.
+
 
 #### Destroying managed threads
 
@@ -1102,6 +1107,107 @@ class SpinWaitDemo
 }
 ```
 
+#### SpinLock structure
+
+Provides a mutual exclusion lock primitive where a thread trying to acquire the lock waits in a loop repeatedly checking until the lock becomes available.
+
+SpinLock should only be used after you have been determined that doing so will improve an application's performance. It is also important to note that SpinLock is a value type, for performance reasons. For this reason, you must be very careful not to accidentally copy a SpinLock instance, as the two instances (the original and the copy) would then be completely independent of one another, which would likely lead to erroneous behavior of the application. If a SpinLock instance must be passed around, it should be passed by reference rather than by value.
+
+Do not store SpinLock instances in readonly fields.
+
+```csharp
+class SpinLockDemo2
+{
+    const int N = 100000;
+    static Queue<Data> _queue = new Queue<Data>();
+    static object _lock = new Object();
+    static SpinLock _spinlock = new SpinLock();
+
+    class Data
+    {
+        public string Name { get; set; }
+        public double Number { get; set; }
+    }
+    static void Main(string[] args)
+    {
+
+        // First use a standard lock for comparison purposes.
+        UseLock();
+        _queue.Clear();
+        UseSpinLock();
+
+        Console.WriteLine("Press a key");
+        Console.ReadKey();
+    }
+
+    private static void UpdateWithSpinLock(Data d, int i)
+    {
+        bool lockTaken = false;
+        try
+        {
+            _spinlock.Enter(ref lockTaken);
+            _queue.Enqueue( d );
+        }
+        finally
+        {
+            if (lockTaken) _spinlock.Exit(false);
+        }
+    }
+
+    private static void UseSpinLock()
+    {
+
+          Stopwatch sw = Stopwatch.StartNew();
+
+          Parallel.Invoke(
+                  () => {
+                      for (int i = 0; i < N; i++)
+                      {
+                          UpdateWithSpinLock(new Data() { Name = i.ToString(), Number = i }, i);
+                      }
+                  },
+                  () => {
+                      for (int i = 0; i < N; i++)
+                      {
+                          UpdateWithSpinLock(new Data() { Name = i.ToString(), Number = i }, i);
+                      }
+                  }
+              );
+          sw.Stop();
+          Console.WriteLine("elapsed ms with spinlock: {0}", sw.ElapsedMilliseconds);
+    }
+
+    static void UpdateWithLock(Data d, int i)
+    {
+        lock (_lock)
+        {
+            _queue.Enqueue(d);
+        }
+    }
+
+    private static void UseLock()
+    {
+        Stopwatch sw = Stopwatch.StartNew();
+
+        Parallel.Invoke(
+                () => {
+                    for (int i = 0; i < N; i++)
+                    {
+                        UpdateWithLock(new Data() { Name = i.ToString(), Number = i }, i);
+                    }
+                },
+                () => {
+                    for (int i = 0; i < N; i++)
+                    {
+                        UpdateWithLock(new Data() { Name = i.ToString(), Number = i }, i);
+                    }
+                }
+            );
+        sw.Stop();
+        Console.WriteLine("elapsed ms with lock: {0}", sw.ElapsedMilliseconds);
+    }
+}
+```
 
 ### Scheduling and canceling work
 
