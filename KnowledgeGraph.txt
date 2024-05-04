@@ -59,6 +59,16 @@ CREATE (:Topic {title: '1-2-3-5-2-2 Semaphor & SemaphorSlim class', description:
 
 CREATE (:Topic {title: '1-2-3-5-2-3 ReaderWriterLockSlim class', description: ''})
 
+CREATE (:Topic {title: '1-2-3-5-2-4 EventWaitHandle, AutoResetEvent, ManualResetEvent, and ManualResetEventSlim classes', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2-5 CountdownEvent class', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2-6 Barrier class', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2-7 SpinWait structure', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2-8 SpinLock structure', description: ''})
+
 
 ;
 /////// Relations ////////////////////////////////////////////////////////////////////////
@@ -176,6 +186,29 @@ MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
 MATCH (t2:Topic {title: '1-2-3-5-2-3 ReaderWriterLockSlim class'})
 CREATE (t)-[:Contains_And_Covers]->(t2);
 
+
+
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-4 EventWaitHandle, AutoResetEvent, ManualResetEvent, and ManualResetEventSlim classes'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-5 CountdownEvent class'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-6 Barrier class'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-7 SpinWait structure'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-8 SpinLock structure'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
 
 
 
