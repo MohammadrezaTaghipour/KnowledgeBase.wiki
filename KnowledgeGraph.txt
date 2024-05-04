@@ -1,0 +1,182 @@
+/////// Book ////////////////////////////////////////////////////////////////////////
+
+CREATE (:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#', publishedYear: 2022, description: ''})
+
+;
+/////// Chapter ////////////////////////////////////////////////////////////////////////
+
+CREATE (:Chapter {title: '1- Managed Threading Concepts', description: ''})
+
+
+;
+/////// Topic ////////////////////////////////////////////////////////////////////////
+
+CREATE (:Topic {title: '1 Process', description: ''})
+
+CREATE (:Topic {title: '1-2 Thread', description: ''})
+
+CREATE (:Topic {title: '1-2-1 When to use Multithreading', description: ''})
+
+CREATE (:Topic {title: '1-2-2 Background vs Foreground thread', description: ''})
+
+CREATE (:Topic {title: '1-2-3 Managed Threading', description: ''})
+
+CREATE (:Topic {title: '1-2-3-1 Creating Managed thread', description: ''})
+
+CREATE (:Topic {title: '1-2-3-2 Pausing thread execution', description: ''})
+
+CREATE (:Topic {title: '1-2-3-3 Destroying Managed thread', description: ''})
+
+CREATE (:Topic {title: '1-2-3-4 ThreadState', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5 Synchronization Data accross threads', description: ''})
+
+CREATE (:Topic {title: '1-2-3-6 Handling threading exception', description: ''})
+
+CREATE (:Topic {title: '1-2-3-7 Canceling managed threads', description: ''})
+
+CREATE (:Topic {title: '1-2-3-8 Scheduling managed threads', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-1 Synchronized code regions', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2 Manual sychronization', description: ''})
+
+CREATE (:Topic {title: '1-2-3-7-1 Infinit loop', description: ''})
+
+CREATE (:Topic {title: '1-2-3-7-2 callback', description: ''})
+
+CREATE (:Topic {title: '1-2-3-8-1 ThreadPriority', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-1-1 Monitor class', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-1-2 InterLocked class', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-1-3 Lock statement', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2-1 Mutex class', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2-2 Semaphor & SemaphorSlim class', description: ''})
+
+CREATE (:Topic {title: '1-2-3-5-2-3 ReaderWriterLockSlim class', description: ''})
+
+
+;
+/////// Relations ////////////////////////////////////////////////////////////////////////
+
+MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
+MATCH (c:Chapter {title: '1- Managed Threading Concepts'})
+CREATE (b)-[:Contains_And_Covers]->(c);
+
+MATCH (c:Chapter {title: '1- Managed Threading Concepts'})
+MATCH (t:Topic {title: '1 Process'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+
+MATCH (t:Topic {title: '1 Process'})
+MATCH (t2:Topic {title: '1-2 Thread'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2 Thread'})
+MATCH (t2:Topic {title: '1-2-1 When to use Multithreading'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2 Thread'})
+MATCH (t2:Topic {title: '1-2-2 Background vs Foreground thread'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2 Thread'})
+MATCH (t2:Topic {title: '1-2-3 Managed Threading'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-1 Creating Managed thread'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-2 Pausing thread execution'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-3 Destroying Managed thread'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-4 ThreadState'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-5 Synchronization Data accross threads'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-6 Handling threading exception'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-7 Canceling managed threads'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3 Managed Threading'})
+MATCH (t2:Topic {title: '1-2-3-8 Scheduling managed threads'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (t:Topic {title: '1-2-3-5 Synchronization Data accross threads'})
+MATCH (t2:Topic {title: '1-2-3-5-1 Synchronized code regions'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5 Synchronization Data accross threads'})
+MATCH (t2:Topic {title: '1-2-3-5-2 Manual sychronization'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (t:Topic {title: '1-2-3-7 Canceling managed threads'})
+MATCH (t2:Topic {title: '1-2-3-7-1 Infinit loop'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-7 Canceling managed threads'})
+MATCH (t2:Topic {title: '1-2-3-7-2 callback'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (t:Topic {title: '1-2-3-8 Scheduling managed threads'})
+MATCH (t2:Topic {title: '1-2-3-8-1 ThreadPriority'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (t:Topic {title: '1-2-3-5-1 Synchronized code regions'})
+MATCH (t2:Topic {title: '1-2-3-5-1-1 Monitor class'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5-1 Synchronized code regions'})
+MATCH (t2:Topic {title: '1-2-3-5-1-2 InterLocked class'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5-1 Synchronized code regions'})
+MATCH (t2:Topic {title: '1-2-3-5-1-3 Lock statement'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-1 Mutex class'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-2 Semaphor & SemaphorSlim class'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
+MATCH (t2:Topic {title: '1-2-3-5-2-3 ReaderWriterLockSlim class'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+
+
