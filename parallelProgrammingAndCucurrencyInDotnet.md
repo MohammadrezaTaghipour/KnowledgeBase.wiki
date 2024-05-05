@@ -1608,7 +1608,16 @@ Most likely to use methods:
 - TryPeek(T): returns an element that is at the top of the ConcurrentStack<T> but does not remove it from the ConcurrentStack<T>.
 - TryPopRange(T[]): and PushRange methods provide efficient pushing and popping of multiple elements in a single operation.
 
-####  
+
+#### BlockingCollection<T>
+BlockingCollection<T> is a thread-safe collection of objects that implements several interfaces, including IProducerConsumerCollection<T>. The IProducerConsumerCollection<T> interface provides a set of members intended to support applications that need to implement the **producer/consumer pattern**.
+
+Most likely to use methods:
+- Add(T), TryAdd(T): Adds the item to the BlockingCollection<T>.
+- CompleteAdding(): Marks the BlockingCollection<T> instances as not accepting any more additions.
+- Take(), TryTake(T): Removes an item from the BlockingCollection<T>.
+
+
 
 
 
