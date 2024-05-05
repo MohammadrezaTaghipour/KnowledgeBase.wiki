@@ -1444,10 +1444,13 @@ public class TimerSample
 
 ##### System.Threading.Timer
 
+After instantiating the timer, it will immediately start. There is no Enabled property to start or stop this timer. When you are done with it, you should dispose of it with either the Dispose method or the DisposeAsync method.
 
 ```csharp
 public class TimerSample
 {
+    private System.Threading.Timer? _timer;
+    
     private void InitializeTimer()
     {
         var updater = new MessageUpdater();
@@ -1477,16 +1480,14 @@ public class TimerSample
     {
         internal void Update(int messageCount)
         {
-            Debug.WriteLine($"You have {messageCount} new
-            messages!");
+            Debug.WriteLine($"You have {messageCount} new messages!");
         }
     }
     
     private void TimerFired(object? state)
     {
         int messageCount = CheckForNewMessageCount();
-        if (messageCount > 0 &&
-            state is MessageUpdater updater)
+        if (messageCount > 0 && state is MessageUpdater updater)
         {
             updater.Update(messageCount);
         }
@@ -1495,6 +1496,10 @@ public class TimerSample
     
 }
 ```
+
+**Timers.Timer vs Threading.Timer**
+
+The two timers serve similar purposes; however, most of the time, you will want to use System.Threading.Timer to leverage its **async nature**. However, if you need to frequently stop and start  your timer processes, the System.Timers.Timer class is a better choice.
 
 
 
