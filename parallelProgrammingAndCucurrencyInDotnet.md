@@ -1299,3 +1299,70 @@ A callback method can call several cleanup methods or set another flag that  is 
 
 ## Chapter 2: Evolution of Multithreaded Programming in .NET
 
+In this chapter, you will learn about the following:
+- .NET threading through the years
+- Beyond threading basics
+- Introduction to parallelism
+- Introduction to concurrency
+- Basics of async and await
+- Choosing the right path forward
+
+### .NET threading through the years
+
+**C# 1  and .Net framework 1**
+
+Working with threads in .NET and C# has undergone much evolution since .NET Framework 1.0
+and C# 1.0 were introduced in 2002. Most of the concepts discussed in Chapter 1, regarding the
+System.Threading.Thread objects have been available since those early days of .NET. While
+the Thread object is still available in .NET 6 and can be useful for simple scenarios, there are more
+elegant and modern solutions that are available today.
+
+
+**C# 4 and .NET Framework 4.0**
+
+- Thread-safe collections: This collection was added to the System.Collections. Concurrent namespace to provide safe access to collections of data in multithreaded code.
+
+- Parallel class: This provided support for parallel loops via Parallel.For and Parallel.ForEach and for invoking parallel operations with Parallel.Invoke.
+
+- Parallel LINQ (PLINQ): This exposed a parallel implementation of the LINQ operations with extensions such as AsParallel, WithCancellation, and WithDegreeOfParallelism.
+
+
+**C# 5 and 6 and .NET Framework 4.5.x**
+
+- Asynchronous programming with async and await keywords. The centerpiece of the TPL was the Task class in the new System.Threading.Tasks namespace.
+
+- Async debugging features to the **Call Stack** and **Tasks** windows in Visual Studio 2013.
+
+
+**C# 6**
+
+- Ability for developers to await asynchronous operations in the **catch** and **finally** blocks of exception handlers
+
+
+**C# 7.x and .NET Core 2.0**
+
+- ValueTask and ValueTask<TResult> types. A [ValueTask](https://devblogs.microsoft.com/dotnet/understanding-the-whys-whats-and-whens-of-valuetask/) type is a structure that wraps a Task or an IValueTaskSource instance and includes some additional fields.
+- **Discard** in C# is represented by a single underscore character (_) to replace an intentionally unused variable.
+- the ability to declare the Main method of a class as async.
+
+
+**C# 8 and .Net Core 3**
+
+- async stream feature. As the name implies, async streams allow developers to use the new IAsyncEnumerable type to provide a streaming source of asynchronous data.
+- [System.IAsyncDisposable](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-disposeasync#implement-both-dispose-and-async-dispose-patterns) interface.
+
+
+**C# 10 and .NET 6**
+
+- The ability of System.Text.Json to serialize and deserialize an IAsyncEnumerable type.
+- Updated templates to use async Main method.
+
+
+
+
+
+
+
+
+
+

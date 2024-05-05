@@ -7,9 +7,11 @@ CREATE (:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 
 
 CREATE (:Chapter {title: '1- Managed Threading Concepts', description: ''})
 
+CREATE (:Chapter {title: '2- Evolution of Multithreaded Programming in .NET', description: ''})
+
 
 ;
-/////// Topic ////////////////////////////////////////////////////////////////////////
+/////// Topic (Chapter 1) ////////////////////////////////////////////////////////////////////////
 
 CREATE (:Topic {title: '1 Process', description: ''})
 
@@ -209,6 +211,25 @@ CREATE (t)-[:Contains_And_Covers]->(t2);
 MATCH (t:Topic {title: '1-2-3-5-2 Manual sychronization'})
 MATCH (t2:Topic {title: '1-2-3-5-2-8 SpinLock structure'})
 CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+
+;
+/////// Topic (Chapter 2) ////////////////////////////////////////////////////////////////////////
+
+CREATE (:Topic {title: '2-1 ', description: ''})
+
+
+
+
+
+
+
+
+
+
+
 
 
 
