@@ -1820,7 +1820,7 @@ public class Example
 //    22,000,000 random numbers were generated.
 ```
 
-##### Working with singletons
+#### Working with singletons
 A singleton presents the same challenges as a static class. All shared data should be protected by locks if they can be accessed concurrently by managed threads.
 
 
