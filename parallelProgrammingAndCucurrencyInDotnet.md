@@ -1628,11 +1628,59 @@ Most likely to use methods:
 - GetOrAdd: This method will add an item if the key does not already exist. If it does exist, the existing value is returned.
 
 
+### Basics of async and await
+async/await and the TPL have become an integral part of building robust, scalable .NET applications. You might be wondering why it is so important to adopt async programming in your applications.
 
+**Understanding the async keyword**
+- If you’re writing server-side code on a web server, using async allows the server to handle additional requests while your code is awaiting a long-running operation.
+- On a client application, freeing the UI thread to perform other operations with async code allows your UI to remain responsive to users.
+- in .NET is that many third-party and open source libraries are using async/await. Even .NET itself is exposing more APIs as async in every release, especially those involving IO operations: networking, file, and database access.
 
+```csharp
 
+public class Main
+{
+    internal async Task CheckNetworkStatusAsync()
+    {
+        Task t = NetworkCheckInternalAsync();
+        for (int i = 0; i < 8; i++)
+        {
+            Console.WriteLine("Top level method
+            working...");
+            await Task.Delay(500);
+        }
 
+        await t;
+    }
 
+    private async Task NetworkCheckInternalAsync()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            bool isNetworkUp = System.Net.NetworkInformation.NetworkInterface
+                .GetIsNetworkAvailable();
+            Console.WriteLine($"Is network available?
+            Answer:
+            {
+                isNetworkUp
+            }
+            ");
+            await Task.Delay(100);
+        }
+    }
+
+    public static void MainAsync()
+    {
+        using AsyncConsoleExample ;
+        Console.WriteLine("Hello, async!");
+        var networkHelper = new NetworkHelper();
+        await networkHelper.CheckNetworkStatusAsync();
+        Console.WriteLine("Main method complete.");
+        Console.ReadKey();
+    }
+}
+```
+**TIP -** Using and awaiting Task.Delay will ensure that no code after this point will execute until the awaited method has been completed. However, during this time, the active thread can be released to perform other work elsewhere.
 
 
 
