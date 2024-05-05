@@ -1548,19 +1548,57 @@ internal class ParallelInvokeExample
 
 ```
 
+#### Using Parallel.ForEach
+
+```csharp
+internal void ExecuteParallelForEach(IList<int> numbers)
+{
+    Parallel.ForEach(numbers, number =>
+    {
+        bool timeContainsNumber = DateTime.Now.ToLongTimeString().Contains(number.ToString());
+        if (timeContainsNumber)
+        {
+            Console.WriteLine($"The current time contains number {number}. Thread id: {Thread.CurrentThread.ManagedThreadId}");
+        }
+        else
+        {
+            Console.WriteLine($"The current time does not contain number {number}. Thread id: {Thread.CurrentThread.ManagedThreadId}");
+        }
+    });
+}
+```
+
+**TIP -** when introducing any parallelism into a code base, you must be sure that the code being invoked is thread-safe.
 
 
+### Introduction to concurrency
+We will use the term concurrency when discussing patterns to follow when designing for managed threading. Additionally, we will discuss concurrency in the context of the concurrent collections that were introduced to .NET developers in .NET Framework 4.0.
 
+.NET has several collections that have been created with thread safety built-in. These collections can all be found in the System.Collections.Concurrent namespace.
 
+#### ConcurrentBag<T>
+Whenever the ordering of items is not requirement, it excellent thread-safe replacement for any IEnumerable<T> instances. 
 
+Duplicate values are allowed, as are null values when T is a nullable type.
 
+Internally, ConcurrentBag<T> stores **a linked list of items for each thread adding items**. As items are taken or peeked at from the collection, priority will be given to the internal list, which had
+items added by the current thread. Let’s suppose thread 1 adds items A, B, and C and thread 2 adds items D, E, F, and G. If thread 1 calls TryPeek or TryTake four times, ConcurrentBag<T>will get items from the A, B, and C list first before taking items from the linked list containing items from thread 2.
 
+Most likely to use methods:
+- Add(T): This adds an object to the bag.
+- TryPeek(out T): This tries to fetch a value from the bag with an out parameter but does not remove that item.
+- TryTake(out T): This attempts to fetch a value from the bag with an out parameter and removes it.
 
+#### ConcurrentQueue<T>
 
+The .NET ConcurrentQueue<T> collection is similar in implementation to its thread-unsafe counterpart, Queue<T>. As such, it makes a great replacement for Queue<T> when managed threading is introduced to an existing code base. ConcurrentQueue<T> is a strongly typed list of objects that enforces first in, first out (FIFO) logic, which is the definition of a queue.
 
+Most likely to use methods:
+- Enqueue(T): This adds a new object to the queue.
+- TryPeek(out T): This attempts to get the object at the front of the queue without removing it. 
+- TryDequeue(out T): This tries to get the object at the front of the queue and removes it.
 
-
-
+**TIP -** **FIFO logic** is commonly seen in the manufacturing industry and in warehouse management software. When working with perishable goods, it is important to use your oldest raw materials first. Therefore, those pallets of goods that were the first to be put into the warehouse should be the first to be pulled when a pallet of that type is requested by the system.
 
 
 
