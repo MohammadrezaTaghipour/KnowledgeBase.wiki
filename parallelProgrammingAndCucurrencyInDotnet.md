@@ -1614,8 +1614,8 @@ BlockingCollection<T> is a thread-safe collection of objects that implements sev
 
 Most likely to use methods:
 - Add(T), TryAdd(T): Adds the item to the BlockingCollection<T>.
-- CompleteAdding(): Marks the BlockingCollection<T> instances as not accepting any more additions.
-- Take(), TryTake(T): Removes an item from the BlockingCollection<T>.
+- CompleteAdding(): Once this method is called, no more items can be added to the collection with the Add or TryAdd methods.
+- Take(), TryTake(T): Items are removed from BlockingCollection<T> by a consumer process with the Take or TryTake methods.
 
 
 
