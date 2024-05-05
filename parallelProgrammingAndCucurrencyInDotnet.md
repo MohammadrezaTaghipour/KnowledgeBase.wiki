@@ -1358,9 +1358,143 @@ elegant and modern solutions that are available today.
 - Updated templates to use async Main method.
 
 
+### Beyond threading basics
+
+#### Managed thread pool
+The ThreadPool class in the System.Threading namespace has been part of .NET since  the beginning. It provides developers with a pool of worker threads that they can leverage to perform tasks in the background. They are  background threads that run at the default priority.
+
+You can queue as many tasks to the thread pool as the available memory will support, but the number of active threads is limited by the number that the operating system can allocate to your application, based on the processor capacity  and other running processes.
+
+```csharp
+Console.WriteLine("Hello, World!");
+ThreadPool.QueueUserWorkItem((o) =>
+{
+    for (int i = 0; i < 20; i++)
+    {
+        bool isNetworkUp = System.Net.NetworkInformation.
+            NetworkInterface.GetIsNetworkAvailable();
+        Console.WriteLine($"Is network available? Answer:
+        {isNetworkUp}");
+        Thread.Sleep(100);
+    }
+});
+for (int i = 0; i < 10; i++)
+{
+    Console.WriteLine("Main thread working...");
+    Task.Delay(500);
+}
+Console.WriteLine("Done");
+Console.ReadKey();
+```
+
+#### Threading and timers
+In this section, we will examine two timer classes that use ThreadPool. Both of these types are safe to use with managed threading and are available on every platform.
+
+##### System.Timers.Timer
+The Timer component is a server-based timer that raises an Elapsed event in your application after the number of milliseconds in the Interval property has elapsed. You can configure the Timer object to raise the event just once or repeatedly using the AutoReset property.
+
+```csharp
+public class TimerSample
+{
+    private System.Timers.Timer? _timer;
+
+    private void InitializeTimer()
+    {
+        _timer = new System.Timers.Timer
+        {
+            Interval = 1000
+        };
+        _timer.Elapsed += _timer_Elapsed;
+    }
+
+    private void _timer_Elapsed(object? sender,
+        System.Timers.ElapsedEventArgs e)
+    {
+        int messageCount = CheckForNewMessageCount();
+        if (messageCount > 0)
+        {
+            AlertUser(messageCount);
+        }
+    }
+
+    public void StartTimer()
+    {
+        if (_timer == null)
+        {
+            InitializeTimer();
+        }
+
+        if (_timer != null && !_timer.Enabled)
+        {
+            _timer.Enabled = true;
+        }
+    }
+
+    public void StopTimer()
+    {
+        if (_timer != null && _timer.Enabled)
+        {
+            _timer.Enabled = false;
+        }
+    }
+}
+```
+
+**TIP -** In your own applications, you would use the AlertUser method to present an alert message to the user or update a notification icon in the UI. Next, let’s try the System.Threading.Timer class.
+
+##### System.Threading.Timer
 
 
-
+```csharp
+public class TimerSample
+{
+    private void InitializeTimer()
+    {
+        var updater = new MessageUpdater();
+        _timer = new System.Threading.Timer(
+            callback: new TimerCallback(TimerFired),
+            state: updater,
+            dueTime: 500,
+            period: 1000);
+    }
+    
+    public void StartTimer()
+    {
+        if (_timer == null)
+        {
+            InitializeTimer();
+        }
+    }
+    public async Task DisposeTimerAsync()
+    {
+        if (_timer != null)
+        {
+            await _timer.DisposeAsync();
+        }
+    }
+    
+    internal class MessageUpdater
+    {
+        internal void Update(int messageCount)
+        {
+            Debug.WriteLine($"You have {messageCount} new
+            messages!");
+        }
+    }
+    
+    private void TimerFired(object? state)
+    {
+        int messageCount = CheckForNewMessageCount();
+        if (messageCount > 0 &&
+            state is MessageUpdater updater)
+        {
+            updater.Update(messageCount);
+        }
+    }
+    
+    
+}
+```
 
 
 
