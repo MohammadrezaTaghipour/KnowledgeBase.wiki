@@ -1590,7 +1590,6 @@ Most likely to use methods:
 - TryTake(out T): This attempts to fetch a value from the bag with an out parameter and removes it.
 
 #### ConcurrentQueue<T>
-
 The .NET ConcurrentQueue<T> collection is similar in implementation to its thread-unsafe counterpart, Queue<T>. As such, it makes a great replacement for Queue<T> when managed threading is introduced to an existing code base. ConcurrentQueue<T> is a strongly typed list of objects that enforces first in, first out (FIFO) logic, which is the definition of a queue.
 
 Most likely to use methods:
@@ -1599,6 +1598,23 @@ Most likely to use methods:
 - TryDequeue(out T): This tries to get the object at the front of the queue and removes it.
 
 **TIP -** **FIFO logic** is commonly seen in the manufacturing industry and in warehouse management software. When working with perishable goods, it is important to use your oldest raw materials first. Therefore, those pallets of goods that were the first to be put into the warehouse should be the first to be pulled when a pallet of that type is requested by the system.
+
+#### ConcurrentStack<T>
+ConcurrentStack<T> can be thought of as ConcurrentQueue<T>, but it uses last in, first out (LIFO), or stack, logic instead of FIFO.
+
+Most likely to use methods:
+- Push(T): inserts an element at the top of the ConcurrentStack<T>.
+- TryPop(T): removes an element from the top of the ConcurrentStack<T>, or returns false if the item cannot be removed.
+- TryPeek(T): returns an element that is at the top of the ConcurrentStack<T> but does not remove it from the ConcurrentStack<T>.
+- TryPopRange(T[]): and PushRange methods provide efficient pushing and popping of multiple elements in a single operation.
+
+####  
+
+
+
+
+
+
 
 
 
