@@ -1502,6 +1502,70 @@ public class TimerSample
 The two timers serve similar purposes; however, most of the time, you will want to use System.Threading.Timer to leverage its **async nature**. However, if you need to frequently stop and start  your timer processes, the System.Timers.Timer class is a better choice.
 
 
+### Introduction to parallelism
+
+In this section, we will explore the aspects exposed in the TPL through the System.Threading.Tasks.Parallel class.
+ 
+**Parallelism:** At a high level, parallelism is the concept of executing multiple tasks in parallel. These tasks could be related to one another, but this is not a requirement. In fact, related tasks running in parallel run a greater risk of encountering synchronization issues or blocking one another.
+
+#### Using Parallel.Invoke
+
+Parallel.Invoke is a method that can execute multiple actions, and they could be executed in parallel. There is **no guarantee of the order** in which they will execute. Each action will be queued in the **thread pool**. The Invoke call will return when **all** the actions have been **completed**.
+
+```csharp
+internal class ParallelInvokeExample
+{
+    internal void DoWorkInParallel()
+    {
+        Parallel.Invoke(
+            DoComplexWork,
+            () =>
+            {
+                Console.WriteLine(@$"Hello from lambda expression.Thread id:{Thread.CurrentThread.ManagedThreadId}");
+            },
+            new Action(() =>
+            {
+                Console.WriteLine(@$"Hello from Action.Thread id:{Thread.CurrentThread.ManagedThreadId}");
+            }),
+            delegate()
+            {
+                Console.WriteLine(@$"Hello from delegate. Thread id:{Thread.CurrentThread.ManagedThreadId}");
+            }
+        );
+    }
+
+    private void DoComplexWork()
+    {
+        Console.WriteLine($"Hello from DoComplexWork method.Thread id:{ Thread.CurrentThread.ManagedThreadId }");
+    }
+}
+
+// the output is:
+// Hello from delegate. Thread id:8
+// Hello from lambda expression.Thread id:6
+// Hello from Action.Thread id:7
+// Hello from DoComplexWork method.Thread id:1
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
