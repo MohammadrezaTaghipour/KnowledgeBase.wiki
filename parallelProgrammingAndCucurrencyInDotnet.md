@@ -1703,8 +1703,11 @@ In this chapter, you will learn the following concepts:
 ##### Lock or other locking mechanisms
 
 ##### ThreadStatic attribute
+Indicates that the value of a static field is unique for each thread. 
 
+The attribute can be added to a static field (not property) to indicate that a **separate static instance of the object** should be created for **each thread**.
 
+Fields marked as ThreadStatic should not have their data initialized in a constructor, as the initialization will only apply to the current thread. The value on all other threads will be null or the default value for that type.
 
 
 
