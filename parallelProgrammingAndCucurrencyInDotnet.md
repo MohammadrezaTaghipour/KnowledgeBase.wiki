@@ -1618,9 +1618,14 @@ Most likely to use methods:
 - Take(), TryTake(T): Items are removed from BlockingCollection<T> by a consumer process with the Take or TryTake methods.
 
 
+#### ConcurrentDictionary<TKey, TValue>
+As you have probably guessed, ConcurrentDictionary<TKey, TValue> is a great replacement for Dictionary<TKey, TValue> when working with managed threading.
 
-
-
+Most likely to use methods:
+- TryAdd: This tries to add a new key/value pair to the dictionary and returns a Boolean value indicating whether the object was successfully added to the dictionary. If the key already exists, the method will return false.
+- TryUpdate: This operation passes a key along with the existing and new values for the item. It will update the existing item to the new value if it exists in the dictionary with the existing value provided. The Boolean value that is returned indicates whether the object was successfully updated in the dictionary.
+- AddOrUpdate: This method will add or update an item in the dictionary based on whether the key exists and uses an update delegate to perform any logic based on the current and new values for the item.
+- GetOrAdd: This method will add an item if the key does not already exist. If it does exist, the existing value is returned.
 
 
 
