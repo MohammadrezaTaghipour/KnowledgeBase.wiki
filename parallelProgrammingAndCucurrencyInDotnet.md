@@ -1297,6 +1297,8 @@ A callback method can call several cleanup methods or set another flag that  is 
 <a href="https://www.bytehide.com/blog/csharp-multithreading-interview-questions">More samples and questions</a>
 
 
+
+
 ## Chapter 2: Evolution of Multithreaded Programming in .NET
 
 In this chapter, you will learn about the following:
@@ -1681,6 +1683,44 @@ public class Main
 }
 ```
 **TIP -** Using and awaiting Task.Delay will ensure that no code after this point will execute until the awaited method has been completed. However, during this time, the active thread can be released to perform other work elsewhere.
+
+
+
+
+## Chapter 3: Best Practices for Managed Threading
+
+In this chapter, you will learn the following concepts:
+- Handling static objects
+- Managing deadlocks and race conditions
+- Threading limits and other recommendations
+
+### Handling static objects
+
+#### Static data and constructors
+
+#### Controlling shared access to static objects
+
+##### Lock or other locking mechanisms
+
+##### ThreadStatic attribute
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
