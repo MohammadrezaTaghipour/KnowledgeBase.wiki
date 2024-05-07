@@ -1890,7 +1890,8 @@ The number of threads that can execute simultaneously is limited by the number o
 **TIP -** There is no way around hardware limitations, as the CPU (or virtual CPU when running on a virtual machine) can only run so many threads. In addition, your application
 must share these CPUs with other processes running on the system. If your CPU has four cores, it is actively running five other applications, and your program is trying to execute a process with multiple threads, the system is not likely to accept more than one of your threads at a time.
 
-**ParallelOptions**
+#### ParallelOptions
+
 Some parallel operations such as Parallel.ForEach can limit how many threads the loop will try to use. You can provide a ParallelOptions object to the operation and set the MaxDegreeOfParallelism option. 
 By default, the loop will use as many threads as the scheduler will provide.
 
@@ -1909,12 +1910,37 @@ public void ProcessParallelForEachWithLimits(List<string> items)
 }
 ```
 
+#### Thread pool maximum values
+
+An application can also adjust the thread pool maximum values, if necessary. By calling ThreadPool.SetMaxThreads, you can change the maximum values for workerThreads and completionPortThreads.
+completionPortThreads is the number of async I/O threads on the thread pool. It is usually not required to change these values, and there are some limits to the values you can set. The maximum cannot be set to less than the number of cores on the system or less than the current minimum values on the thread pool.
+
+```csharp
+private void UpdateThreadPoolMax()
+{
+    ThreadPool.GetMinThreads(out int workerMin, out int completionMin);
+    int workerMax = GetProcessingMax(workerMin);
+    int completionMax = GetProcessingMax(completionMin);
+    ThreadPool.SetMaxThreads(workerMax, completionMax);
+}
+
+private int GetProcessingMax(int min)
+{
+    return min < Environment.ProcessorCount ? Environment.ProcessorCount * 2 : min * 2;
+}
+```
+
+#### Multiple thread on shared resource
+
+Try to avoid assigning multiple threads to operations that share a resource. For example, if you have a service that logs activity to a file, you should not assign more than one background worker to do the logging. The blocking file I/O operations will prevent the second thread from writing until the first one is complete. You are not gaining any efficiency in this case.
+
+#### Task distribution
+
+If you find yourself adding extensive locking to objects in your application, you are either using too many threads or the task distribution needs to be changed to reduce contention for resources. 
+Try to divide threaded task responsibility by the types of data being consumed. You might have many parallel tasks calling services to fetch data, but only one or two threads are needed to process the data once it is returned.
 
 
-
-
-
-
+#### Thread starvation
 
 
 
