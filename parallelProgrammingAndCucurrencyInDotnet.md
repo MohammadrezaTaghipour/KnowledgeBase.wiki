@@ -1963,6 +1963,155 @@ This part contains the following chapters:
 
 ## Chapter 5, Asynchronous Programming with C#
 
+This chapter will explain asynchronous programming in C#, explore how to use Task objects, and delve into best practices of using async and await for I/O-bound and CPU-bound scenarios with .NET.
+
+In this chapter, you will learn about the following:
+- More about asynchronous programming in .NET
+- Working with Task objects
+- Interop with synchronous code
+- Working with multiple background tasks
+- Asynchronous programming best practices
+
+
+### More about asynchronous programming in .NET
+There are two types of scenarios where async code is usually introduced:
+- I/O-bound operations: These involve resources fetched from the network or disk.
+- CPU-bound operations: These are in-memory, CPU-intensive operations.
+
+
+#### I/O-bound operations
+
+Two examples:
+
+```csharp
+//Example 1:
+public async Task<List<string>> GetDataAsync(string filePath)
+{
+    using var file = File.OpenText(filePath);
+    var data = await file.ReadToEndAsync();
+    return data.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries).ToList();
+}
+
+//Example 2:
+public async Task<List<string>> GetOnlineDataAsync(string url)
+{
+    var httpClient = new HttpClient();
+    var data = await httpClient.GetStringAsync(url);
+    return data.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries).ToList();
+}
+```
+
+#### CPU-bound operations
+In this case, your application is not waiting for an external process to complete. The application itself is performing a CPU-intensive operation that takes time to complete, and you want the **application to remain responsive until the operation has finished**.
+
+```csharp
+[Serializable]
+public class JournalEntry
+{
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public DateTime EntryDate { get; set; }
+    public string EntryText { get; set; }
+}
+
+public List<JournalEntry> DeserialzeJsonEntries(List<string> journalData)
+{
+    var deserializedEntries = new List<JournalEntry>();
+    foreach (var jsonEntry in journalData)
+    {
+        if (string.IsNullOrWhiteSpace(jsonEntry)) continue;
+        deserializedEntries.Add(JsonSerializer.Deserialize<JournalEntry>(jsonEntry)!);
+    }
+    return deserializedEntries;
+}
+
+public async Task<List<JournalEntry>> DeserializeJsonEntriesAsync(List<string> journalData)
+{
+    var deserializedEntries = new List<JournalEntry>();
+    foreach (var jsonEntry in journalData)
+    {
+        if (string.IsNullOrWhiteSpace(jsonEntry)) continue;
+        using var stream = new MemoryStream(Encoding.Unicode.GetBytes(jsonEntry));
+        deserializedEntries.Add((await JsonSerializer.DeserializeAsync<JournalEntry>(stream))!);
+    }
+    return deserializedEntries;
+}
+```
+
+#### Nested async methods
+
+```csharp
+public class TaskSample
+{
+    public static async task Main()
+    {
+        Console.WriteLine("Start processing...");
+        var taskSample = new TaskSample();
+        await taskSample.DoThingsAsync();
+        Console.WriteLine("Continue processing...");
+        await taskSample.DoingThingsWrongAsync();
+        Console.WriteLine("Continue processing...");
+        await taskSample.DoBlockingThingsAsync();
+        Console.WriteLine("Done processing...");
+    }
+    
+    public async Task DoThingsAsync()
+    {
+        Console.WriteLine($"Doing things in {nameof(DoThingsAsync)}");
+        await DoFirstThingAsync();
+        await DoSecondThingAsync();
+        Console.WriteLine($"Did things in {nameof(DoThingsAsync)}");
+    }
+    private async Task DoFirstThingAsync()
+    {
+        Console.WriteLine($"Doing something in {nameof(DoFirstThingAsync)}");
+        await DoAnotherThingAsync();
+        Console.WriteLine($"Did something in {nameof(DoFirstThingAsync)}");
+    }
+    private async Task DoSecondThingAsync()
+    {
+        Console.WriteLine($"Doing something in {nameof(DoSecondThingAsync)}");
+        await Task.Delay(500);
+        Console.WriteLine($"Did something in {nameof(DoSecondThingAsync)}");
+    }
+    private async Task DoAnotherThingAsync()
+    {
+        Console.WriteLine($"Doing something in {nameof(DoAnotherThingAsync)}");
+        await Task.Delay(1500);
+        Console.WriteLine($"Did something in {nameof(DoAnotherThingAsync)}");
+    }
+    public async Task DoingThingsWrongAsync()
+    {
+        Console.WriteLine($"Doing things in {nameof(DoingThingsWrongAsync)}");
+        DoFirstThingAsync();
+        await DoSecondThingAsync();
+        Console.WriteLine($"Did things in {nameof(DoingThingsWrongAsync)}");
+    }
+    public async Task DoBlockingThingsAsync()
+    {
+        Console.WriteLine($"Doing things in {nameof(DoBlockingThingsAsync)}");
+        DoFirstThingAsync().Wait();
+        await DoSecondThingAsync();
+        Console.WriteLine($"Did things in {nameof(DoBlockingThingsAsync)}");
+    }
+}
+```
+
+**What the above code does?**
+
+- The execution of DoSecondThingAsync will begin before DoFirstThingAsync has been completed. 
+- In the preceding case, any unhandled exceptions in DoFirstThingAsync will go undetected.
+- The DoBlockingThings method will maintain the correct order of operations, but by calling DoFirstThingAsync().Wait() instead of awaiting the call, the thread executing DoBlockingThings will be blocked. It will wait for the call to DoFirstThingAsync to complete instead of being free to pick up other work until the long-running async method completes.
+
+**TIP -** Any unhandled exceptions inside a method that is not awaited will not automatically bubble up to the calling method.
+
+**TIP -** If you have a case where you are not awaiting a Task instance, be sure to monitor the status of the Task instance in case of exceptions. This is one of the reasons why you should never have an async void method. It does not return a Task instance to be awaited.
+
+**TIP -** Using blocking calls such as Wait() or Result can quickly deplete the available threads in ThreadPool.
+
+**TIP -** Things can get very unpredictable when async tasks are not awaited. You should always await a task unless you have a good reason not to do so.
+
+
 
 
 
