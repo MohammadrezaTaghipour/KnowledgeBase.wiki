@@ -2340,10 +2340,10 @@ property returns TaskStatus, which is an enumeration with eight possible values:
 - **RanToCompletion (5)**: The task successfully ran to completion.
 - **Canceled (6)**: The task was canceled and acknowledged the cancellation.
 - **Faulted (7)**: An unhandled exception was encountered while executing the task.
-- **Exception**: Returns an AggregateException instance containing unhandled exceptions encountered while the task was running. Wait or WaitAll should be called in a try/catch block that handles the AggregateException type.
+- **Exception**: Returns an **AggregateException** instance containing unhandled exceptions encountered while the task was running. Wait or WaitAll should be called in a try/catch block that handles the AggregateException type.
 - **Id**: A system-assigned identifier for the task
 
-Look at how to correctly catch an AggregateException instance:
+Look at how to correctly catch an **AggregateException** instance:
 ```csharp
 Task ordersTask = Task.Run(() => ProcessOrders(orders, 123));
 try
@@ -2357,13 +2357,65 @@ catch (AggregateException)
 }
 ```
 
+**TIP -** You should always use AggregateException with blocking Wait and Result calls and use Exception with async and await.
 
+### Interop with synchronous code
+In this section, we will focus on that interop in both directions: sync calling async and async calling sync.
 
+#### Executing async from synchronous methods
+We can uses the **Result** property to synchronously wait for the async method to complete and return
+the value. **Using Result is the same as using the Wait() method** on an async method that returns no value. The current thread is blocked until the method completes.
 
+```csharp
+public Patient? GetPatientAndMedications(int patientId)
+{
+    Patient? patient = null;
+    try
+    {
+        patient = _healthcareService.GetPatientInfoAsync(patientId).Result;
+    }
+    catch (AggregateException ae)
+    {
+        Console.WriteLine($"Error loading patient. Message: {ae.Flatten().Message}");
+    }
+    if (patient != null)
+    {
+        patient = ProcessPatientInfo(patient);
+        return patient;
+    }
+    else
+    {
+        return null;
+    }
+}
+```
 
+#### Executing synchronous code as async
+We can wrapped the synchronous method in a call to &&await Task.Run**, which will wait for the call **without blocking the current thread** from performing other work.
 
-
-
+```csharp
+public async Task<Patient?> GetPatientAndMedsAsync(int patientId)
+{
+    Patient? patient = null;
+    try
+    {
+        patient = await Task.Run(() => _patientService.GetPatientInfo(patientId));
+    }
+    catch (Exception e) // now using Exception instead of AggregateException in the catch block.
+    {
+        Console.WriteLine($"Error loading patient. Message: {e.Message}");
+    }
+    if (patient != null)
+    {
+        patient = await ProcessPatientInfoAsync(patient);
+        return patient;
+    }
+    else
+    {
+        return null;
+    }
+}
+```
 
 
 
