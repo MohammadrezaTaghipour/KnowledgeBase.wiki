@@ -78,8 +78,10 @@ In .NET, managed threading is implemented by the System.Threading.Thread **class
 The managed execution environment for the current process **monitors** all the threads that have been run as part of the
 process. In fact, In .NET all threads are managed by the execution environment.
 
-**TIP -** **Unmanaged threading** is how threads  are managed when programming in C++ with native Win32 threading elements. It is possible for unmanaged threads to enter a managed process through COM interop or through platform invoke
-(PInvoke) calls from .NET code. If this thread is entering the managed environment for the first time, .NET will create a new Thread object to be managed by the execution environment.
+**TIP -** **Unmanaged threading** is how threads are managed when programming in C++ with native Win32 threading
+elements. It is possible for unmanaged threads to enter a managed process through COM interop or through platform invoke
+(PInvoke) calls from .NET code. If this thread is entering the managed environment for the first time, .NET will create
+a new Thread object to be managed by the execution environment.
 
 A managed thread can be uniquely identified using the **ManagedThreadId** property of the Thread object. This property
 is an integer that is guaranteed to be unique across all threads and will not change over time regardless of the app
@@ -242,12 +244,19 @@ class StayAwake
 
 #### Thread.Sleep() vs Thread.SpinWait()
 
-- SpinLock: SpinLock is a synchronization primitive in .NET that allows multiple threads to access a shared resource concurrently while ensuring that only one thread can modify the resource at a time. It uses a spinning loop to wait for the lock to become available, which can be more efficient than other locking mechanisms in cases where the lock is held for a short period of time.
+- SpinLock: SpinLock is a synchronization primitive in .NET that allows multiple threads to access a shared resource
+  concurrently while ensuring that only one thread can modify the resource at a time. It uses a spinning loop to wait
+  for the lock to become available, which can be more efficient than other locking mechanisms in cases where the lock is
+  held for a short period of time.
 
-- SpinWait: SpinWait is a utility class in .NET that provides methods for spinning in a loop while waiting for a condition to become true. It is often used in combination with SpinLock to implement efficient spinning loops. SpinWait contains methods such as SpinOnce() and Pause() that can be used to wait for a certain condition to be met before continuing execution.
+- SpinWait: SpinWait is a utility class in .NET that provides methods for spinning in a loop while waiting for a
+  condition to become true. It is often used in combination with SpinLock to implement efficient spinning loops.
+  SpinWait contains methods such as SpinOnce() and Pause() that can be used to wait for a certain condition to be met
+  before continuing execution.
 
-In summary, SpinLock is a synchronization primitive for managing access to shared resources, while SpinWait is a utility class for implementing spinning loops. Both can be used together to create efficient synchronization mechanisms in multi-threaded applications.
-
+In summary, SpinLock is a synchronization primitive for managing access to shared resources, while SpinWait is a utility
+class for implementing spinning loops. Both can be used together to create efficient synchronization mechanisms in
+multi-threaded applications.
 
 #### Destroying managed threads
 
@@ -294,9 +303,13 @@ order.AddDetails(orderDetail);
 Monitor.Exit(order);
 ```
 
-**TIP -** Use the Monitor class to lock objects other than strings (that is, reference types other than String), not value types or this, System.Type.
+**TIP -** Use the Monitor class to lock objects other than strings (that is, reference types other than String), not
+value types or this, System.Type.
 
-If a critical section spans an entire method, the locking facility can be achieved by placing the System.Runtime.CompilerServices.MethodImplAttribute on the method, and specifying the Synchronized value in the constructor of System.Runtime.CompilerServices.MethodImplAttribute. When you use this attribute, the Enter and Exit method calls are not needed. The following code fragment illustrates this pattern:
+If a critical section spans an entire method, the locking facility can be achieved by placing the
+System.Runtime.CompilerServices.MethodImplAttribute on the method, and specifying the Synchronized value in the
+constructor of System.Runtime.CompilerServices.MethodImplAttribute. When you use this attribute, the Enter and Exit
+method calls are not needed. The following code fragment illustrates this pattern:
 
 ```csharp
 [MethodImplAttribute(MethodImplOptions.Synchronized)]
@@ -310,11 +323,15 @@ void MethodToLock()
 
 It is important to note the distinction between the use of the Monitor class and WaitHandle objects.
 
-- The Monitor class is purely managed, fully portable, and might be more efficient in terms of operating-system resource requirements.
-- WaitHandle objects represent operating-system waitable objects, are useful for synchronizing between managed and unmanaged code, and expose some advanced operating-system features like the ability to wait on many objects at once.
+- The Monitor class is purely managed, fully portable, and might be more efficient in terms of operating-system resource
+  requirements.
+- WaitHandle objects represent operating-system waitable objects, are useful for synchronizing between managed and
+  unmanaged code, and expose some advanced operating-system features like the ability to wait on many objects at once.
 
 #### lock statement
-It can be used to lock access to a block of code to only a single thread. The lock statement is a language construct implemented using the .NET Monitor.Enter and Monitor.Exit operations.
+
+It can be used to lock access to a block of code to only a single thread. The lock statement is a language construct
+implemented using the .NET Monitor.Enter and Monitor.Exit operations.
 
 ```cs
 lock (x)
@@ -344,6 +361,7 @@ of these blocks, the lock is automatically released. The C# compiler generates a
 synchronized code and makes a call to Monitor.Exit in the finally block.
 
 #### InterLocked class
+
 It provides several methods for performing atomic operations on objects shared across multiple threads.
 
 ```cs
@@ -422,7 +440,8 @@ Not all synchronization constructs are created equal. There are three types of s
   SemaphoreSlim, ReaderWriterLockSlim.
 
 Multiple .NET synchronization primitives derive from the System.Threading.WaitHandle class, which encapsulates a native
-operating system synchronization handle and uses a **signaling mechanism** for thread interaction. Those classes include:
+operating system synchronization handle and uses a **signaling mechanism** for thread interaction. Those classes
+include:
 
 | Rely on operating system synchronization handles |
 |--------------------------------------------------|
@@ -711,18 +730,27 @@ SemaphoreSlim.Release()
 
 The System.Threading.EventWaitHandle class represents a thread synchronization event.
 
-A synchronization event can be either in an **unsignaled** or **signaled** state. When the state of an event is unsignaled, a thread that calls the event's WaitOne overload is blocked until an event is signaled. The EventWaitHandle.Set method sets the state of an event to signaled.
+A synchronization event can be either in an **unsignaled** or **signaled** state. When the state of an event is
+unsignaled, a thread that calls the event's WaitOne overload is blocked until an event is signaled. The
+EventWaitHandle.Set method sets the state of an event to signaled.
 
 The behavior of an EventWaitHandle that has been signaled depends on its reset mode:
 
-- An EventWaitHandle created with the EventResetMode.AutoReset flag resets automatically after releasing a single waiting thread. It's like a turnstile that allows only one thread through each time it's signaled. The System.Threading.AutoResetEvent class, which derives from EventWaitHandle, represents that behavior.
-- An EventWaitHandle created with the EventResetMode.ManualReset flag remains signaled until its Reset method is called. It's like a gate that is closed until signaled and then stays open until someone closes it. The System.Threading.ManualResetEvent class, which derives from EventWaitHandle, represents that behavior.
+- An EventWaitHandle created with the EventResetMode.AutoReset flag resets automatically after releasing a single
+  waiting thread. It's like a turnstile that allows only one thread through each time it's signaled. The
+  System.Threading.AutoResetEvent class, which derives from EventWaitHandle, represents that behavior.
+- An EventWaitHandle created with the EventResetMode.ManualReset flag remains signaled until its Reset method is called.
+  It's like a gate that is closed until signaled and then stays open until someone closes it. The
+  System.Threading.ManualResetEvent class, which derives from EventWaitHandle, represents that behavior.
 
 **Named Events**
 
-The Windows operating system allows event wait handles to have names. A named event is system wide. That is, once the named event is created, it is visible to all threads in all processes. Thus, named events can be used to synchronize the activities of processes as well as threads.
+The Windows operating system allows event wait handles to have names. A named event is system wide. That is, once the
+named event is created, it is visible to all threads in all processes. Thus, named events can be used to synchronize the
+activities of processes as well as threads.
 
-**TIP -** Unlike the EventWaitHandle class, the derived classes AutoResetEvent and ManualResetEvent can represent only local wait handles. They cannot represent named system events.
+**TIP -** Unlike the EventWaitHandle class, the derived classes AutoResetEvent and ManualResetEvent can represent only
+local wait handles. They cannot represent named system events.
 
 ```csharp
 using System;
@@ -851,16 +879,23 @@ public class Example
 
 #### CountdownEvent class
 
-System.Threading.CountdownEvent is a synchronization primitive that unblocks its waiting threads after it has been signaled a certain number of times.
+System.Threading.CountdownEvent is a synchronization primitive that unblocks its waiting threads after it has been
+signaled a certain number of times.
 
-The System.Threading.CountdownEvent class represents an event that becomes set when its count is zero. While CountdownEvent.CurrentCount is greater than zero, a thread that calls CountdownEvent.Wait is blocked. Call CountdownEvent.Signal to decrement an event's count.
+The System.Threading.CountdownEvent class represents an event that becomes set when its count is zero. While
+CountdownEvent.CurrentCount is greater than zero, a thread that calls CountdownEvent.Wait is blocked. Call
+CountdownEvent.Signal to decrement an event's count.
 
-In contrast to ManualResetEvent or ManualResetEventSlim, which you can use to unblock multiple threads with a signal from one thread, you can use CountdownEvent to unblock one or more threads with signals from multiple threads. CountdownEvent is designed for scenarios in which you would otherwise have to use a ManualResetEvent or ManualResetEventSlim and manually decrement a variable before signaling the event.
+In contrast to ManualResetEvent or ManualResetEventSlim, which you can use to unblock multiple threads with a signal
+from one thread, you can use CountdownEvent to unblock one or more threads with signals from multiple threads.
+CountdownEvent is designed for scenarios in which you would otherwise have to use a ManualResetEvent or
+ManualResetEventSlim and manually decrement a variable before signaling the event.
 
-For example, in a fork/join scenario, you can just create a CountdownEvent that has a signal count of 5, and then start five work items on the thread pool and have each work item call Signal when it completes. Each call to Signal decrements the signal count by 1. On the main thread, the call to Wait will block until the signal count is zero.
+For example, in a fork/join scenario, you can just create a CountdownEvent that has a signal count of 5, and then start
+five work items on the thread pool and have each work item call Signal when it completes. Each call to Signal decrements
+the signal count by 1. On the main thread, the call to Wait will block until the signal count is zero.
 
 **TIP -** The wait operation can be canceled by using cancellation tokens.
-
 
 ```csharp
 class CancelableCountdownEvent
@@ -980,9 +1015,12 @@ class CancelableCountdownEvent
 
 Enables multiple tasks to cooperatively work on an algorithm in parallel through multiple phases.
 
-The System.Threading.Barrier class represents a thread execution barrier. A thread that calls the Barrier.SignalAndWait method signals that it reached the barrier and waits until other participant threads reach the barrier. When all participant threads reach the barrier, they proceed and the barrier is reset and can be used again.
+The System.Threading.Barrier class represents a thread execution barrier. A thread that calls the Barrier.SignalAndWait
+method signals that it reached the barrier and waits until other participant threads reach the barrier. When all
+participant threads reach the barrier, they proceed and the barrier is reset and can be used again.
 
-You might use Barrier when one or more threads require the results of other threads before proceeding to the next computation phase.
+You might use Barrier when one or more threads require the results of other threads before proceeding to the next
+computation phase.
 
 ```csharp
 using System;
@@ -1055,9 +1093,12 @@ class BarrierDemo
 
 #### SpinWait structure
 
-The System.Threading.SpinWait structure provides support for spin-based waiting. You might want to use it when a thread has to wait for an event to be signaled or a condition to be met, but when the actual wait time is expected to be less than the waiting time required by using a wait handle or by otherwise blocking the thread. 
+The System.Threading.SpinWait structure provides support for spin-based waiting. You might want to use it when a thread
+has to wait for an event to be signaled or a condition to be met, but when the actual wait time is expected to be less
+than the waiting time required by using a wait handle or by otherwise blocking the thread.
 
-By using SpinWait, you can specify a short period of time to spin while waiting, and then yield (for example, by waiting or sleeping) only if the condition was not met in the specified time.
+By using SpinWait, you can specify a short period of time to spin while waiting, and then yield (for example, by waiting
+or sleeping) only if the condition was not met in the specified time.
 
 ```csharp
 using System;
@@ -1108,9 +1149,14 @@ class SpinWaitDemo
 
 #### SpinLock structure
 
-Provides a mutual exclusion lock primitive where a thread trying to acquire the lock waits in a loop repeatedly checking until the lock becomes available.
+Provides a mutual exclusion lock primitive where a thread trying to acquire the lock waits in a loop repeatedly checking
+until the lock becomes available.
 
-SpinLock should only be used after you have been determined that doing so will improve an application's performance. It is also important to note that SpinLock is a value type, for performance reasons. For this reason, you must be very careful not to accidentally copy a SpinLock instance, as the two instances (the original and the copy) would then be completely independent of one another, which would likely lead to erroneous behavior of the application. If a SpinLock instance must be passed around, it should be passed by reference rather than by value.
+SpinLock should only be used after you have been determined that doing so will improve an application's performance. It
+is also important to note that SpinLock is a value type, for performance reasons. For this reason, you must be very
+careful not to accidentally copy a SpinLock instance, as the two instances (the original and the copy) would then be
+completely independent of one another, which would likely lead to erroneous behavior of the application. If a SpinLock
+instance must be passed around, it should be passed by reference rather than by value.
 
 Do not store SpinLock instances in readonly fields.
 
@@ -1215,18 +1261,26 @@ class SpinLockDemo2
 There is no mechanism to tell the operating system to kick off work at specific times or to execute within certain
 intervals.
 
-The process of  scheduling managed threads is simply managed by setting priorities on the threads. To do this, set  the Thread.Priority property to one of the available ThreadPriority values: Highest,  AboveNormal, Normal (default), BelowNormal, or Lowest.
+The process of scheduling managed threads is simply managed by setting priorities on the threads. To do this, set the
+Thread.Priority property to one of the available ThreadPriority values: Highest, AboveNormal, Normal (default),
+BelowNormal, or Lowest.
 
-Generally, higher priority threads will execute before those of lower priority. Usually, a thread of  Lowest priority will not execute until all the higher priority threads have been completed. If the
-Lowest priority thread has started and a Normal thread kicks off, the Lowest priority thread  will be suspended so that the Normal thread can be run. These rules are not absolute, but you can  use them as a guide. Most of the time, you will leave the default of Normal for your threads.
+Generally, higher priority threads will execute before those of lower priority. Usually, a thread of Lowest priority
+will not execute until all the higher priority threads have been completed. If the
+Lowest priority thread has started and a Normal thread kicks off, the Lowest priority thread will be suspended so that
+the Normal thread can be run. These rules are not absolute, but you can use them as a guide. Most of the time, you will
+leave the default of Normal for your threads.
 
-When there are multiple threads of the same priority, the operating system will cycle through them,  giving each thread up to a maximum allotment of time before suspending work and moving on to the  next thread of the same priority.
+When there are multiple threads of the same priority, the operating system will cycle through them, giving each thread
+up to a maximum allotment of time before suspending work and moving on to the next thread of the same priority.
 
 #### Canceling managed threads
 
 important concept to understand about managed threading.
 
-If you have long-running operations running on **foreground** threads, they should support cancellation. There are times when you might want to allow users to cancel the processes through your  application’s UI, or the cancelation might be part of a cleanup process while the **application is closing**.
+If you have long-running operations running on **foreground** threads, they should support cancellation. There are times
+when you might want to allow users to cancel the processes through your application’s UI, or the cancelation might be
+part of a cleanup process while the **application is closing**.
 
 ```csharp
 public class Example
@@ -1267,10 +1321,12 @@ public class Example
 }
 ```
 
-**TIP -** When you have a long-running process on a managed thread, you should check for cancellation as  the code iterates through loops, begins a new step in a process, and at other logical checkpoints in  the process. If the operation uses a timer to periodically perform work, the token should be checked  each time the timer executes.
+**TIP -** When you have a long-running process on a managed thread, you should check for cancellation as the code
+iterates through loops, begins a new step in a process, and at other logical checkpoints in the process. If the
+operation uses a timer to periodically perform work, the token should be checked each time the timer executes.
 
-
-if you have multiple parts of your code that need to listen for  a cancellation request there is another way to **listen for cancellation** is by registering a **delegate** to be invoked when a cancellation  has been requested.
+if you have multiple parts of your code that need to listen for a cancellation request there is another way to **listen
+for cancellation** is by registering a **delegate** to be invoked when a cancellation has been requested.
 
 ```csharp
 public void CheckNetworkStatus2(object data)
@@ -1290,17 +1346,15 @@ public void CheckNetworkStatus2(object data)
 }
 ```
 
-A callback method can call several cleanup methods or set another flag that  is monitored throughout the thread. It encapsulates the cleanup operation nicely.
-
+A callback method can call several cleanup methods or set another flag that is monitored throughout the thread. It
+encapsulates the cleanup operation nicely.
 
 <a href="https://www.bytehide.com/blog/csharp-multithreading-interview-questions">More samples and questions</a>
-
-
-
 
 ## Chapter 2: Evolution of Multithreaded Programming in .NET
 
 In this chapter, you will learn about the following:
+
 - .NET threading through the years
 - Beyond threading basics
 - Introduction to parallelism
@@ -1310,7 +1364,7 @@ In this chapter, you will learn about the following:
 
 ### .NET threading through the years
 
-**C# 1  and .Net framework 1**
+**C# 1 and .Net framework 1**
 
 Working with threads in .NET and C# has undergone much evolution since .NET Framework 1.0
 and C# 1.0 were introduced in 2002. Most of the concepts discussed in Chapter 1, regarding the
@@ -1318,53 +1372,59 @@ System.Threading.Thread objects have been available since those early days of .N
 the Thread object is still available in .NET 6 and can be useful for simple scenarios, there are more
 elegant and modern solutions that are available today.
 
-
 **C# 4 and .NET Framework 4.0**
 
-- Thread-safe collections: This collection was added to the System.Collections. Concurrent namespace to provide safe access to collections of data in multithreaded code.
+- Thread-safe collections: This collection was added to the System.Collections. Concurrent namespace to provide safe
+  access to collections of data in multithreaded code.
 
-- Parallel class: This provided support for parallel loops via Parallel.For and Parallel.ForEach and for invoking parallel operations with Parallel.Invoke.
+- Parallel class: This provided support for parallel loops via Parallel.For and Parallel.ForEach and for invoking
+  parallel operations with Parallel.Invoke.
 
-- Parallel LINQ (PLINQ): This exposed a parallel implementation of the LINQ operations with extensions such as AsParallel, WithCancellation, and WithDegreeOfParallelism.
-
+- Parallel LINQ (PLINQ): This exposed a parallel implementation of the LINQ operations with extensions such as
+  AsParallel, WithCancellation, and WithDegreeOfParallelism.
 
 **C# 5 and 6 and .NET Framework 4.5.x**
 
-- Asynchronous programming with async and await keywords. The centerpiece of the TPL was the Task class in the new System.Threading.Tasks namespace.
+- Asynchronous programming with async and await keywords. The centerpiece of the TPL was the Task class in the new
+  System.Threading.Tasks namespace.
 
 - Async debugging features to the **Call Stack** and **Tasks** windows in Visual Studio 2013.
-
 
 **C# 6**
 
 - Ability for developers to await asynchronous operations in the **catch** and **finally** blocks of exception handlers
 
-
 **C# 7.x and .NET Core 2.0**
 
-- ValueTask and ValueTask<TResult> types. A [ValueTask](https://devblogs.microsoft.com/dotnet/understanding-the-whys-whats-and-whens-of-valuetask/) type is a structure that wraps a Task or an IValueTaskSource instance and includes some additional fields.
+- ValueTask and ValueTask<TResult> types.
+  A [ValueTask](https://devblogs.microsoft.com/dotnet/understanding-the-whys-whats-and-whens-of-valuetask/) type is a
+  structure that wraps a Task or an IValueTaskSource instance and includes some additional fields.
 - **Discard** in C# is represented by a single underscore character (_) to replace an intentionally unused variable.
 - the ability to declare the Main method of a class as async.
 
-
 **C# 8 and .Net Core 3**
 
-- async stream feature. As the name implies, async streams allow developers to use the new IAsyncEnumerable type to provide a streaming source of asynchronous data.
-- [System.IAsyncDisposable](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-disposeasync#implement-both-dispose-and-async-dispose-patterns) interface.
-
+- async stream feature. As the name implies, async streams allow developers to use the new IAsyncEnumerable type to
+  provide a streaming source of asynchronous data.
+- [System.IAsyncDisposable](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-disposeasync#implement-both-dispose-and-async-dispose-patterns)
+  interface.
 
 **C# 10 and .NET 6**
 
 - The ability of System.Text.Json to serialize and deserialize an IAsyncEnumerable type.
 - Updated templates to use async Main method.
 
-
 ### Beyond threading basics
 
 #### Managed thread pool
-The ThreadPool class in the System.Threading namespace has been part of .NET since  the beginning. It provides developers with a pool of worker threads that they can leverage to perform tasks in the background. They are  background threads that run at the default priority.
 
-You can queue as many tasks to the thread pool as the available memory will support, but the number of active threads is limited by the number that the operating system can allocate to your application, based on the processor capacity  and other running processes.
+The ThreadPool class in the System.Threading namespace has been part of .NET since the beginning. It provides developers
+with a pool of worker threads that they can leverage to perform tasks in the background. They are background threads
+that run at the default priority.
+
+You can queue as many tasks to the thread pool as the available memory will support, but the number of active threads is
+limited by the number that the operating system can allocate to your application, based on the processor capacity and
+other running processes.
 
 ```csharp
 Console.WriteLine("Hello, World!");
@@ -1389,10 +1449,15 @@ Console.ReadKey();
 ```
 
 #### Threading and timers
-In this section, we will examine two timer classes that use ThreadPool. Both of these types are safe to use with managed threading and are available on every platform.
+
+In this section, we will examine two timer classes that use ThreadPool. Both of these types are safe to use with managed
+threading and are available on every platform.
 
 ##### System.Timers.Timer
-The Timer component is a server-based timer that raises an Elapsed event in your application after the number of milliseconds in the Interval property has elapsed. You can configure the Timer object to raise the event just once or repeatedly using the AutoReset property.
+
+The Timer component is a server-based timer that raises an Elapsed event in your application after the number of
+milliseconds in the Interval property has elapsed. You can configure the Timer object to raise the event just once or
+repeatedly using the AutoReset property.
 
 ```csharp
 public class TimerSample
@@ -1441,11 +1506,13 @@ public class TimerSample
 }
 ```
 
-**TIP -** In your own applications, you would use the AlertUser method to present an alert message to the user or update a notification icon in the UI. Next, let’s try the System.Threading.Timer class.
+**TIP -** In your own applications, you would use the AlertUser method to present an alert message to the user or update
+a notification icon in the UI. Next, let’s try the System.Threading.Timer class.
 
 ##### System.Threading.Timer
 
-After instantiating the timer, it will immediately start. There is no Enabled property to start or stop this timer. When you are done with it, you should dispose of it with either the Dispose method or the DisposeAsync method.
+After instantiating the timer, it will immediately start. There is no Enabled property to start or stop this timer. When
+you are done with it, you should dispose of it with either the Dispose method or the DisposeAsync method.
 
 ```csharp
 public class TimerSample
@@ -1500,18 +1567,23 @@ public class TimerSample
 
 **Timers.Timer vs Threading.Timer**
 
-The two timers serve similar purposes; however, most of the time, you will want to use System.Threading.Timer to leverage its **async nature**. However, if you need to frequently stop and start  your timer processes, the System.Timers.Timer class is a better choice.
-
+The two timers serve similar purposes; however, most of the time, you will want to use System.Threading.Timer to
+leverage its **async nature**. However, if you need to frequently stop and start your timer processes, the
+System.Timers.Timer class is a better choice.
 
 ### Introduction to parallelism
 
 In this section, we will explore the aspects exposed in the TPL through the System.Threading.Tasks.Parallel class.
- 
-**Parallelism:** At a high level, parallelism is the concept of executing multiple tasks in parallel. These tasks could be related to one another, but this is not a requirement. In fact, related tasks running in parallel run a greater risk of encountering synchronization issues or blocking one another.
+
+**Parallelism:** At a high level, parallelism is the concept of executing multiple tasks in parallel. These tasks could
+be related to one another, but this is not a requirement. In fact, related tasks running in parallel run a greater risk
+of encountering synchronization issues or blocking one another.
 
 #### Using Parallel.Invoke
 
-Parallel.Invoke is a method that can execute multiple actions, and they could be executed in parallel. There is **no guarantee of the order** in which they will execute. Each action will be queued in the **thread pool**. The Invoke call will return when **all** the actions have been **completed**.
+Parallel.Invoke is a method that can execute multiple actions, and they could be executed in parallel. There is **no
+guarantee of the order** in which they will execute. Each action will be queued in the **thread pool**. The Invoke call
+will return when **all** the actions have been **completed**.
 
 ```csharp
 internal class ParallelInvokeExample
@@ -1569,73 +1641,113 @@ internal void ExecuteParallelForEach(IList<int> numbers)
 }
 ```
 
-**TIP -** when introducing any parallelism into a code base, you must be sure that the code being invoked is thread-safe.
-
+**TIP -** when introducing any parallelism into a code base, you must be sure that the code being invoked is
+thread-safe.
 
 ### Introduction to concurrency
-We will use the term concurrency when discussing patterns to follow when designing for managed threading. Additionally, we will discuss concurrency in the context of the concurrent collections that were introduced to .NET developers in .NET Framework 4.0.
 
-.NET has several collections that have been created with thread safety built-in. These collections can all be found in the System.Collections.Concurrent namespace.
+We will use the term concurrency when discussing patterns to follow when designing for managed threading. Additionally,
+we will discuss concurrency in the context of the concurrent collections that were introduced to .NET developers in .NET
+Framework 4.0.
+
+.NET has several collections that have been created with thread safety built-in. These collections can all be found in
+the System.Collections.Concurrent namespace.
 
 #### ConcurrentBag<T>
-Whenever the ordering of items is not requirement, it excellent thread-safe replacement for any IEnumerable<T> instances. 
+
+Whenever the ordering of items is not requirement, it excellent thread-safe replacement for any IEnumerable<T>
+instances.
 
 Duplicate values are allowed, as are null values when T is a nullable type.
 
-Internally, ConcurrentBag<T> stores **a linked list of items for each thread adding items**. As items are taken or peeked at from the collection, priority will be given to the internal list, which had
-items added by the current thread. Let’s suppose thread 1 adds items A, B, and C and thread 2 adds items D, E, F, and G. If thread 1 calls TryPeek or TryTake four times, ConcurrentBag<T>will get items from the A, B, and C list first before taking items from the linked list containing items from thread 2.
+Internally, ConcurrentBag<T> stores **a linked list of items for each thread adding items**. As items are taken or
+peeked at from the collection, priority will be given to the internal list, which had
+items added by the current thread. Let’s suppose thread 1 adds items A, B, and C and thread 2 adds items D, E, F, and G.
+If thread 1 calls TryPeek or TryTake four times, ConcurrentBag<T>will get items from the A, B, and C list first before
+taking items from the linked list containing items from thread 2.
 
 Most likely to use methods:
+
 - Add(T): This adds an object to the bag.
 - TryPeek(out T): This tries to fetch a value from the bag with an out parameter but does not remove that item.
 - TryTake(out T): This attempts to fetch a value from the bag with an out parameter and removes it.
 
 #### ConcurrentQueue<T>
-The .NET ConcurrentQueue<T> collection is similar in implementation to its thread-unsafe counterpart, Queue<T>. As such, it makes a great replacement for Queue<T> when managed threading is introduced to an existing code base. ConcurrentQueue<T> is a strongly typed list of objects that enforces first in, first out (FIFO) logic, which is the definition of a queue.
+
+The .NET ConcurrentQueue<T> collection is similar in implementation to its thread-unsafe counterpart, Queue<T>. As such,
+it makes a great replacement for Queue<T> when managed threading is introduced to an existing code base.
+ConcurrentQueue<T> is a strongly typed list of objects that enforces first in, first out (FIFO) logic, which is the
+definition of a queue.
 
 Most likely to use methods:
+
 - Enqueue(T): This adds a new object to the queue.
-- TryPeek(out T): This attempts to get the object at the front of the queue without removing it. 
+- TryPeek(out T): This attempts to get the object at the front of the queue without removing it.
 - TryDequeue(out T): This tries to get the object at the front of the queue and removes it.
 
-**TIP -** **FIFO logic** is commonly seen in the manufacturing industry and in warehouse management software. When working with perishable goods, it is important to use your oldest raw materials first. Therefore, those pallets of goods that were the first to be put into the warehouse should be the first to be pulled when a pallet of that type is requested by the system.
+**TIP -** **FIFO logic** is commonly seen in the manufacturing industry and in warehouse management software. When
+working with perishable goods, it is important to use your oldest raw materials first. Therefore, those pallets of goods
+that were the first to be put into the warehouse should be the first to be pulled when a pallet of that type is
+requested by the system.
 
 #### ConcurrentStack<T>
-ConcurrentStack<T> can be thought of as ConcurrentQueue<T>, but it uses last in, first out (LIFO), or stack, logic instead of FIFO.
+
+ConcurrentStack<T> can be thought of as ConcurrentQueue<T>, but it uses last in, first out (LIFO), or stack, logic
+instead of FIFO.
 
 Most likely to use methods:
+
 - Push(T): inserts an element at the top of the ConcurrentStack<T>.
 - TryPop(T): removes an element from the top of the ConcurrentStack<T>, or returns false if the item cannot be removed.
-- TryPeek(T): returns an element that is at the top of the ConcurrentStack<T> but does not remove it from the ConcurrentStack<T>.
-- TryPopRange(T[]): and PushRange methods provide efficient pushing and popping of multiple elements in a single operation.
-
+- TryPeek(T): returns an element that is at the top of the ConcurrentStack<T> but does not remove it from the
+  ConcurrentStack<T>.
+- TryPopRange(T[]): and PushRange methods provide efficient pushing and popping of multiple elements in a single
+  operation.
 
 #### BlockingCollection<T>
-BlockingCollection<T> is a thread-safe collection of objects that implements several interfaces, including IProducerConsumerCollection<T>. The IProducerConsumerCollection<T> interface provides a set of members intended to support applications that need to implement the **producer/consumer pattern**.
+
+BlockingCollection<T> is a thread-safe collection of objects that implements several interfaces, including
+IProducerConsumerCollection<T>. The IProducerConsumerCollection<T> interface provides a set of members intended to
+support applications that need to implement the **producer/consumer pattern**.
 
 Most likely to use methods:
-- Add(T), TryAdd(T): Adds the item to the BlockingCollection<T>.
-- CompleteAdding(): Once this method is called, no more items can be added to the collection with the Add or TryAdd methods.
-- Take(), TryTake(T): Items are removed from BlockingCollection<T> by a consumer process with the Take or TryTake methods.
 
+- Add(T), TryAdd(T): Adds the item to the BlockingCollection<T>.
+- CompleteAdding(): Once this method is called, no more items can be added to the collection with the Add or TryAdd
+  methods.
+- Take(), TryTake(T): Items are removed from BlockingCollection<T> by a consumer process with the Take or TryTake
+  methods.
 
 #### ConcurrentDictionary<TKey, TValue>
-As you have probably guessed, ConcurrentDictionary<TKey, TValue> is a great replacement for Dictionary<TKey, TValue> when working with managed threading.
+
+As you have probably guessed, ConcurrentDictionary<TKey, TValue> is a great replacement for Dictionary<TKey, TValue>
+when working with managed threading.
 
 Most likely to use methods:
-- TryAdd: This tries to add a new key/value pair to the dictionary and returns a Boolean value indicating whether the object was successfully added to the dictionary. If the key already exists, the method will return false.
-- TryUpdate: This operation passes a key along with the existing and new values for the item. It will update the existing item to the new value if it exists in the dictionary with the existing value provided. The Boolean value that is returned indicates whether the object was successfully updated in the dictionary.
-- AddOrUpdate: This method will add or update an item in the dictionary based on whether the key exists and uses an update delegate to perform any logic based on the current and new values for the item.
-- GetOrAdd: This method will add an item if the key does not already exist. If it does exist, the existing value is returned.
 
+- TryAdd: This tries to add a new key/value pair to the dictionary and returns a Boolean value indicating whether the
+  object was successfully added to the dictionary. If the key already exists, the method will return false.
+- TryUpdate: This operation passes a key along with the existing and new values for the item. It will update the
+  existing item to the new value if it exists in the dictionary with the existing value provided. The Boolean value that
+  is returned indicates whether the object was successfully updated in the dictionary.
+- AddOrUpdate: This method will add or update an item in the dictionary based on whether the key exists and uses an
+  update delegate to perform any logic based on the current and new values for the item.
+- GetOrAdd: This method will add an item if the key does not already exist. If it does exist, the existing value is
+  returned.
 
 ### Basics of async and await
-async/await and the TPL have become an integral part of building robust, scalable .NET applications. You might be wondering why it is so important to adopt async programming in your applications.
+
+async/await and the TPL have become an integral part of building robust, scalable .NET applications. You might be
+wondering why it is so important to adopt async programming in your applications.
 
 **Understanding the async keyword**
-- If you’re writing server-side code on a web server, using async allows the server to handle additional requests while your code is awaiting a long-running operation.
-- On a client application, freeing the UI thread to perform other operations with async code allows your UI to remain responsive to users.
-- in .NET is that many third-party and open source libraries are using async/await. Even .NET itself is exposing more APIs as async in every release, especially those involving IO operations: networking, file, and database access.
+
+- If you’re writing server-side code on a web server, using async allows the server to handle additional requests while
+  your code is awaiting a long-running operation.
+- On a client application, freeing the UI thread to perform other operations with async code allows your UI to remain
+  responsive to users.
+- in .NET is that many third-party and open source libraries are using async/await. Even .NET itself is exposing more
+  APIs as async in every release, especially those involving IO operations: networking, file, and database access.
 
 ```csharp
 
@@ -1681,14 +1793,14 @@ public class Main
     }
 }
 ```
-**TIP -** Using and awaiting Task.Delay will ensure that no code after this point will execute until the awaited method has been completed. However, during this time, the active thread can be released to perform other work elsewhere.
 
-
-
+**TIP -** Using and awaiting Task.Delay will ensure that no code after this point will execute until the awaited method
+has been completed. However, during this time, the active thread can be released to perform other work elsewhere.
 
 ## Chapter 3: Best Practices for Managed Threading
 
 In this chapter, you will learn the following concepts:
+
 - Handling static objects
 - Managing deadlocks and race conditions
 - Threading limits and other recommendations
@@ -1702,12 +1814,16 @@ In this chapter, you will learn the following concepts:
 ##### Lock or other locking mechanisms
 
 ##### ThreadStatic attribute
-Indicates that the value of a static field is unique for each thread. 
 
-The attribute can be added to a static field (not property) to indicate that a **separate static instance of the object** should be created for **each thread**.
+Indicates that the value of a static field is unique for each thread.
 
-Fields marked as ThreadStatic should not have their data initialized in a constructor, as the initialization will only apply to the current thread. The value on all other threads will be null or the default value for that type.
-In other words, initialization occurs only once, when the class constructor executes, and therefore affects only one thread.
+The attribute can be added to a static field (not property) to indicate that a **separate static instance of the object
+** should be created for **each thread**.
+
+Fields marked as ThreadStatic should not have their data initialized in a constructor, as the initialization will only
+apply to the current thread. The value on all other threads will be null or the default value for that type.
+In other words, initialization occurs only once, when the class constructor executes, and therefore affects only one
+thread.
 
 ```csharp
 using System;
@@ -1820,13 +1936,16 @@ public class Example
 ```
 
 #### Working with singletons
-A singleton presents the same challenges as a static class. All shared data should be protected by locks if they can be accessed concurrently by managed threads.
 
+A singleton presents the same challenges as a static class. All shared data should be protected by locks if they can be
+accessed concurrently by managed threads.
 
 ### Managing deadlocks and race conditions
 
-- A **deadlock** happens when multiple threads are **trying to lock the same resource** and as a result, cannot continue executing.
-- **Race conditions** happen when multiple threads are proceeding toward **updating** a particular routine, and a correct outcome is dependent on the **order** in which they execute it.
+- A **deadlock** happens when multiple threads are **trying to lock the same resource** and as a result, cannot continue
+  executing.
+- **Race conditions** happen when multiple threads are proceeding toward **updating** a particular routine, and a
+  correct outcome is dependent on the **order** in which they execute it.
 
 ![Two threads in contention for the same resources, causing a deadlock](images/deadlock.png)
 
@@ -1838,10 +1957,11 @@ Deadlocked thread pool threads will prevent an application from closing, but dea
 
 To prevent deadlocks is by adding a timeout to the lock attempt
 
-
 #### Avoiding race conditions
 
-A race condition occurs when multiple threads are reading and writing the same variables simultaneously. Without any locks in place, the outcome can be wildly unpredictable. Some operations can be overwritten by other parallel threads’ results. Even with locks in place, the order of two thread operations can change the result.
+A race condition occurs when multiple threads are reading and writing the same variables simultaneously. Without any
+locks in place, the outcome can be wildly unpredictable. Some operations can be overwritten by other parallel threads’
+results. Even with locks in place, the order of two thread operations can change the result.
 
 Using the ContinueWith method on the Task returned from previous operation can make execution in desired order.
 
@@ -1884,14 +2004,19 @@ public class RaceConditionSample
 
 ### Threading limits and other recommendations
 
-The number of threads that can execute simultaneously is limited by the number of processors and processor cores on the system.
+The number of threads that can execute simultaneously is limited by the number of processors and processor cores on the
+system.
 
-**TIP -** There is no way around hardware limitations, as the CPU (or virtual CPU when running on a virtual machine) can only run so many threads. In addition, your application
-must share these CPUs with other processes running on the system. If your CPU has four cores, it is actively running five other applications, and your program is trying to execute a process with multiple threads, the system is not likely to accept more than one of your threads at a time.
+**TIP -** There is no way around hardware limitations, as the CPU (or virtual CPU when running on a virtual machine) can
+only run so many threads. In addition, your application
+must share these CPUs with other processes running on the system. If your CPU has four cores, it is actively running
+five other applications, and your program is trying to execute a process with multiple threads, the system is not likely
+to accept more than one of your threads at a time.
 
 #### ParallelOptions
 
-Some parallel operations such as Parallel.ForEach can limit how many threads the loop will try to use. You can provide a ParallelOptions object to the operation and set the MaxDegreeOfParallelism option. 
+Some parallel operations such as Parallel.ForEach can limit how many threads the loop will try to use. You can provide a
+ParallelOptions object to the operation and set the MaxDegreeOfParallelism option.
 By default, the loop will use as many threads as the scheduler will provide.
 
 ```csharp
@@ -1911,8 +2036,11 @@ public void ProcessParallelForEachWithLimits(List<string> items)
 
 #### Thread pool maximum values
 
-An application can also adjust the thread pool maximum values, if necessary. By calling ThreadPool.SetMaxThreads, you can change the maximum values for workerThreads and completionPortThreads.
-completionPortThreads is the number of async I/O threads on the thread pool. It is usually not required to change these values, and there are some limits to the values you can set. The maximum cannot be set to less than the number of cores on the system or less than the current minimum values on the thread pool.
+An application can also adjust the thread pool maximum values, if necessary. By calling ThreadPool.SetMaxThreads, you
+can change the maximum values for workerThreads and completionPortThreads.
+completionPortThreads is the number of async I/O threads on the thread pool. It is usually not required to change these
+values, and there are some limits to the values you can set. The maximum cannot be set to less than the number of cores
+on the system or less than the current minimum values on the thread pool.
 
 ```csharp
 private void UpdateThreadPoolMax()
@@ -1931,24 +2059,30 @@ private int GetProcessingMax(int min)
 
 #### Multiple thread on shared resource
 
-Try to avoid assigning multiple threads to operations that share a resource. For example, if you have a service that logs activity to a file, you should not assign more than one background worker to do the logging. The blocking file I/O operations will prevent the second thread from writing until the first one is complete. You are not gaining any efficiency in this case.
+Try to avoid assigning multiple threads to operations that share a resource. For example, if you have a service that
+logs activity to a file, you should not assign more than one background worker to do the logging. The blocking file I/O
+operations will prevent the second thread from writing until the first one is complete. You are not gaining any
+efficiency in this case.
 
 #### Task distribution
 
-If you find yourself adding extensive locking to objects in your application, you are either using too many threads or the task distribution needs to be changed to reduce contention for resources. 
-Try to divide threaded task responsibility by the types of data being consumed. You might have many parallel tasks calling services to fetch data, but only one or two threads are needed to process the data once it is returned.
-
+If you find yourself adding extensive locking to objects in your application, you are either using too many threads or
+the task distribution needs to be changed to reduce contention for resources.
+Try to divide threaded task responsibility by the types of data being consumed. You might have many parallel tasks
+calling services to fetch data, but only one or two threads are needed to process the data once it is returned.
 
 #### Thread starvation
 
-It happens when too many threads  are blocking or waiting for resources to become available. There are some common scenarios where
+It happens when too many threads are blocking or waiting for resources to become available. There are some common
+scenarios where
 this happens:
-- **Locks**: There are too many threads competing for the same locked resources. Analyze your code to determine how to reduce contention.
-- **No async/await**: When working with ASP.NET Core, all controller methods should be marked as async. This allows the webserver to serve other requests while yours are waiting for operations to complete.
-- **Too much threading**: Creating too many thread pool threads will result in more idle threads waiting to be processed. It also increases the likelihood of thread contention and starvation.
 
-
-
+- **Locks**: There are too many threads competing for the same locked resources. Analyze your code to determine how to
+  reduce contention.
+- **No async/await**: When working with ASP.NET Core, all controller methods should be marked as async. This allows the
+  webserver to serve other requests while yours are waiting for operations to complete.
+- **Too much threading**: Creating too many thread pool threads will result in more idle threads waiting to be
+  processed. It also increases the likelihood of thread contention and starvation.
 
 # Part 2: Parallel Programming and Concurrency with C#
 
@@ -1960,24 +2094,25 @@ This part contains the following chapters:
 - Chapter 8, Parallel Data Structures and Parallel LINQ (PLINQ)
 - Chapter 9, Working with Concurrent Collections in .NET
 
-
 ## Chapter 5, Asynchronous Programming with C#
 
-This chapter will explain asynchronous programming in C#, explore how to use Task objects, and delve into best practices of using async and await for I/O-bound and CPU-bound scenarios with .NET.
+This chapter will explain asynchronous programming in C#, explore how to use Task objects, and delve into best practices
+of using async and await for I/O-bound and CPU-bound scenarios with .NET.
 
 In this chapter, you will learn about the following:
+
 - More about asynchronous programming in .NET
 - Working with Task objects
 - Interop with synchronous code
 - Working with multiple background tasks
 - Asynchronous programming best practices
 
-
 ### More about asynchronous programming in .NET
+
 There are two types of scenarios where async code is usually introduced:
+
 - I/O-bound operations: These involve resources fetched from the network or disk.
 - CPU-bound operations: These are in-memory, CPU-intensive operations.
-
 
 #### I/O-bound operations
 
@@ -2002,7 +2137,10 @@ public async Task<List<string>> GetOnlineDataAsync(string url)
 ```
 
 #### CPU-bound operations
-In this case, your application is not waiting for an external process to complete. The application itself is performing a CPU-intensive operation that takes time to complete, and you want the **application to remain responsive until the operation has finished**.
+
+In this case, your application is not waiting for an external process to complete. The application itself is performing
+a CPU-intensive operation that takes time to complete, and you want the **application to remain responsive until the
+operation has finished**.
 
 ```csharp
 [Serializable]
@@ -2099,19 +2237,97 @@ public class TaskSample
 
 **What the above code does?**
 
-- The execution of DoSecondThingAsync will begin before DoFirstThingAsync has been completed. 
+- The execution of DoSecondThingAsync will begin before DoFirstThingAsync has been completed.
 - In the preceding case, any unhandled exceptions in DoFirstThingAsync will go undetected.
-- The DoBlockingThings method will maintain the correct order of operations, but by calling DoFirstThingAsync().Wait() instead of awaiting the call, the thread executing DoBlockingThings will be blocked. It will wait for the call to DoFirstThingAsync to complete instead of being free to pick up other work until the long-running async method completes.
+- The DoBlockingThings method will maintain the correct order of operations, but by calling DoFirstThingAsync().Wait()
+  instead of awaiting the call, the thread executing DoBlockingThings will be blocked. It will wait for the call to
+  DoFirstThingAsync to complete instead of being free to pick up other work until the long-running async method
+  completes.
 
-**TIP -** Any unhandled exceptions inside a method that is not awaited will not automatically bubble up to the calling method.
+**TIP -** Any unhandled exceptions inside a method that is not awaited will not automatically bubble up to the calling
+method.
 
-**TIP -** If you have a case where you are not awaiting a Task instance, be sure to monitor the status of the Task instance in case of exceptions. This is one of the reasons why you should never have an async void method. It does not return a Task instance to be awaited.
+**TIP -** If you have a case where you are not awaiting a Task instance, be sure to monitor the status of the Task
+instance in case of exceptions. This is one of the reasons why you should never have an async void method. It does not
+return a Task instance to be awaited.
 
 **TIP -** Using blocking calls such as Wait() or Result can quickly deplete the available threads in ThreadPool.
 
-**TIP -** Things can get very unpredictable when async tasks are not awaited. You should always await a task unless you have a good reason not to do so.
+**TIP -** Things can get very unpredictable when async tasks are not awaited. You should always await a task unless you
+have a good reason not to do so.
+
+### Working with Task objects
+
+Working directly with Task objects can be extremely useful when introducing threading to **existing projects**.
+As we saw in the previous section, it is important to update the entire call stack when introducing async and await. On
+a large code base, those changes could be extensive and would require quite a bit of regression testing.
+
+You can instead use Task and Task<TResult> to **wrap the existing methods** that you want to run asynchronously.
+
+#### Exploring Task methods
+
+The four Task methods used are as follows:
+
+- **Task.Run**: Runs a method on a thread on the thread pool
+- **Task.Factory.StartNew**: Runs a method on a thread on the thread pool, with TaskCreationOptions provided
+- **processOrdersTask.ContinueWith**: When the previous task completes, it will execute the method provided on the *
+  *same thread pool thread**.
+- **Task.WaitAll**: This method will **block the current thread** and wait for all tasks in the array.
+- **RunSynchronously**: This starts a task but executes it synchronously on the current thread.
+
+```csharp
+public void ProcessOrders(List<Order> orders, int customerId)
+{
+    // step 1
+    Task<List<Order>> processOrdersTask = Task.Run(() => PrepareOrders(orders));
+    // step 2
+    Task labelTask = Task.Factory.StartNew(() => CreateLabels(orders), TaskCreationOptions.LongRunning);
+    // step 3
+    Task sendTask = processOrdersTask.ContinueWith(task =>
+        SendOrders(task.Result));
+    // step 4
+    Task.WaitAll(new[] { labelTask, sendTask });
+    // step 5
+    SendConfirmation(customerId);
+    
+    // Using tasks in this way can achieve the same result as an async method that awaits tasks to achieve
+    // parallel processing. The main difference is that the current thread will be blocked at step 4 when
+    // WaitAll is called.
+}
+```
+
+```csharp
+public void ProcessData(object data, bool uiRequired)
+{
+    Task processTask = new(() => DoDataProcessing(data));
+    if (uiRequired)
+    {
+// Run on current thread (UI thread assumed for example)
+        processTask.RunSynchronously();
+    }
+    else
+    {
+// Run on ThreadPool thread in background
+        processTask.Start();
+    }
+}
+```
+
+##### TaskCreationOptions Enum
+
+- AttachedToParent
+- DenyChildAttach
+- HideScheduler
+- LongRunning: It provides a hint to the TaskScheduler that oversubscription may be warranted. Oversubscription lets you
+  create more threads than the available number of hardware threads. It also provides a hint to the task scheduler that
+  an additional thread might be required for the task so that it does not block the forward progress of other threads or
+  work items on the local thread-pool queue.
+- None
+- PreferFairness
+- RunContinuationsAsynchronously
 
 
+#### Exploring Task properties
 
 
 
