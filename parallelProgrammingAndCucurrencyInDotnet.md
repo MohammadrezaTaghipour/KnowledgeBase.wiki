@@ -1883,6 +1883,43 @@ public class RaceConditionSample
 }
 ```
 
+### Threading limits and other recommendations
+
+The number of threads that can execute simultaneously is limited by the number of processors and processor cores on the system.
+
+**TIP -** There is no way around hardware limitations, as the CPU (or virtual CPU when running on a virtual machine) can only run so many threads. In addition, your application
+must share these CPUs with other processes running on the system. If your CPU has four cores, it is actively running five other applications, and your program is trying to execute a process with multiple threads, the system is not likely to accept more than one of your threads at a time.
+
+**ParallelOptions**
+Some parallel operations such as Parallel.ForEach can limit how many threads the loop will try to use. You can provide a ParallelOptions object to the operation and set the MaxDegreeOfParallelism option. 
+By default, the loop will use as many threads as the scheduler will provide.
+
+```csharp
+public void ProcessParallelForEachWithLimits(List<string> items)
+{
+    int max = Environment.ProcessorCount > 1 ? Environment.ProcessorCount / 2 : 1;
+    var options = new ParallelOptions
+    {
+        MaxDegreeOfParallelism = max
+    };
+    Parallel.ForEach(items, options, y =>
+    {
+        // Process items
+    });
+}
+```
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
