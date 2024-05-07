@@ -2340,10 +2340,12 @@ property returns TaskStatus, which is an enumeration with eight possible values:
 - **RanToCompletion (5)**: The task successfully ran to completion.
 - **Canceled (6)**: The task was canceled and acknowledged the cancellation.
 - **Faulted (7)**: An unhandled exception was encountered while executing the task.
-- **Exception**: Returns an **AggregateException** instance containing unhandled exceptions encountered while the task was running. Wait or WaitAll should be called in a try/catch block that handles the AggregateException type.
+- **Exception**: Returns an **AggregateException** instance containing unhandled exceptions encountered while the task
+  was running. Wait or WaitAll should be called in a try/catch block that handles the AggregateException type.
 - **Id**: A system-assigned identifier for the task
 
 Look at how to correctly catch an **AggregateException** instance:
+
 ```csharp
 Task ordersTask = Task.Run(() => ProcessOrders(orders, 123));
 try
@@ -2357,14 +2359,18 @@ catch (AggregateException)
 }
 ```
 
-**TIP -** You should always use AggregateException with blocking Wait and Result calls and use Exception with async and await.
+**TIP -** You should always use AggregateException with blocking Wait and Result calls and use Exception with async and
+await.
 
 ### Interop with synchronous code
+
 In this section, we will focus on that interop in both directions: sync calling async and async calling sync.
 
 #### Executing async from synchronous methods
+
 We can uses the **Result** property to synchronously wait for the async method to complete and return
-the value. **Using Result is the same as using the Wait() method** on an async method that returns no value. The current thread is blocked until the method completes.
+the value. **Using Result is the same as using the Wait() method** on an async method that returns no value. The current
+thread is blocked until the method completes.
 
 ```csharp
 public Patient? GetPatientAndMedications(int patientId)
@@ -2391,7 +2397,9 @@ public Patient? GetPatientAndMedications(int patientId)
 ```
 
 #### Executing synchronous code as async
-We can wrapped the synchronous method in a call to &&await Task.Run**, which will wait for the call **without blocking the current thread** from performing other work.
+
+We can wrapped the synchronous method in a call to &&await Task.Run**, which will wait for the call **without blocking
+the current thread** from performing other work.
 
 ```csharp
 public async Task<Patient?> GetPatientAndMedsAsync(int patientId)
@@ -2417,12 +2425,35 @@ public async Task<Patient?> GetPatientAndMedsAsync(int patientId)
 }
 ```
 
+### Working with multiple background tasks
 
+In the following code, which uses a **blocking WaitAll** call, will perform faster than making separate synchronous
+calls to the three methods.
 
+```csharp
+public Patient LoadPatient(int patientId)
+{
+    var taskList = new List<Task>
+    {
+        LoadPatientInfoAsync(patientId),
+        LoadProviderAsync(patientId),
+        LoadMedicationsAsync(patientId)
+    };
+    Task.WaitAll(taskList.ToArray());
+    _patient.Medications = _medications;
+    _patient.PrimaryCareProvider = _provider;
+    return _patient;
+}
+```
 
+### Asynchronous programming best practices
 
-
-
+- Do not use Thread.Sleep in async methods. If your code must wait for a fixed period,
+  use await Task.Delay.
+- Do not mix blocking code and asynchronous code. Use async calls through the call stack.
+- Use Task.Run instead of Task.Factory.StartNew unless you need to pass additional parameters to one of the StartNew overloaded methods.
+- Do not use async void. Your async methods should always return Task, Task<TResult>, ValueTask, or ValueTask<TResult>.
+  The only exceptions are event handlers that have existing signatures that return void.
 
 
 
