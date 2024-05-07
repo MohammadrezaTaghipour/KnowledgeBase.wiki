@@ -1838,3 +1838,11 @@ A singleton presents the same challenges as a static class. All shared data shou
 
 
 
+
+
+
+
+
+
+
+
