@@ -2343,9 +2343,8 @@ property returns TaskStatus, which is an enumeration with eight possible values:
 - **Exception**: Returns an AggregateException instance containing unhandled exceptions encountered while the task was running. Wait or WaitAll should be called in a try/catch block that handles the AggregateException type.
 - **Id**: A system-assigned identifier for the task
 
+Look at how to correctly catch an AggregateException instance:
 ```csharp
-//how to correctly catch an AggregateException instance
-
 Task ordersTask = Task.Run(() => ProcessOrders(orders, 123));
 try
 {
