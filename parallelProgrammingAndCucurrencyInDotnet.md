@@ -2273,7 +2273,7 @@ The four Task methods used are as follows:
 - **processOrdersTask.ContinueWith**: When the previous task completes, it will execute the method provided on the *
   *same thread pool thread**.
 - **Task.WaitAll**: This method will **block the current thread** and wait for all tasks in the array.
-- **RunSynchronously**: This starts a task but executes it synchronously on the current thread.
+- **RunSynchronously**: This starts a task but executes it synchronously on the **current thread**.
 
 ```csharp
 public void ProcessOrders(List<Order> orders, int customerId)
@@ -2326,8 +2326,58 @@ public void ProcessData(object data, bool uiRequired)
 - PreferFairness
 - RunContinuationsAsynchronously
 
-
 #### Exploring Task properties
+
+Most of the properties are related to the status of a task, so we will start with the *Status* property. The Status
+property returns TaskStatus, which is an enumeration with eight possible values:
+
+- **Created(0)**: The task has been created and initialized but has not been scheduled on ThreadPool.
+- **WaitingForActivation (1)**: The task is waiting to be scheduled by .NET.
+- **WaitingToRun (2)**: The task has been scheduled but has not started executing yet.
+- **Running (3)**: The task is currently running.
+- **WaitingForChildrenToComplete (4)**: The task has been completed but there are attached child tasks that are still
+  **running or waiting to run**.
+- **RanToCompletion (5)**: The task successfully ran to completion.
+- **Canceled (6)**: The task was canceled and acknowledged the cancellation.
+- **Faulted (7)**: An unhandled exception was encountered while executing the task.
+- **Exception**: Returns an AggregateException instance containing unhandled exceptions encountered while the task was running. Wait or WaitAll should be called in a try/catch block that handles the AggregateException type.
+- **Id**: A system-assigned identifier for the task
+
+```csharp
+//how to correctly catch an AggregateException instance
+
+Task ordersTask = Task.Run(() => ProcessOrders(orders, 123));
+try
+{
+    ordersTask.Wait();
+    Console.WriteLine($"ordersTask Status: {ordersTask.Status}");
+}
+catch (AggregateException)
+{
+    Console.WriteLine($"Exception in ordersTask! Error message: {ordersTask.Exception.Message}");
+}
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
