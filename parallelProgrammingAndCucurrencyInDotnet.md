@@ -5,7 +5,6 @@ This part contains the following chapters:
 - Chapter 1, Managed Threading Concepts
 - Chapter 2, Evolution of Multithreaded Programming in .NET
 - Chapter 3, Best Practices for Managed Threading
-- Chapter 4, User Interface Responsiveness with Threading
 
 ## Chapter 1: Managed Threading Concepts
 
@@ -1942,12 +1941,27 @@ Try to divide threaded task responsibility by the types of data being consumed. 
 
 #### Thread starvation
 
+It happens when too many threads  are blocking or waiting for resources to become available. There are some common scenarios where
+this happens:
+- **Locks**: There are too many threads competing for the same locked resources. Analyze your code to determine how to reduce contention.
+- **No async/await**: When working with ASP.NET Core, all controller methods should be marked as async. This allows the webserver to serve other requests while yours are waiting for operations to complete.
+- **Too much threading**: Creating too many thread pool threads will result in more idle threads waiting to be processed. It also increases the likelihood of thread contention and starvation.
 
 
 
 
+# Part 2: Parallel Programming and Concurrency with C#
+
+This part contains the following chapters:
+
+- Chapter 5, Asynchronous Programming with C#
+- Chapter 6, Parallel Programming Concepts
+- Chapter 7, Task Parallel Library (TPL) and Dataflow
+- Chapter 8, Parallel Data Structures and Parallel LINQ (PLINQ)
+- Chapter 9, Working with Concurrent Collections in .NET
 
 
+## Chapter 5, Asynchronous Programming with C#
 
 
 
