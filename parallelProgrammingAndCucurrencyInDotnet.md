@@ -1831,14 +1831,57 @@ A singleton presents the same challenges as a static class. All shared data shou
 
 ![Two threads in contention for the same resources, causing a deadlock](images/deadlock.png)
 
+#### Mitigating deadlocks
+
+The non-UI threads are deadlocked, it can be harder to diagnose the problem.
+
+Deadlocked thread pool threads will prevent an application from closing, but deadlocked background threads will not.
+
+To prevent deadlocks is by adding a timeout to the lock attempt
 
 
+#### Avoiding race conditions
 
+A race condition occurs when multiple threads are reading and writing the same variables simultaneously. Without any locks in place, the outcome can be wildly unpredictable. Some operations can be overwritten by other parallel threads’ results. Even with locks in place, the order of two thread operations can change the result.
 
+Using the ContinueWith method on the Task returned from previous operation can make execution in desired order.
 
+Using The Interlocked class can also be used to perform mathematics operations on shared resources.
 
+```csharp
+public class RaceConditionSample
+{
+    public class InterlockedSample
+    {
+        private long _runningTotal;
 
+        public void PerformCalculations()
+        {
+            _runningTotal = 3;
+            Parallel.Invoke(() => { AddValue().Wait(); }, () => { MultiplyValue().Wait(); });
+            Console.WriteLine($"Running total is {_runningTotal}");
+        }
 
+        private async Task AddValue()
+        {
+            await Task.Delay(100);
+            Interlocked.Add(ref _runningTotal, 15);
+        }
+
+        private async Task MultiplyValue()
+        {
+            await Task.Delay(100);
+            var currentTotal = Interlocked.Read(ref _runningTotal);
+            Interlocked.Exchange(ref _runningTotal, currentTotal * 10);
+        }
+    }
+    
+    // The two operations could still perform in different orders,
+    // but the uses of _runningTotal are now locked and thread-safe. 
+    // The Interlocked class is more efficient than using a lock statement and
+    // will yield greater performance for simple changes like these.
+}
+```
 
 
 

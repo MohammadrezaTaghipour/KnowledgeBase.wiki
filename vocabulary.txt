@@ -1,4 +1,4 @@
-Prevalent
+ePrevalent
 
 Judicious
 
@@ -13,4 +13,6 @@ Versatile
 Confined
 
 Adverse
+
+Mitigate
 
