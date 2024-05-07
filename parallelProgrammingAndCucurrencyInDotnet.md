@@ -1829,7 +1829,7 @@ A singleton presents the same challenges as a static class. All shared data shou
 - A **deadlock** happens when multiple threads are **trying to lock the same resource** and as a result, cannot continue executing.
 - **Race conditions** happen when multiple threads are proceeding toward **updating** a particular routine, and a correct outcome is dependent on the **order** in which they execute it.
 
-![Two threads in contention for the same resources, causing a deadlock](/assets/images/deadlock.png)
+![Two threads in contention for the same resources, causing a deadlock](/images/deadlock.png)
 
 
 
