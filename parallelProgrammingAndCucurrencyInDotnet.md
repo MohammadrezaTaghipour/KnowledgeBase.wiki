@@ -2094,7 +2094,7 @@ This part contains the following chapters:
 - Chapter 8, Parallel Data Structures and Parallel LINQ (PLINQ)
 - Chapter 9, Working with Concurrent Collections in .NET
 
-## Chapter 5, Asynchronous Programming with C#
+## Chapter 5: Asynchronous Programming with C#
 
 This chapter will explain asynchronous programming in C#, explore how to use Task objects, and delve into best practices
 of using async and await for I/O-bound and CPU-bound scenarios with .NET.
@@ -2451,9 +2451,53 @@ public Patient LoadPatient(int patientId)
 - Do not use Thread.Sleep in async methods. If your code must wait for a fixed period,
   use await Task.Delay.
 - Do not mix blocking code and asynchronous code. Use async calls through the call stack.
-- Use Task.Run instead of Task.Factory.StartNew unless you need to pass additional parameters to one of the StartNew overloaded methods.
+- Use Task.Run instead of Task.Factory.StartNew unless you need to pass additional parameters to one of the StartNew
+  overloaded methods.
 - Do not use async void. Your async methods should always return Task, Task<TResult>, ValueTask, or ValueTask<TResult>.
   The only exceptions are event handlers that have existing signatures that return void.
+
+## Chapter 6: Parallel Programming Concepts
+
+The Task Parallel Library (TPL) encompasses various .NET programming constructs, including:
+
+- Parallel loops
+- Parallel invocations
+- PLINQ
+- Task-based async programming
+
+This chapter will delve deeper into the **System.Threading.Tasks.Parallel** members in the TPL and some additional
+tasking concepts for handling **related tasks**.
+
+In this chapter, you will learn the following:
+
+- Getting started with the TPL
+- Parallel loops in .NET
+- Relationships between parallel tasks
+- Common pitfalls with parallelism
+
+### Getting started with the TPL
+The TPL consists of the types that were added to the **System.Threading** and **System.Threading.Tasks** namespaces in .NET Framework 4.0. The TPL provides features that make parallelism and concurrency simpler for .NET developers.
+There is no need to manage the ThreadPool tasks in your code. The TPL handles thread management and automatically scales the number of active threads based on processor capability and availability.
+
+#### I/O-bound operations
+When dealing with I/O-bound operations such as file operations, database calls, or web service calls, asynchronous programming with Task objects and C# async/await operations are your best choice.
+
+**I/O-bound operations are usually not suited to parallel operations**, but there are exceptions to every rule.
+If you need to iterate through a set of folders and subfolders in the filesystem, a parallel loop can be well-suited for this.
+However, **it is important that none of the iterations of your loop attempt to access the same file in order to avoid locking issues**.
+
+#### CPU-bound operations
+CPU-bound operations are not reliant on outside resources such as the filesystem, network, or the internet. They involve **processing data in memory** within your application’s process.
+
+These types of operations make sense for ** and **parallel loops** in particular, with a couple of exceptions.
+
+If each iteration is not very CPU intensive, using the TPL is not worth the overhead it introduces. If the process is very intensive, but there are very few objects to iterate over, consider using Parallel.Invoke instead of one of the parallel loops, Parallel.For or Parallel.ForEach. Using parallel constructs for less CPU-intense operations can often slow your code due to the overhead of using the TPL.
+
+
+### Parallel loops in .NET
+
+
+
 
 
 
