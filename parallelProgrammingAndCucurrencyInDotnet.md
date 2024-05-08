@@ -2589,8 +2589,24 @@ public static object GetInfoForFilesThreadLocal(string[] files)
 To summarize the preceding changes, you will notice we are using the Parallel.For<long> generic method to indicate that the subtotal thread-local variable should be long instead of int (the default type). The size is added to subtotal in the first lambda expression without any locking expression. We now have to return subtotal, so the other iterations have access to the data. Finally, we have added a final parameter to For with a lambda expression that adds each thread’s runningTotal to totalFileSize using Interlocked.Add.
 
 
-### Simple Parallel.ForEach loops
+#### Simple Parallel.ForEach loops
 
+```csharp
+public static List<Bitmap> ConvertFilesToBitmaps(List<string> files)
+{
+    var result = new List<Bitmap>();
+    Parallel.ForEach(files, file =>
+    {
+        FileInfo fi = new(file);
+        string ext = fi.Extension.ToLower();
+        if (ext == ".jpg" || ext == ".jpeg")
+        {
+            result.Add(ConvertJpgToBitmap(file));
+        }
+    });
+    return result;
+}
+```
 
 
 
