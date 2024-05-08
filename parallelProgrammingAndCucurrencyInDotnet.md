@@ -2814,5 +2814,45 @@ If you used Task.Run for the parent task in the DoAllWorkAttached method, the pa
 did in the other methods.
 
 
+### Common pitfalls with parallelism
+
+#### Parallelism is not guaranteed
+
+#### Parallel loops are not always faster
+If each loop iteration runs quickly, the overhead of adding parallelism can slow down your application.
+
+#### Beware of blocking the UI thread
+Remember that Parallel.For and Parallel.ForEach are blocking calls. 
+
+#### Thread safety
+Do not make calls to .NET methods that are not thread-safe within parallel loops.
+
+Limit the use of static .NET methods in parallel loops, even if they are marked as thread-safe. They
+will not cause errors or problems with data consistency, but they can negatively impact the loop
+performance. Even calls to Console.WriteLine should only be used for testing or demonstration
+purposes. Do not use these in production code.
+
+#### UI controls
+In Windows client applications, do not try to access UI controls within parallel loops.
+
+#### ThreadLocal data
+Remember to take advantage of ThreadLocal variables in your parallel loops.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
