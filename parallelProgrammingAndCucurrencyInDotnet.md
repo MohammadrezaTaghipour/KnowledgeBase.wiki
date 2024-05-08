@@ -2495,6 +2495,114 @@ If each iteration is not very CPU intensive, using the TPL is not worth the over
 
 
 ### Parallel loops in .NET
+The parallel versions of the C# for and foreach loops, Parallel.For and Parallel.ForEach, are part of the System.Threading.Tasks.Parallel namespace.
+
+#### Basic Parallel.For loops
+
+```csharp
+public class FileData
+{
+    public List<FileInfo> FileInfoList { get; set; } = new();
+    public long TotalSize { get; set; } = 0;
+    public string LastWrittenFileName { get; set; } = "";
+    public DateTime LastFileWriteTime { get; set; }
+}
+
+public static FileData GetInfoForFiles(string[] files)
+{
+    var results = new FileData();
+    var fileInfos = new List<FileInfo>();
+    long totalFileSize = 0;
+    DateTime lastWriteTime = DateTime.MinValue;
+    string lastFileWritten = "";
+    object dateLock = new();
+    Parallel.For(0, files.Length,
+        index =>
+        {
+            FileInfo fi = new(files[index]);
+            long size = fi.Length;
+            DateTime lastWrite = fi.LastWriteTimeUtc;
+            lock (dateLock)
+            {
+                if (lastWriteTime < lastWrite)
+                {
+                    lastWriteTime = lastWrite;
+                    lastFileWritten = fi.Name;
+                }
+            }
+
+            Interlocked.Add(ref totalFileSize, size);
+            fileInfos.Add(fi);
+        });
+    results.FileInfoList = fileInfos;
+    results.TotalSize = totalFileSize;
+    results.LastFileWriteTime = lastWriteTime;
+    results.LastWrittenFileName = lastFileWritten;
+    return results;
+}
+```
+
+#### Parallel loops with thread-local variables
+The Parallel.For construct has an overload that will allow our code to keep a running subtotal of the total file size for each thread participating in the loop. What that means is that we will only need to use Interlocked.Add when aggregating the subtotal from each thread to totalFileSize.
+This is accomplished by providing a thread-local variable to the loop. The subtotal in the following code is stored discretely for each thread. So, if the loop has 200 iterations, but only 5 threads participate in the loop, Interlocked.Add will only be called 5 times instead of 200 times without losing any thread safety:
+
+```csharp
+public static object GetInfoForFilesThreadLocal(string[] files)
+{
+    var results = new object();
+    var fileInfos = new List<FileInfo>();
+    long totalFileSize = 0;
+    DateTime lastWriteTime = DateTime.MinValue;
+    string lastFileWritten = "";
+    object dateLock = new();
+
+    Parallel.For<long>(0, files.Length, () => 0,
+        (index, loop, subtotal) =>
+        {
+            FileInfo fi = new(files[index]);
+            long size = fi.Length;
+            DateTime lastWrite = fi.LastWriteTimeUtc;
+            lock (dateLock)
+            {
+                if (lastWriteTime < lastWrite)
+                {
+                    lastWriteTime = lastWrite;
+                    lastFileWritten = fi.Name;
+                }
+            }
+
+            subtotal += size;
+            fileInfos.Add(fi);
+            return subtotal;
+        },
+        (runningTotal) => Interlocked.Add(ref
+            totalFileSize, runningTotal)
+    );
+    results.FileInfoList = fileInfos;
+    results.TotalSize = totalFileSize;
+    results.LastFileWriteTime = lastWriteTime;
+    results.LastWrittenFileName = lastFileWritten;
+    return results;
+}
+```
+
+To summarize the preceding changes, you will notice we are using the Parallel.For<long> generic method to indicate that the subtotal thread-local variable should be long instead of int (the default type). The size is added to subtotal in the first lambda expression without any locking expression. We now have to return subtotal, so the other iterations have access to the data. Finally, we have added a final parameter to For with a lambda expression that adds each thread’s runningTotal to totalFileSize using Interlocked.Add.
+
+
+### Simple Parallel.ForEach loops
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
