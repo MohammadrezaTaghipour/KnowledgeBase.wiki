@@ -2608,10 +2608,50 @@ public static List<Bitmap> ConvertFilesToBitmaps(List<string> files)
 }
 ```
 
+#### Cancel a Parallel.ForEachAsync loop
+The Parallel.ForEachAsync is an **awaitable** version of Parallel.ForEach with an async lambda expression as its body.
 
+```csharp
+public static async Task<List<Bitmap>> ConvertFilesToBitmapsAsync(List<string> files,
+    CancellationTokenSource cts)
+{
+    ParallelOptions po = new()
+    {
+        CancellationToken = cts.Token,
+        MaxDegreeOfParallelism =
+            Environment.ProcessorCount == 1
+                ? 1
+                : Environment.ProcessorCount - 1
+    };
+    var result = new List<Bitmap>();
+    try
+    {
+        await Parallel.ForEachAsync(files, po, async
+            (file, _cts) =>
+        {
+            FileInfo fi = new(file);
+            string ext = fi.Extension.ToLower();
+            if (ext == ".jpg" || ext == "jpeg")
+            {
+                result.Add(ConvertJpgToBitmap(file));
+                await Task.Delay(2000, _cts);
+            }
+        });
+    }
+    catch (OperationCanceledException e)
+    {
+        MessageBox.Show(e.Message);
+    }
+    finally
+    {
+        cts.Dispose();
+    }
 
+    return result;
+}
+```
 
-
+### Relationships between parallel tasks
 
 
 
