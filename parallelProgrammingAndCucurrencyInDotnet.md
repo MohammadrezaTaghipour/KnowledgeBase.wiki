@@ -2808,7 +2808,10 @@ public void DoAllWorkDenyAttach()
 }
 ```
 
-
+**TIP -** You may have noticed that we used Task.Factory.StartNew instead of Task.Run, even when we didn’t need to set
+TaskCreationOption. **That is because Task.Run will prohibit any child tasks from attaching to a parent**.
+If you used Task.Run for the parent task in the DoAllWorkAttached method, the parent would have completed first, as it
+did in the other methods.
 
 
 
