@@ -2476,26 +2476,39 @@ In this chapter, you will learn the following:
 - Common pitfalls with parallelism
 
 ### Getting started with the TPL
-The TPL consists of the types that were added to the **System.Threading** and **System.Threading.Tasks** namespaces in .NET Framework 4.0. The TPL provides features that make parallelism and concurrency simpler for .NET developers.
-There is no need to manage the ThreadPool tasks in your code. The TPL handles thread management and automatically scales the number of active threads based on processor capability and availability.
+
+The TPL consists of the types that were added to the **System.Threading** and **System.Threading.Tasks** namespaces in
+.NET Framework 4.0. The TPL provides features that make parallelism and concurrency simpler for .NET developers.
+There is no need to manage the ThreadPool tasks in your code. The TPL handles thread management and automatically scales
+the number of active threads based on processor capability and availability.
 
 #### I/O-bound operations
-When dealing with I/O-bound operations such as file operations, database calls, or web service calls, asynchronous programming with Task objects and C# async/await operations are your best choice.
+
+When dealing with I/O-bound operations such as file operations, database calls, or web service calls, asynchronous
+programming with Task objects and C# async/await operations are your best choice.
 
 **I/O-bound operations are usually not suited to parallel operations**, but there are exceptions to every rule.
-If you need to iterate through a set of folders and subfolders in the filesystem, a parallel loop can be well-suited for this.
-However, **it is important that none of the iterations of your loop attempt to access the same file in order to avoid locking issues**.
+If you need to iterate through a set of folders and subfolders in the filesystem, a parallel loop can be well-suited for
+this.
+However, **it is important that none of the iterations of your loop attempt to access the same file in order to avoid
+locking issues**.
 
 #### CPU-bound operations
-CPU-bound operations are not reliant on outside resources such as the filesystem, network, or the internet. They involve **processing data in memory** within your application’s process.
+
+CPU-bound operations are not reliant on outside resources such as the filesystem, network, or the internet. They involve
+**processing data in memory** within your application’s process.
 
 These types of operations make sense for ** and **parallel loops** in particular, with a couple of exceptions.
 
-If each iteration is not very CPU intensive, using the TPL is not worth the overhead it introduces. If the process is very intensive, but there are very few objects to iterate over, consider using Parallel.Invoke instead of one of the parallel loops, Parallel.For or Parallel.ForEach. Using parallel constructs for less CPU-intense operations can often slow your code due to the overhead of using the TPL.
-
+If each iteration is not very CPU intensive, using the TPL is not worth the overhead it introduces. If the process is
+very intensive, but there are very few objects to iterate over, consider using Parallel.Invoke instead of one of the
+parallel loops, Parallel.For or Parallel.ForEach. Using parallel constructs for less CPU-intense operations can often
+slow your code due to the overhead of using the TPL.
 
 ### Parallel loops in .NET
-The parallel versions of the C# for and foreach loops, Parallel.For and Parallel.ForEach, are part of the System.Threading.Tasks.Parallel namespace.
+
+The parallel versions of the C# for and foreach loops, Parallel.For and Parallel.ForEach, are part of the
+System.Threading.Tasks.Parallel namespace.
 
 #### Basic Parallel.For loops
 
@@ -2543,8 +2556,13 @@ public static FileData GetInfoForFiles(string[] files)
 ```
 
 #### Parallel loops with thread-local variables
-The Parallel.For construct has an overload that will allow our code to keep a running subtotal of the total file size for each thread participating in the loop. What that means is that we will only need to use Interlocked.Add when aggregating the subtotal from each thread to totalFileSize.
-This is accomplished by providing a thread-local variable to the loop. The subtotal in the following code is stored discretely for each thread. So, if the loop has 200 iterations, but only 5 threads participate in the loop, Interlocked.Add will only be called 5 times instead of 200 times without losing any thread safety:
+
+The Parallel.For construct has an overload that will allow our code to keep a running subtotal of the total file size
+for each thread participating in the loop. What that means is that we will only need to use Interlocked.Add when
+aggregating the subtotal from each thread to totalFileSize.
+This is accomplished by providing a thread-local variable to the loop. The subtotal in the following code is stored
+discretely for each thread. So, if the loop has 200 iterations, but only 5 threads participate in the loop,
+Interlocked.Add will only be called 5 times instead of 200 times without losing any thread safety:
 
 ```csharp
 public static object GetInfoForFilesThreadLocal(string[] files)
@@ -2586,8 +2604,11 @@ public static object GetInfoForFilesThreadLocal(string[] files)
 }
 ```
 
-To summarize the preceding changes, you will notice we are using the Parallel.For<long> generic method to indicate that the subtotal thread-local variable should be long instead of int (the default type). The size is added to subtotal in the first lambda expression without any locking expression. We now have to return subtotal, so the other iterations have access to the data. Finally, we have added a final parameter to For with a lambda expression that adds each thread’s runningTotal to totalFileSize using Interlocked.Add.
-
+To summarize the preceding changes, you will notice we are using the Parallel.For<long> generic method to indicate that
+the subtotal thread-local variable should be long instead of int (the default type). The size is added to subtotal in
+the first lambda expression without any locking expression. We now have to return subtotal, so the other iterations have
+access to the data. Finally, we have added a final parameter to For with a lambda expression that adds each thread’s
+runningTotal to totalFileSize using Interlocked.Add.
 
 #### Simple Parallel.ForEach loops
 
@@ -2609,6 +2630,7 @@ public static List<Bitmap> ConvertFilesToBitmaps(List<string> files)
 ```
 
 #### Cancel a Parallel.ForEachAsync loop
+
 The Parallel.ForEachAsync is an **awaitable** version of Parallel.ForEach with an async lambda expression as its body.
 
 ```csharp
@@ -2653,15 +2675,42 @@ public static async Task<List<Bitmap>> ConvertFilesToBitmapsAsync(List<string> f
 
 ### Relationships between parallel tasks
 
+#### Under the covers of Parallel.Invoke
 
+```csharp
+Parallel.Invoke(DoFirstAction, DoSectionAction);
+```
 
+This is what is happening behind the scenes:
 
+```csharp
+List<Task> taskList = new();
+taskList.Add(Task.Run(DoFirstAction));
+taskList.Add(Task.Run(DoSectionAction));
+Task.WaitAll(taskList.ToArray()); // The calling method will block the current thread, waiting for the parallel tasks to complete.
+```
 
+if you don’t want to block the calling thread, there are a couple of options. First, let’s make a change to the second
+example to use await:
 
+```csharp
+List<Task> taskList = new();
+taskList.Add(Task.Run(DoFirstAction));
+taskList.Add(Task.Run(DoSectionAction));
+await Task.WhenAll(taskList.ToArray()); // By awaiting Task.WhenAll instead of using Task.WaitAll, 
+                                        // we’re allowing the current thread to do other work while waiting for the two child tasks to finish processing in parallel.
+```
 
+To achieve the same result with Parallel.Invoke, we can wrap it in Task:
 
+```csharp
+await Task.Run(() => Parallel.Invoke(DoFirstTask, DoSecondTask));
+```
 
+The same technique can be used with Parallel.For to avoid blocking the calling thread while waiting for the loop to
+complete.
 
+#### Understanding parallel child tasks
 
 
 
