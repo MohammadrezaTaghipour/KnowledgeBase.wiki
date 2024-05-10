@@ -1506,8 +1506,9 @@ public class TimerSample
 }
 ```
 
-**TIP -** In your own applications, you would use the AlertUser method to present an alert message to the user or update
-a notification icon in the UI. Next, let’s try the System.Threading.Timer class.
+**TIP -** If the SynchronizingObject property is null, the Elapsed event is raised on a ThreadPool thread. If processing of the Elapsed event lasts longer than Interval, the event might be raised again on another ThreadPool thread. In this situation, the event handler should be reentrant.
+
+**TIP -** If processing of the Elapsed event lasts longer than Interval, the event might be raised again on another ThreadPool thread. In this situation, the event handler should be reentrant.
 
 ##### System.Threading.Timer
 
@@ -1564,6 +1565,8 @@ public class TimerSample
     
 }
 ```
+
+**TIP -** The callback method executed by the timer should be reentrant, because it is called on ThreadPool threads. The callback can be executed simultaneously on two thread pool threads if the timer interval is less than the time required to execute the callback, or if all thread pool threads are in use and the callback is queued multiple times.
 
 **Timers.Timer vs Threading.Timer**
 

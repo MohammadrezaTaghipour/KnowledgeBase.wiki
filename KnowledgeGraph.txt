@@ -1,17 +1,22 @@
-/////// Book ////////////////////////////////////////////////////////////////////////
+/////// Books ////////////////////////////////////////////////////////////////////////
 
 CREATE (:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#', publishedYear: 2022, description: ''})
 
-;
-/////// Chapter ////////////////////////////////////////////////////////////////////////
 
-CREATE (:Chapter {title: '1- Managed Threading Concepts', description: ''})
-
-CREATE (:Chapter {title: '2- Evolution of Multithreaded Programming in .NET', description: ''})
 
 
 ;
-/////// Topic (Chapter 1) ////////////////////////////////////////////////////////////////////////
+/////// Parts ////////////////////////////////////////////////////////////////////////
+
+CREATE (:Part {title: '1- Introduction to Threading in .NET', description: ''})
+
+CREATE (:Part {title: '2- Evolution of Multithreaded Programming in .NET', description: ''})
+
+
+
+
+;
+/////// Topics (Chapter 1) ////////////////////////////////////////////////////////////////////////
 
 CREATE (:Topic {title: '1 Process', description: ''})
 
@@ -72,14 +77,15 @@ CREATE (:Topic {title: '1-2-3-5-2-7 SpinWait structure', description: ''})
 CREATE (:Topic {title: '1-2-3-5-2-8 SpinLock structure', description: ''})
 
 
+
 ;
-/////// Relations ////////////////////////////////////////////////////////////////////////
+/////// Relations - Part 1 ////////////////////////////////////////////////////////////////////////
 
 MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
-MATCH (c:Chapter {title: '1- Managed Threading Concepts'})
+MATCH (c:Part {title: '1- Introduction to Threading in .NET'})
 CREATE (b)-[:Contains_And_Covers]->(c);
 
-MATCH (c:Chapter {title: '1- Managed Threading Concepts'})
+MATCH (c:Part {title: '1- Introduction to Threading in .NET'})
 MATCH (t:Topic {title: '1 Process'})
 CREATE (c)-[:Contains_And_Covers]->(t);
 
