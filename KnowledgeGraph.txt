@@ -358,10 +358,10 @@ CREATE (:Topic {title: '3-4-1 ParallelOptions', description: ''})
 CREATE (:Topic {title: '3-4-2 Thread pool maximum values', description: ''})
 CREATE (:Topic {title: '3-4-2-1 ThreadPool.SetMaxThreads', description: ''})
 CREATE (:Topic {title: '3-4-2-2 ThreadPool.GetMinThreads', description: ''})
-CREATE (:Topic {title: '3-4-2 Thread starvation', description: ''})
-CREATE (:Topic {title: '3-4-2-1 Too much locks', description: ''})
-CREATE (:Topic {title: '3-4-2-2 No async awit', description: ''})
-CREATE (:Topic {title: '3-4-2-4 Too much threading', description: ''})
+CREATE (:Topic {title: '3-4-3 Thread starvation', description: ''})
+CREATE (:Topic {title: '3-4-3-1 Too much locks', description: ''})
+CREATE (:Topic {title: '3-4-3-2 No async awit', description: ''})
+CREATE (:Topic {title: '3-4-3-4 Too much threading', description: ''})
 
 
 
@@ -465,4 +465,108 @@ CREATE (t)-[:Contains_And_Covers]->(t2)
 MATCH (t:Topic {title: '3-4-3 Thread starvation'})
 MATCH (t2:Topic {title: '3-4-3-4 Too much threading'})
 CREATE (t)-[:Contains_And_Covers]->(t2)
+
+
+
+
+
+;
+/////// Chapters 5////////////////////////////////////////////////////////////////////////
+
+CREATE (:Chapter {title: '5- Asynchronous Programming with C#', description: ''})
+
+;
+/////// Topics (Chapter 5) ////////////////////////////////////////////////////////////////////////
+
+
+CREATE (:Topic {title: '5-1 Async scenarios', description: ''})
+CREATE (:Topic {title: '5-1-1 I-O-bound scenarios', description: ''})
+CREATE (:Topic {title: '5-1-2 Cpu-bound scenarios', description: ''})
+
+CREATE (:Topic {title: '5-2 Blocking calls', description: ''})
+CREATE (:Topic {title: '5-2-1 task.Wait', description: ''})
+CREATE (:Topic {title: '5-2-2 task.Result', description: ''})
+
+CREATE (:Topic {title: '5-3 Task object', description: ''})
+
+CREATE (:Topic {title: '5-3-1 Task methods', description: ''})
+CREATE (:Topic {title: '5-3-1-1 Task.Run', description: ''})
+CREATE (:Topic {title: '5-3-1-2 Task.Factory.StartNew', description: ''})
+CREATE (:Topic {title: '5-3-1-2-1 TaskCreationOptions', description: ''})
+
+CREATE (:Topic {title: '5-3-1-2 Task.WaitAll', description: ''})
+CREATE (:Topic {title: '5-3-1-3 Task.WhenAll', description: ''})
+CREATE (:Topic {title: '5-3-1-4 task.ContinueWith', description: ''})
+CREATE (:Topic {title: '5-3-1-5 task.RunSynchronously', description: ''})
+
+;
+/////// Relations - Chapter 5 ////////////////////////////////////////////////////////////////////////
+
+MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
+MATCH (c:Chapter {title: '5- Asynchronous Programming with C#'})
+CREATE (b)-[:Contains_And_Covers]->(c);
+
+MATCH (c:Chapter {title: '5- Asynchronous Programming with C#'})
+MATCH (t:Topic {title: '5-1 Async scenarios'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '5-1 Async scenarios'})
+MATCH (t2:Topic {title: '5-1-1 I-O-bound scenarios'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-1 Async scenarios'})
+MATCH (t2:Topic {title: '5-1-2 Cpu-bound scenarios'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+MATCH (c:Chapter {title: '5- Asynchronous Programming with C#'})
+MATCH (t:Topic {title: '5-2 Blocking calls'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '5-2 Blocking calls'})
+MATCH (t2:Topic {title: '5-2-1 task.Wait'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-2 Blocking calls'})
+MATCH (t2:Topic {title: '5-2-2 task.Result'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (c:Chapter {title: '5- Asynchronous Programming with C#'})
+MATCH (t:Topic {title: '5-3 Task object'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '5-3 Task object'})
+MATCH (t2:Topic {title: '5-3-1 Task methods'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-3-1 Task methods'})
+MATCH (t2:Topic {title: '5-3-1-1 Task.Run'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-3-1 Task methods'})
+MATCH (t2:Topic {title: '5-3-1-2 Task.Factory.StartNew'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-3-1-2 Task.Factory.StartNew'})
+MATCH (t2:Topic {title: '5-3-1-2-1 TaskCreationOptions'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-3-1 Task methods'})
+MATCH (t2:Topic {title: '5-3-1-2 Task.WaitAll'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-3-1 Task methods'})
+MATCH (t2:Topic {title: '5-3-1-3 Task.WhenAll'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-3-1 Task methods'})
+MATCH (t2:Topic {title: '5-3-1-4 task.ContinueWith'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '5-3-1 Task methods'})
+MATCH (t2:Topic {title: '5-3-1-5 task.RunSynchronously'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
 
