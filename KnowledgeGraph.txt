@@ -6,11 +6,11 @@ CREATE (:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 
 
 
 ;
-/////// Parts ////////////////////////////////////////////////////////////////////////
+/////// Chapters ////////////////////////////////////////////////////////////////////////
 
-CREATE (:Part {title: '1- Introduction to Threading in .NET', description: ''})
+CREATE (:Chapter {title: '1- Managed Threading Concepts', description: ''})
 
-CREATE (:Part {title: '2- Evolution of Multithreaded Programming in .NET', description: ''})
+CREATE (:Chapter {title: '2- Evolution of Multithreaded Programming in .NET', description: ''})
 
 
 
@@ -82,10 +82,10 @@ CREATE (:Topic {title: '1-2-3-5-2-8 SpinLock structure', description: ''})
 /////// Relations - Part 1 ////////////////////////////////////////////////////////////////////////
 
 MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
-MATCH (c:Part {title: '1- Introduction to Threading in .NET'})
+MATCH (c:Chapter {title: '1- Managed Threading Concepts'})
 CREATE (b)-[:Contains_And_Covers]->(c);
 
-MATCH (c:Part {title: '1- Introduction to Threading in .NET'})
+MATCH (c:Chapter {title: '1- Managed Threading Concepts'})
 MATCH (t:Topic {title: '1 Process'})
 CREATE (c)-[:Contains_And_Covers]->(t);
 
@@ -225,14 +225,6 @@ CREATE (t)-[:Contains_And_Covers]->(t2);
 /////// Topic (Chapter 2) ////////////////////////////////////////////////////////////////////////
 
 CREATE (:Topic {title: '2-1 ', description: ''})
-
-
-
-
-
-
-
-
 
 
 

@@ -1653,7 +1653,7 @@ We will use the term concurrency when discussing patterns to follow when designi
 we will discuss concurrency in the context of the concurrent collections that were introduced to .NET developers in .NET
 Framework 4.0.
 
-.NET has several collections that have been created with thread safety built-in. These collections can all be found in
+.NET has several collections that have been created with **thread safety built-in**. These collections can all be found in
 the System.Collections.Concurrent namespace.
 
 #### ConcurrentBag<T>
