@@ -570,3 +570,72 @@ MATCH (t2:Topic {title: '5-3-1-5 task.RunSynchronously'})
 CREATE (t)-[:Contains_And_Covers]->(t2);
 
 
+
+
+;
+/////// Chapters 6////////////////////////////////////////////////////////////////////////
+
+CREATE (:Chapter {title: '6- Parallel Programming Concepts', description: ''})
+
+;
+/////// Topics (Chapter 6) ////////////////////////////////////////////////////////////////////////
+
+
+CREATE (:Topic {title: '6-1 Parallel loops in .Net', description: ''})
+CREATE (:Topic {title: '6-1-1 Paralle.For', description: ''})
+CREATE (:Topic {title: '6-1-2 Parallel.ForEach', description: ''})
+CREATE (:Topic {title: '6-1-3 Parallel.ForEachAsync', description: ''})
+CREATE (:Topic {title: '6-1-3-1 ParallelOptions', description: ''})
+CREATE (:Topic {title: '6-1-4 Parallel loops with thread-local variables', description: ''})
+
+CREATE (:Topic {title: '6-2 Relationships between parallel tasks', description: ''})
+CREATE (:Topic {title: '6-2-1 Parallel child tasks' , description: ''})
+CREATE (:Topic {title: '6-2-1-1 TaskCreationOptions', description: ''})
+
+
+;
+/////// Relations - Chapter 6 ////////////////////////////////////////////////////////////////////////
+
+MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
+MATCH (c:Chapter {title: '6- Parallel Programming Concepts'})
+CREATE (b)-[:Contains_And_Covers]->(c);
+
+MATCH (c:Chapter {title: '6- Parallel Programming Concepts'})
+MATCH (t:Topic {title: '6-1 Parallel loops in .Net'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '6-1 Parallel loops in .Net'})
+MATCH (t2:Topic {title: '6-1-1 Paralle.For'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '6-1 Parallel loops in .Net'})
+MATCH (t2:Topic {title: '6-1-2 Parallel.ForEach'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '6-1 Parallel loops in .Net'})
+MATCH (t2:Topic {title: '6-1-3 Parallel.ForEachAsync'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '6-1-3 Parallel.ForEachAsync'})
+MATCH (t2:Topic {title: '6-1-3-1 ParallelOptions'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '6-1 Parallel loops in .Net'})
+MATCH (t2:Topic {title: '6-1-4 Parallel loops with thread-local variables'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+MATCH (c:Chapter {title: '6- Parallel Programming Concepts'})
+MATCH (t:Topic {title: '6-2 Relationships between parallel tasks'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '6-2 Relationships between parallel tasks'})
+MATCH (t2:Topic {title: '6-2-1 Parallel child tasks'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '6-2-1 Parallel child tasks'})
+MATCH (t2:Topic {title: '6-2-1-1 TaskCreationOptions'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+

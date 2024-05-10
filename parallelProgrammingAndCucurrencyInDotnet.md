@@ -2504,7 +2504,7 @@ locking issues**.
 CPU-bound operations are not reliant on outside resources such as the filesystem, network, or the internet. They involve
 **processing data in memory** within your application’s process.
 
-These types of operations make sense for ** and **parallel loops** in particular, with a couple of exceptions.
+These types of operations make sense for and **parallel loops** in particular, with a couple of exceptions.
 
 If each iteration is not very CPU intensive, using the TPL is not worth the overhead it introduces. If the process is
 very intensive, but there are very few objects to iterate over, consider using Parallel.Invoke instead of one of the
