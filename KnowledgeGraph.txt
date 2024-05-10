@@ -327,3 +327,142 @@ CREATE (t)-[:Contains_And_Covers]->(t2);
 
 
 
+
+;
+/////// Chapters 3////////////////////////////////////////////////////////////////////////
+
+CREATE (:Chapter {title: '3- Best Practices for Managed Threading', description: ''})
+
+;
+/////// Topics (Chapter 3) ////////////////////////////////////////////////////////////////////////
+
+
+CREATE (:Topic {title: '3-1 Handling static objects', description: ''})
+CREATE (:Topic {title: '3-1-1 Static data', description: ''})
+CREATE (:Topic {title: '3-1-2 Static contructor', description: ''})
+
+CREATE (:Topic {title: '3-2 Controlling shared access to static objects', description: ''})
+CREATE (:Topic {title: '3-2-1 Locks and other synchrizniation ways', description: ''})
+CREATE (:Topic {title: '3-2-2 ThreadStatic attribute', description: ''})
+CREATE (:Topic {title: '3-2-3 Working with Singleton', description: ''})
+
+CREATE (:Topic {title: '3-3 Managing deadlocks and race conditions', description: ''})
+CREATE (:Topic {title: '3-3-1 Deadlock', description: ''})
+CREATE (:Topic {title: '3-3-1-1 Timeout', description: ''})
+CREATE (:Topic {title: '3-3-2 Race condition', description: ''})
+CREATE (:Topic {title: '3-3-2-1 ContinueWith', description: ''})
+CREATE (:Topic {title: '3-3-2-2 Interlocked', description: ''})
+
+CREATE (:Topic {title: '3-4 Threading limits', description: ''})
+CREATE (:Topic {title: '3-4-1 ParallelOptions', description: ''})
+CREATE (:Topic {title: '3-4-2 Thread pool maximum values', description: ''})
+CREATE (:Topic {title: '3-4-2-1 ThreadPool.SetMaxThreads', description: ''})
+CREATE (:Topic {title: '3-4-2-2 ThreadPool.GetMinThreads', description: ''})
+CREATE (:Topic {title: '3-4-2 Thread starvation', description: ''})
+CREATE (:Topic {title: '3-4-2-1 Too much locks', description: ''})
+CREATE (:Topic {title: '3-4-2-2 No async awit', description: ''})
+CREATE (:Topic {title: '3-4-2-4 Too much threading', description: ''})
+
+
+
+;
+/////// Relations - Chapter 3 ////////////////////////////////////////////////////////////////////////
+
+
+MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
+MATCH (c:Chapter {title: '3- Best Practices for Managed Threading'})
+CREATE (b)-[:Contains_And_Covers]->(c);
+
+MATCH (c:Chapter {title: '3- Best Practices for Managed Threading'})
+MATCH (t:Topic {title: '3-1 Handling static objects'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '3-1 Handling static objects'})
+MATCH (t2:Topic {title: '3-1-1 Static data'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-1 Handling static objects'})
+MATCH (t2:Topic {title: '3-1-2 Static contructor'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+MATCH (c:Chapter {title: '3- Best Practices for Managed Threading'})
+MATCH (t:Topic {title: '3-2 Controlling shared access to static objects'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '3-2 Controlling shared access to static objects'})
+MATCH (t2:Topic {title: '3-2-1 Locks and other synchrizniation ways'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-2 Controlling shared access to static objects'})
+MATCH (t2:Topic {title: '3-2-2 ThreadStatic attribute'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-2 Controlling shared access to static objects'})
+MATCH (t2:Topic {title: '3-2-3 Working with Singleton'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (c:Chapter {title: '3- Best Practices for Managed Threading'})
+MATCH (t:Topic {title: '3-3 Managing deadlocks and race conditions'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '3-3 Managing deadlocks and race conditions'})
+MATCH (t2:Topic {title: '3-3-1 Deadlock'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-3-1 Deadlock'})
+MATCH (t2:Topic {title: '3-3-1-1 Timeout'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-3 Managing deadlocks and race conditions'})
+MATCH (t2:Topic {title: '3-3-2 Race condition'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-3-2 Race condition'})
+MATCH (t2:Topic {title: '3-3-2-1 ContinueWith'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-3-2 Race condition'})
+MATCH (t2:Topic {title: '3-3-2-2 Interlocked'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+
+MATCH (c:Chapter {title: '3- Best Practices for Managed Threading'})
+MATCH (t:Topic {title: '3-4 Threading limits'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '3-4 Threading limits'})
+MATCH (t2:Topic {title: '3-4-1 ParallelOptions'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-4 Threading limits'})
+MATCH (t2:Topic {title: '3-4-2 Thread pool maximum values'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-4-2 Thread pool maximum values'})
+MATCH (t2:Topic {title: '3-4-2-1 ThreadPool.SetMaxThreads'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-4-2 Thread pool maximum values'})
+MATCH (t2:Topic {title: '3-4-2-2 ThreadPool.GetMinThreads'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-4 Threading limits'})
+MATCH (t2:Topic {title: '3-4-3 Thread starvation'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '3-4-3 Thread starvation'})
+MATCH (t2:Topic {title: '3-4-3-1 Too much locks'})
+CREATE (t)-[:Contains_And_Covers]->(t2)
+
+MATCH (t:Topic {title: '3-4-3 Thread starvation'})
+MATCH (t2:Topic {title: '3-4-3-2 No async awit'})
+CREATE (t)-[:Contains_And_Covers]->(t2)
+
+MATCH (t:Topic {title: '3-4-3 Thread starvation'})
+MATCH (t2:Topic {title: '3-4-3-4 Too much threading'})
+CREATE (t)-[:Contains_And_Covers]->(t2)
+

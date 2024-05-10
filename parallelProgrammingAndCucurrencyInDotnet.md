@@ -1506,9 +1506,12 @@ public class TimerSample
 }
 ```
 
-**TIP -** If the SynchronizingObject property is null, the Elapsed event is raised on a ThreadPool thread. If processing of the Elapsed event lasts longer than Interval, the event might be raised again on another ThreadPool thread. In this situation, the event handler should be reentrant.
+**TIP -** If the SynchronizingObject property is null, the Elapsed event is raised on a ThreadPool thread. If processing
+of the Elapsed event lasts longer than Interval, the event might be raised again on another ThreadPool thread. In this
+situation, the event handler should be reentrant.
 
-**TIP -** If processing of the Elapsed event lasts longer than Interval, the event might be raised again on another ThreadPool thread. In this situation, the event handler should be reentrant.
+**TIP -** If processing of the Elapsed event lasts longer than Interval, the event might be raised again on another
+ThreadPool thread. In this situation, the event handler should be reentrant.
 
 ##### System.Threading.Timer
 
@@ -1566,7 +1569,9 @@ public class TimerSample
 }
 ```
 
-**TIP -** The callback method executed by the timer should be reentrant, because it is called on ThreadPool threads. The callback can be executed simultaneously on two thread pool threads if the timer interval is less than the time required to execute the callback, or if all thread pool threads are in use and the callback is queued multiple times.
+**TIP -** The callback method executed by the timer should be reentrant, because it is called on ThreadPool threads. The
+callback can be executed simultaneously on two thread pool threads if the timer interval is less than the time required
+to execute the callback, or if all thread pool threads are in use and the callback is queued multiple times.
 
 **Timers.Timer vs Threading.Timer**
 
@@ -1653,7 +1658,8 @@ We will use the term concurrency when discussing patterns to follow when designi
 we will discuss concurrency in the context of the concurrent collections that were introduced to .NET developers in .NET
 Framework 4.0.
 
-.NET has several collections that have been created with **thread safety built-in**. These collections can all be found in
+.NET has several collections that have been created with **thread safety built-in**. These collections can all be found
+in
 the System.Collections.Concurrent namespace.
 
 #### ConcurrentBag<T>
@@ -2273,8 +2279,7 @@ The four Task methods used are as follows:
 
 - **Task.Run**: Runs a method on a thread on the thread pool
 - **Task.Factory.StartNew**: Runs a method on a thread on the thread pool, with TaskCreationOptions provided
-- **processOrdersTask.ContinueWith**: When the previous task completes, it will execute the method provided on the *
-  *same thread pool thread**.
+- **processOrdersTask.ContinueWith**: When the previous task completes, it will execute the method provided on the **same thread pool thread**.
 - **Task.WaitAll**: This method will **block the current thread** and wait for all tasks in the array.
 - **RunSynchronously**: This starts a task but executes it synchronously on the **current thread**.
 
@@ -2816,18 +2821,20 @@ TaskCreationOption. **That is because Task.Run will prohibit any child tasks fro
 If you used Task.Run for the parent task in the DoAllWorkAttached method, the parent would have completed first, as it
 did in the other methods.
 
-
 ### Common pitfalls with parallelism
 
 #### Parallelism is not guaranteed
 
 #### Parallel loops are not always faster
+
 If each loop iteration runs quickly, the overhead of adding parallelism can slow down your application.
 
 #### Beware of blocking the UI thread
-Remember that Parallel.For and Parallel.ForEach are blocking calls. 
+
+Remember that Parallel.For and Parallel.ForEach are blocking calls.
 
 #### Thread safety
+
 Do not make calls to .NET methods that are not thread-safe within parallel loops.
 
 Limit the use of static .NET methods in parallel loops, even if they are marked as thread-safe. They
@@ -2836,9 +2843,11 @@ performance. Even calls to Console.WriteLine should only be used for testing or 
 purposes. Do not use these in production code.
 
 #### UI controls
+
 In Windows client applications, do not try to access UI controls within parallel loops.
 
 #### ThreadLocal data
+
 Remember to take advantage of ThreadLocal variables in your parallel loops.
 
 
