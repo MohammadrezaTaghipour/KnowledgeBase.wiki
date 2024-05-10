@@ -6,13 +6,9 @@ CREATE (:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 
 
 
 ;
-/////// Chapters ////////////////////////////////////////////////////////////////////////
+/////// Chapters 1////////////////////////////////////////////////////////////////////////
 
 CREATE (:Chapter {title: '1- Managed Threading Concepts', description: ''})
-
-CREATE (:Chapter {title: '2- Evolution of Multithreaded Programming in .NET', description: ''})
-
-
 
 
 ;
@@ -79,7 +75,7 @@ CREATE (:Topic {title: '1-2-3-5-2-8 SpinLock structure', description: ''})
 
 
 ;
-/////// Relations - Part 1 ////////////////////////////////////////////////////////////////////////
+/////// Relations - Chapter 1 ////////////////////////////////////////////////////////////////////////
 
 MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
 MATCH (c:Chapter {title: '1- Managed Threading Concepts'})
@@ -221,13 +217,112 @@ CREATE (t)-[:Contains_And_Covers]->(t2);
 
 
 
+
 ;
-/////// Topic (Chapter 2) ////////////////////////////////////////////////////////////////////////
+/////// Chapters 2////////////////////////////////////////////////////////////////////////
 
-CREATE (:Topic {title: '2-1 ', description: ''})
+CREATE (:Chapter {title: '2- Evolution of Multithreaded Programming in .NET', description: ''})
+
+
+;
+/////// Topics (Chapter 2) ////////////////////////////////////////////////////////////////////////
+
+CREATE (:Topic {title: '2-1 Managed thread pool', description: ''})
+CREATE (:Topic {title: '2-1-1 Background worker thread', description: ''})
+
+CREATE (:Topic {title: '2-2 Timers', description: ''})
+CREATE (:Topic {title: '2-2-1 System.Timers.Timer', description: ''})
+CREATE (:Topic {title: '2-2-2 System.Threading.Timer', description: ''})
+
+CREATE (:Topic {title: '2-3 Introduction to parallelism', description: ''})
+CREATE (:Topic {title: '2-3-1 Parallel.Invoke', description: ''})
+CREATE (:Topic {title: '2-3-2 Parallel.ForEach', description: ''})
+
+CREATE (:Topic {title: '2-4 Introduction to concurrency', description: ''})
+CREATE (:Topic {title: '2-4-1 ConcurrentBag', description: ''})
+CREATE (:Topic {title: '2-4-2 ConcurrentQueue', description: ''})
+CREATE (:Topic {title: '2-4-3 ConcurrentStack', description: ''})
+CREATE (:Topic {title: '2-4-4 BlockingCollection', description: ''})
+CREATE (:Topic {title: '2-4-5 ConcurrentDictionary', description: ''})
+
+CREATE (:Topic {title: '2-5 Basics of async and await', description: ''})
+CREATE (:Topic {title: '2-5-1 Task.Delay', description: ''})
+
+;
+/////// Relations - Chapter 2 ////////////////////////////////////////////////////////////////////////
+
+MATCH (b:Book {title: 'Parallel Programming and Concurrency with C# 10 and .NET 6_ A modern approach to building faster, more responsive, and asynchronous .NET applications using C#'})
+MATCH (c:Chapter {title: '2- Evolution of Multithreaded Programming in .NET'})
+CREATE (b)-[:Contains_And_Covers]->(c);
+
+MATCH (c:Chapter {title: '2- Evolution of Multithreaded Programming in .NET'})
+MATCH (t:Topic {title: '2-1 Managed thread pool'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '2-1 Managed thread pool'})
+MATCH (t2:Topic {title: '2-1-1 Background worker thread'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
 
 
 
+MATCH (c:Chapter {title: '2- Evolution of Multithreaded Programming in .NET'})
+MATCH (t:Topic {title: '2-2 Timers'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '2-2 Timers'})
+MATCH (t2:Topic {title: '2-2-1 System.Timers.Timer'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '2-2 Timers'})
+MATCH (t2:Topic {title: '2-2-2 System.Threading.Timer'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+MATCH (c:Chapter {title: '2- Evolution of Multithreaded Programming in .NET'})
+MATCH (t:Topic {title: '2-3 Introduction to parallelism'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '2-3 Introduction to parallelism'})
+MATCH (t2:Topic {title: '2-3-1 Parallel.Invoke'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '2-3 Introduction to parallelism'})
+MATCH (t2:Topic {title: '2-3-2 Parallel.ForEach'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+MATCH (c:Chapter {title: '2- Evolution of Multithreaded Programming in .NET'})
+MATCH (t:Topic {title: '2-4 Introduction to concurrency'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '2-4 Introduction to concurrency'})
+MATCH (t2:Topic {title: '2-4-1 ConcurrentBag'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '2-4 Introduction to concurrency'})
+MATCH (t2:Topic {title: '2-4-2 ConcurrentQueue'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '2-4 Introduction to concurrency'})
+MATCH (t2:Topic {title: '2-4-3 ConcurrentStack'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '2-4 Introduction to concurrency'})
+MATCH (t2:Topic {title: '2-4-4 BlockingCollection'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+MATCH (t:Topic {title: '2-4 Introduction to concurrency'})
+MATCH (t2:Topic {title: '2-4-5 ConcurrentDictionary'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
+
+
+MATCH (c:Chapter {title: '2- Evolution of Multithreaded Programming in .NET'})
+MATCH (t:Topic {title: '2-5 Basics of async and await'})
+CREATE (c)-[:Contains_And_Covers]->(t);
+
+MATCH (t:Topic {title: '2-5 Basics of async and await'})
+MATCH (t2:Topic {title: '2-5-1 Task.Delay'})
+CREATE (t)-[:Contains_And_Covers]->(t2);
 
 
 
