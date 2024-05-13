@@ -504,7 +504,7 @@ It is important to note that Mutex is a disposable type. You should always call 
 object when you are finished using it.
 
 **TIP -** Mutex is a synchronization primitive that grants exclusive access to the shared resource to only one thread.
-If a thread acquires a mutex, the second thread that wants to acquire that mutex is suspended until the first thread
+If a thread acquires a mutex, the second thread that wants to acquire that mutex is **suspended until** the first thread
 releases the mutex.
 
 **Mutex and thread identity:**
