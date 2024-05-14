@@ -591,7 +591,7 @@ to control access to a pool of resources. So, It is a **Kernel-model construct**
 operating system.
 
 The count on a semaphore is decremented each time a thread enters the semaphore, and incremented when a thread releases
-the semaphore. When the count is zero, subsequent requests block until other threads release the semaphore. When all
+the semaphore. When the count is zero, subsequent requests **block** until other threads release the semaphore. When all
 threads have released the semaphore, the count is at the maximum value specified when the semaphore was created.
 
 There is no guaranteed order, such as FIFO or LIFO, in which blocked threads enter the semaphore.
