@@ -580,6 +580,9 @@ public class ContactListManager
 }
 ```
 
+**TIP -** A thread can hold a reader lock or a writer lock, but not both at the same time. Instead of releasing a reader lock in order to acquire the writer lock, you can use UpgradeToWriterLock and DowngradeFromWriterLock.
+
+
 #### Semaphore class
 
 Limits the number of threads that can access a **resource** or **pool of resources** concurrently.
