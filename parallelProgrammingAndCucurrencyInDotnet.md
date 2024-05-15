@@ -588,6 +588,8 @@ Readers and writers are queued separately. When a thread releases the writer loc
 
 While a thread in the writer queue is waiting for active reader locks to be released, threads requesting new reader locks accumulate in the reader queue. Their requests are not granted, even though they could share concurrent access with existing reader-lock holders; this helps protect writers against indefinite blockage by readers.
 
+**TIP -** ReaderWriterLockSlim has managed thread affinity; that is, each Thread object must make its own method calls to enter and exit lock modes. No thread can change the mode of another thread.
+
 #### Semaphore class
 
 Limits the number of threads that can access a **resource** or **pool of resources** concurrently.
