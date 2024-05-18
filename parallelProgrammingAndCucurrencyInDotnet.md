@@ -890,6 +890,8 @@ public class Example
 }
 ```
 
+**TIP -** There's no guarantee that every call to the Set method will release a thread. If two calls are too close together, so that the second call occurs before a thread has been released, only one thread is released. It's as if the second call did not happen. Also, if Set is called when there are no threads waiting and the AutoResetEvent is already signaled, the call has no effect.
+
 #### CountdownEvent class
 
 System.Threading.CountdownEvent is a synchronization primitive that unblocks its waiting threads after it has been
