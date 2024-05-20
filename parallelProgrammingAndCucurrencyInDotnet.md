@@ -3204,6 +3204,59 @@ for (int i = 0; i < 3; i++)
  */
 ```
 
+###### TransformManyBlock<TInput, TOutput>
+The TransformManyBlock<TInput,TOutput> class resembles the TransformBlock<TInput,TOutput> class, except that TransformManyBlock<TInput,TOutput> produces zero or more output values for each input value, instead of only one output value for each input value. The delegate that you provide to a TransformManyBlock<TInput,TOutput> object can be of type System.Func<TInput, IEnumerable<TOutput>> or type System.Func<TInput, Task<IEnumerable<TOutput>>>.
+When you use a TransformManyBlock<TInput,TOutput> object with System.Func<TInput, IEnumerable<TOutput>>, processing of each input element is considered completed when the delegate returns. 
+When you use a TransformManyBlock<TInput,TOutput> object with System.Func<TInput, Task<IEnumerable<TOutput>>>, processing of each input element is considered complete only when the returned System.Threading.Tasks.Task<IEnumerable<TOutput>> object is completed.
+
+```csharp
+// Create a TransformManyBlock<string, char> object that splits
+// a string into its individual characters.
+var transformManyBlock = new TransformManyBlock<string, char>(
+   s => s.ToCharArray());
+
+// Post two messages to the first block.
+transformManyBlock.Post("Hello");
+transformManyBlock.Post("World");
+
+// Receive all output values from the block.
+for (int i = 0; i < ("Hello" + "World").Length; i++)
+{
+   Console.WriteLine(transformManyBlock.Receive());
+}
+
+/* Output:
+   H
+   e
+   l
+   l
+   o
+   W
+   o
+   r
+   l
+   d
+ */
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
