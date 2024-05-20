@@ -3244,21 +3244,173 @@ Every ActionBlock<TInput>, TransformBlock<TInput,TOutput>, and TransformManyBloc
 By default, these classes process messages in the order in which they are received, one message at a time. You can also specify the degree of parallelism to enable ActionBlock<TInput>, TransformBlock<TInput,TOutput> and TransformManyBlock<TInput,TOutput> objects to process multiple messages concurrently. 
 
 ##### Grouping Blocks
+Grouping blocks combine data from one or more sources and under various constraints. The TPL Dataflow Library provides three join block types: 
+- BatchBlock< T>
+- JoinBlock<T1, T2>
+- BatchedJoinBlock<T1, T2>.
 
+###### BatchBlock< T>
+The BatchBlock<T> class combines sets of input data, which are known as batches, into arrays of output data. You specify the size of each batch when you create a BatchBlock<T> object.
+When the BatchBlock<T> object receives the specified count of input elements, it asynchronously propagates out an array that contains those elements. 
+If a BatchBlock<T> object is set to the completed state but does not contain enough elements to form a batch, it propagates out a final array that contains the remaining input elements.
 
+The BatchBlock<T> class operates in either greedy or non-greedy mode. In greedy mode, which is the default, a BatchBlock<T> object accepts every message that it is offered and propagates out an array after it receives the specified count of elements. 
+In non-greedy mode, a BatchBlock<T> object postpones all incoming messages until enough sources have offered messages to the block to form a batch. 
+Greedy mode typically performs better than non-greedy mode because it requires less processing overhead. 
+However, you can use non-greedy mode when you must coordinate consumption from multiple sources in an atomic fashion. 
+Specify non-greedy mode by setting Greedy to False in the dataflowBlockOptions parameter in the BatchBlock<T> constructor.
 
+```csharp
+// Create a BatchBlock<int> object that holds ten
+// elements per batch.
+var batchBlock = new BatchBlock<int>(10);
 
+// Post several values to the block.
+for (int i = 0; i < 13; i++)
+{
+   batchBlock.Post(i);
+}
 
+// Print the sum of both batches.
 
+Console.WriteLine("The sum of the elements in batch 1 is {0}.",
+   batchBlock.Receive().Count());
 
+// Set the block to the completed state. This causes
+// the block to propagate out any remaining
+// values as a final batch.
+batchBlock.Complete();
 
+Console.WriteLine("The block is set to the completed state.");
 
+Console.WriteLine("The sum of the elements in batch 2 is {0}.",
+   batchBlock.Receive().Count());
 
+/* Output:
+   The count of the elements in batch 1 is 10.
+   The block is set to the completed state.
+   The count of the elements in batch 2 is 3.
+ */
+```
 
+###### JoinBlock<T1, T2, ...>
+The JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> classes collect input elements and propagate out System.Tuple<T1,T2> or System.Tuple<T1,T2,T3> objects that contain those elements. 
+The JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> classes do not inherit from ITargetBlock<TInput>.
+Instead, they provide properties, Target1, Target2, and Target3, that implement ITargetBlock<TInput>.
 
+Like BatchBlock<T>, JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> operate in either greedy or non-greedy mode. In greedy mode, which is the default, a JoinBlock<T1,T2> or JoinBlock<T1,T2,T3> object accepts every message that it is offered and propagates out a tuple after each of its targets receives at least one message. In non-greedy mode, a JoinBlock<T1,T2> or JoinBlock<T1,T2,T3> object postpones all incoming messages until all targets have been offered the data that is required to create a tuple. 
+At this point, the block engages in a two-phase commit protocol to atomically retrieve all required items from the sources.
+This postponement makes it possible for another entity to consume the data in the meantime, to allow the overall system to make forward progress.
 
+```csharp
+// Create a JoinBlock<int, int, char> object that requires
+// two numbers and an operator.
+var joinBlock = new JoinBlock<int, int, char>();
 
+// Post two values to each target of the join.
 
+joinBlock.Target1.Post(3);
+joinBlock.Target1.Post(6);
+
+joinBlock.Target2.Post(5);
+joinBlock.Target2.Post(4);
+
+joinBlock.Target3.Post('+');
+joinBlock.Target3.Post('-');
+
+// Receive each group of values and apply the operator part
+// to the number parts.
+
+for (int i = 0; i < 2; i++)
+{
+   var data = joinBlock.Receive();
+   switch (data.Item3)
+   {
+      case '+':
+         Console.WriteLine("{0} + {1} = {2}",
+            data.Item1, data.Item2, data.Item1 + data.Item2);
+         break;
+      case '-':
+         Console.WriteLine("{0} - {1} = {2}",
+            data.Item1, data.Item2, data.Item1 - data.Item2);
+         break;
+      default:
+         Console.WriteLine("Unknown operator '{0}'.", data.Item3);
+         break;
+   }
+}
+
+/* Output:
+   3 + 5 = 8
+   6 - 4 = 2
+ */
+```
+
+###### BatchedJoinBlock<T1, T2, ...>
+The BatchedJoinBlock<T1,T2> and BatchedJoinBlock<T1,T2,T3> classes collect batches of input elements and propagate out System.Tuple(IList(T1), IList(T2)) or System.Tuple(IList(T1), IList(T2), IList(T3)) objects that contain those elements.
+Think of BatchedJoinBlock<T1,T2> as a combination of BatchBlock<T> and JoinBlock<T1,T2>.
+Specify the size of each batch when you create a BatchedJoinBlock<T1,T2> object.
+BatchedJoinBlock<T1,T2> also provides properties, Target1 and Target2, that implement ITargetBlock<TInput>.
+When the specified count of input elements are received from across all targets, the BatchedJoinBlock<T1,T2> object asynchronously propagates out a System.Tuple(IList(T1), IList(T2)) object that contains those elements.
+
+```csharp
+// For demonstration, create a Func<int, int> that
+// returns its argument, or throws ArgumentOutOfRangeException
+// if the argument is less than zero.
+Func<int, int> DoWork = n =>
+{
+   if (n < 0)
+      throw new ArgumentOutOfRangeException();
+   return n;
+};
+
+// Create a BatchedJoinBlock<int, Exception> object that holds
+// seven elements per batch.
+var batchedJoinBlock = new BatchedJoinBlock<int, Exception>(7);
+
+// Post several items to the block.
+foreach (int i in new int[] { 5, 6, -7, -22, 13, 55, 0 })
+{
+   try
+   {
+      // Post the result of the worker to the
+      // first target of the block.
+      batchedJoinBlock.Target1.Post(DoWork(i));
+   }
+   catch (ArgumentOutOfRangeException e)
+   {
+      // If an error occurred, post the Exception to the
+      // second target of the block.
+      batchedJoinBlock.Target2.Post(e);
+   }
+}
+
+// Read the results from the block.
+var results = batchedJoinBlock.Receive();
+
+// Print the results to the console.
+
+// Print the results.
+foreach (int n in results.Item1)
+{
+   Console.WriteLine(n);
+}
+// Print failures.
+foreach (Exception e in results.Item2)
+{
+   Console.WriteLine(e.Message);
+}
+
+/* Output:
+   5
+   6
+   13
+   55
+   0
+   Specified argument was out of the range of valid values.
+   Specified argument was out of the range of valid values.
+ */
+```
 
 
 
