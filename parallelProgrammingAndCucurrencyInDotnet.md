@@ -2929,4 +2929,124 @@ At this point, the message is either still available and can be used by the targ
 When the target block later requires the message or no longer needs the message, it calls the ISourceBlock<TOutput>.ConsumeMessage or ReleaseReservation method, respectively.
 Instead of reserving a postponed message, a target block can also use the ISourceBlock<TOutput>.ConsumeMessage method to attempt to directly consume the postponed message.
 
+#### Dataflow Block Completion
+Dataflow blocks also support the concept of completion. 
+A dataflow block that is in the completed state does not perform any further work. 
+Each dataflow block has an associated System.Threading.Tasks.Task object, known as a **completion task**, that represents the completion status of the block. 
+Because you can wait for a Task object to finish, by using completion tasks, you can wait for one or more terminal nodes of a dataflow network to finish.
+
+There are two ways to determine whether a dataflow block completed without error, encountered one or more errors, or was canceled. The first way is to call the Task.Wait method on the completion task in a try-catch block.
+```csharp
+// Create an ActionBlock<int> object that prints its input
+// and throws ArgumentOutOfRangeException if the input
+// is less than zero.
+var throwIfNegative = new ActionBlock<int>(n =>
+{
+   Console.WriteLine("n = {0}", n);
+   if (n < 0)
+   {
+      throw new ArgumentOutOfRangeException();
+   }
+});
+
+// Post values to the block.
+throwIfNegative.Post(0);
+throwIfNegative.Post(-1);
+throwIfNegative.Post(1);
+throwIfNegative.Post(-2);
+throwIfNegative.Complete();
+
+// Wait for completion in a try/catch block.
+try
+{
+   throwIfNegative.Completion.Wait();
+}
+catch (AggregateException ae)
+{
+   // If an unhandled exception occurs during dataflow processing, all
+   // exceptions are propagated through an AggregateException object.
+   ae.Handle(e =>
+   {
+      Console.WriteLine("Encountered {0}: {1}",
+         e.GetType().Name, e.Message);
+      return true;
+   });
+}
+
+/* Output:
+n = 0
+n = -1
+Encountered ArgumentOutOfRangeException: Specified argument was out of the range
+ of valid values.
+*/
+```
+This example demonstrates the case in which an exception goes unhandled in the delegate of an execution dataflow block. We recommend that you handle exceptions in the bodies of such blocks. 
+However, if you are unable to do so, the block behaves as though it was canceled and does not process incoming messages.
+
+The second way to determine the completion status of a dataflow block is to use a continuation of the completion task, or to use the asynchronous language features of C# and Visual Basic to asynchronously wait for the completion task. The delegate that you provide to the Task.ContinueWith method takes a Task object that represents the antecedent task.
+The following example resembles the previous one, except that it also uses the ContinueWith method to create a continuation task that prints **the status of the overall dataflow operation**.
+
+```csharp
+// Create an ActionBlock<int> object that prints its input
+// and throws ArgumentOutOfRangeException if the input
+// is less than zero.
+var throwIfNegative = new ActionBlock<int>(n =>
+{
+   Console.WriteLine("n = {0}", n);
+   if (n < 0)
+   {
+      throw new ArgumentOutOfRangeException();
+   }
+});
+
+// Create a continuation task that prints the overall
+// task status to the console when the block finishes.
+throwIfNegative.Completion.ContinueWith(task =>
+{
+   Console.WriteLine("The status of the completion task is '{0}'.",
+      task.Status);
+});
+
+// Post values to the block.
+throwIfNegative.Post(0);
+throwIfNegative.Post(-1);
+throwIfNegative.Post(1);
+throwIfNegative.Post(-2);
+throwIfNegative.Complete();
+
+// Wait for completion in a try/catch block.
+try
+{
+   throwIfNegative.Completion.Wait();
+}
+catch (AggregateException ae)
+{
+   // If an unhandled exception occurs during dataflow processing, all
+   // exceptions are propagated through an AggregateException object.
+   ae.Handle(e =>
+   {
+      Console.WriteLine("Encountered {0}: {1}",
+         e.GetType().Name, e.Message);
+      return true;
+   });
+}
+
+/* Output:
+n = 0
+n = -1
+The status of the completion task is 'Faulted'.
+Encountered ArgumentOutOfRangeException: Specified argument was out of the range
+ of valid values.
+*/
+```
+
+#### Predefined Dataflow Block Types
+
+
+
+
+
+
+
+
 
