@@ -2893,27 +2893,40 @@ Under the dataflow model, you declare how data is handled when it becomes availa
 Because the runtime manages dependencies between data, you can often avoid the requirement to synchronize access to shared data.
 In addition, because the runtime schedules work based on the asynchronous arrival of data, dataflow can improve responsiveness and throughput by efficiently managing the underlying threads.
 
-
-
-
+#### Sources and Targets
 The members of the dataflow library are part of the System.Threading.Tasks.Dataflow namespace.
 The dataflow library is made up of foundational classes called **blocks**.
 
 The dataflow library consists of three basic types of blocks:
-- Source blocks: These blocks implement the ISourceBlock<TOutput> interface. Source blocks can have their data read from the workflow you define.
-- Target blocks: This type of block implements the ITargetBlock<TInput> interface and is a data receiver.
-- Propagator blocks: These blocks act as both source and target. They implement the IPropagatorBlock<TInput, TOutput> interface. Applications can read data from these blocks and write to them.
+- Source blocks: These blocks implement the ISourceBlock<TOutput> interface. A source block acts as a source of data and can be read from.
+- Target blocks: This type of block implements the ITargetBlock<TInput> interface. A target block acts as a receiver of data and can be written to.
+- Propagator blocks: These blocks act as both source and target. They implement the IPropagatorBlock<TInput, TOutput> interface. A propagator block acts as both a source block and a target block, and can be read from and written to.
 
+#### Connecting Blocks
+You can connect dataflow blocks to form pipelines, which are linear sequences of dataflow blocks, or networks, which are graphs of dataflow blocks. A pipeline is one form of network. In a pipeline or network, sources asynchronously propagate data to targets as that data becomes available.
+The ISourceBlock<TOutput>.LinkTo method links a source dataflow block to a target block.The predefined dataflow block types handle all thread-safety aspects of linking and unlinking.
 
+#### Filtering
+When you call the ISourceBlock<TOutput>.LinkTo method to link a source to a target, you can supply a delegate that determines whether the target block accepts or rejects a message based on the value of that message. 
+This filtering mechanism is a useful way to guarantee that a dataflow block receives only certain values. For most of the predefined dataflow block types, if a source block is connected to multiple target blocks, when a target block rejects a message, the source offers that message to the next target. 
+The order in which a source offers messages to targets is defined by the source and can vary according to the type of the source. 
+Most source block types stop offering a message after one target accepts that message. One exception to this rule is the BroadcastBlock<T> class, which offers each message to all targets, even if some targets reject the message.
 
+**TIP -** Because each predefined source dataflow block type **guarantees that messages are propagated out in the order in which they are received**, every message must be read from the source block before the source block can process the next message. Therefore, when you use filtering to connect multiple targets to a source, make sure that at least one target block receives each message. 
+Otherwise, your application might **deadlock**.
 
+#### Message Passing
+The dataflow programming model is related to the concept of message passing, where independent components of a program communicate with one another by sending messages.
+One way to propagate messages among application components is to call the Post (synchronous) and SendAsync (asynchronous) methods to send messages to target dataflow blocks, and the Receive, ReceiveAsync, and TryReceive methods to receive messages from source blocks.
+You can also use the Choose method to read from the first of the provided sources that has data available and perform action on that data.
 
+Source blocks offer data to target blocks by calling the ITargetBlock<TInput>.OfferMessage method. The target block responds to an offered message in one of three ways: it can accept the message, decline the message, or postpone the message. When the target accepts the message, the OfferMessage method returns Accepted. When the target declines the message, the OfferMessage method returns Declined. 
+When the target requires that it no longer receives any messages from the source, OfferMessage returns DecliningPermanently. 
+The predefined source block types do not offer messages to linked targets after such a return value is received, and they automatically unlink from such targets.
 
-
-
-
-
-
-
+When a target block postpones the message for later use, the OfferMessage method returns Postponed. A target block that postpones a message can later call the ISourceBlock<TOutput>.ReserveMessage method to try to reserve the offered message. 
+At this point, the message is either still available and can be used by the target block, or the message has been taken by another target.
+When the target block later requires the message or no longer needs the message, it calls the ISourceBlock<TOutput>.ConsumeMessage or ReleaseReservation method, respectively.
+Instead of reserving a postponed message, a target block can also use the ISourceBlock<TOutput>.ConsumeMessage method to attempt to directly consume the postponed message.
 
 
