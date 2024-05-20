@@ -3438,7 +3438,13 @@ These dataflow blocks also clear any buffered messages, release connections to a
 By transitioning to the canceled state, the Completion property has the Status property set to Canceled, unless an exception occurred during processing. 
 In that case, Status is set to Faulted.
 
+###### Specifying Greedy Versus Non-Greedy Behavior
+Several grouping dataflow block types can operate in either greedy or non-greedy mode. By default, the predefined dataflow block types operate in greedy mode.
 
+For join block types such as JoinBlock<T1,T2>, greedy mode means that the block immediately accepts data even if the corresponding data with which to join is not yet available.
+Non-greedy mode means that the block postpones all incoming messages until one is available on each of its targets to complete the join. 
+If any of the postponed messages are no longer available, the join block releases all postponed messages and restarts the process. 
+For the BatchBlock<T> class, greedy and non-greedy behavior is similar, except that under non-greedy mode, a BatchBlock<T> object postpones all incoming messages until enough are available from distinct sources to complete a batch.
 
 
 
