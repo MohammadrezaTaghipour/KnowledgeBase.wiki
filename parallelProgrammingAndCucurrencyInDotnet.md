@@ -2864,9 +2864,45 @@ In Windows client applications, do not try to access UI controls within parallel
 Remember to take advantage of ThreadLocal variables in your parallel loops.
 
 
+## Chapter 7: Task parallel library (TPL) and Dataflow
+
+The Task Parallel Library (TPL) dataflow library contains building blocks to orchestrate asynchronous workflows in .NET.
+
+This dataflow model promotes actor-based programming by providing in-process message passing for coarse-grained dataflow and pipelining tasks.
+
+The dataflow library can be useful when:
+- processing large amounts of data in multiple stages
+- your application receives data in a continuous stream (process data as it becomes available)
+
+In this chapter, we will cover the following topics:
+- Introducing the TPL Dataflow library
+- Implementing the producer/consumer pattern
+- Creating a data pipeline with multiple blocks
+- Manipulating data from multiple data sources
+
+
+### Introducing the TPL Dataflow library
+
+#### Programming Model
+The TPL Dataflow Library provides a foundation for message passing and parallelizing CPU-intensive and I/O-intensive applications that have high throughput and low latency. 
+It also gives you explicit control over how data is buffered and moves around the system. 
+To better understand the dataflow programming model, consider an application that asynchronously loads images from disk and creates a composite of those images. 
+Traditional programming models typically require that you use callbacks and synchronization objects, such as locks, to coordinate tasks and access to shared data. 
+By using the dataflow programming model, you can create dataflow objects that process images as they are read from disk. 
+Under the dataflow model, you declare how data is handled when it becomes available, and also any dependencies between data. 
+Because the runtime manages dependencies between data, you can often avoid the requirement to synchronize access to shared data.
+In addition, because the runtime schedules work based on the asynchronous arrival of data, dataflow can improve responsiveness and throughput by efficiently managing the underlying threads.
 
 
 
+
+The members of the dataflow library are part of the System.Threading.Tasks.Dataflow namespace.
+The dataflow library is made up of foundational classes called **blocks**.
+
+The dataflow library consists of three basic types of blocks:
+- Source blocks: These blocks implement the ISourceBlock<TOutput> interface. Source blocks can have their data read from the workflow you define.
+- Target blocks: This type of block implements the ITargetBlock<TInput> interface and is a data receiver.
+- Propagator blocks: These blocks act as both source and target. They implement the IPropagatorBlock<TInput, TOutput> interface. Applications can read data from these blocks and write to them.
 
 
 
