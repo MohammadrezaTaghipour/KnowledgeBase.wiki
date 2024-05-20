@@ -3076,11 +3076,56 @@ for (int i = 0; i < 3; i++)
    2
  */
 ```
+###### BroadcastBlock
+The BroadcastBlock<T> class is useful when you must pass multiple messages to another component, but that component needs only the most recent value. 
+This class is also useful when you want to broadcast a message to multiple components.
 
+```csharp
+// Create a BroadcastBlock<double> object.
+var broadcastBlock = new BroadcastBlock<double>(null);
 
+// Post a message to the block.
+broadcastBlock.Post(2.2);
+broadcastBlock.Post(Math.PI);
 
+// Receive the messages back from the block several times.
+for (int i = 0; i < 3; i++)
+{
+   Console.WriteLine(broadcastBlock.Receive());
+}
 
+/* Output:
+   3.14159265358979
+   3.14159265358979
+   3.14159265358979
+ */
+```
 
+###### WriteOnceBlock<T>
+The WriteOnceBlock<T> class resembles the BroadcastBlock<T> class, except that a WriteOnceBlock<T> object can be written to one time only. 
+You can think of WriteOnceBlock<T> as being similar to the C# readonly keyword, except that a WriteOnceBlock<T> object becomes immutable after it receives a value instead of at construction.
+Like the BroadcastBlock<T> class, when a target receives a message from a WriteOnceBlock<T> object, that message is not removed from that object. Therefore, multiple targets receive a copy of the message.
+The WriteOnceBlock<T> class is useful when you want to propagate only the first of multiple messages.
+
+```csharp
+// Create a WriteOnceBlock<string> object.
+var writeOnceBlock = new WriteOnceBlock<string>(null);
+
+// Post several messages to the block in parallel. The first
+// message to be received is written to the block.
+// Subsequent messages are discarded.
+Parallel.Invoke(
+   () => writeOnceBlock.Post("Message 1"),
+   () => writeOnceBlock.Post("Message 2"),
+   () => writeOnceBlock.Post("Message 3"));
+
+// Receive the message from the block.
+Console.WriteLine(writeOnceBlock.Receive());
+
+/* Sample output:
+   Message 2
+ */
+```
 
 
 
