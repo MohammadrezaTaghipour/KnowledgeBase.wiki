@@ -3423,7 +3423,12 @@ To read more visit [How to: Specify a Task Scheduler in a Dataflow Block](https:
 To read more visit [Specifying the Degree of Parallelism](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-the-degree-of-parallelism-in-a-dataflow-block)
 
 ###### Specifying the Number of Messages per Task
-
+The predefined dataflow block types use tasks to process multiple input elements. This helps minimize the number of task objects that are required to process data, which enables applications to run more efficiently. 
+However, when the tasks from one set of dataflow blocks are processing data, the tasks from other dataflow blocks might need to wait for processing time by queuing messages. 
+To enable better fairness among dataflow tasks, set the MaxMessagesPerTask property.
+When MaxMessagesPerTask is set to DataflowBlockOptions.Unbounded, which is the default, the task used by a dataflow block processes as many messages as are available.
+When MaxMessagesPerTask is set to a value other than Unbounded, the dataflow block processes at most this number of messages per Task object. 
+Although setting the MaxMessagesPerTask property can increase fairness among tasks, it can cause the system to create more tasks than are necessary, which can decrease performance.
 
 ###### Enabling Cancellation
 The TPL provides a mechanism that enables tasks to coordinate cancellation in a cooperative manner. 
