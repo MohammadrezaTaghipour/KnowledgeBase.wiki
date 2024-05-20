@@ -3239,7 +3239,11 @@ for (int i = 0; i < ("Hello" + "World").Length; i++)
  */
 ```
 
+##### Degree of Parallelism
+Every ActionBlock<TInput>, TransformBlock<TInput,TOutput>, and TransformManyBlock<TInput,TOutput> object buffers input messages until the block is ready to process them. 
+By default, these classes process messages in the order in which they are received, one message at a time. You can also specify the degree of parallelism to enable ActionBlock<TInput>, TransformBlock<TInput,TOutput> and TransformManyBlock<TInput,TOutput> objects to process multiple messages concurrently. 
 
+##### Grouping Blocks
 
 
 
