@@ -3042,6 +3042,56 @@ Encountered ArgumentOutOfRangeException: Specified argument was out of the range
 
 #### Predefined Dataflow Block Types
 
+##### Buffering Blocks
+Buffering blocks **hold data** for use by data consumers. The TPL Dataflow Library provides three buffering block types:
+- System.Threading.Tasks.Dataflow.BufferBlock<T>
+- System.Threading.Tasks.Dataflow.BroadcastBlock<T>
+- System.Threading.Tasks.Dataflow.WriteOnceBlock<T>
+
+###### BufferBlock<T>
+The BufferBlock<T> class represents a general-purpose asynchronous messaging structure. This class stores a first in, first out **(FIFO) queue of messages** that can be written to by multiple sources or read from by multiple targets. 
+When a target receives a message from a BufferBlock<T> object, **that message is removed from the message queue**.
+Therefore, although a BufferBlock<T> object can have multiple targets, **only one target will receive each message**.
+The BufferBlock<T> class is useful when you want to pass multiple messages to another component, and that component must receive each message.
+
+```csharp
+// Create a BufferBlock<int> object.
+var bufferBlock = new BufferBlock<int>();
+
+// Post several messages to the block.
+for (int i = 0; i < 3; i++)
+{
+   bufferBlock.Post(i);
+}
+
+// Receive the messages back from the block.
+for (int i = 0; i < 3; i++)
+{
+   Console.WriteLine(bufferBlock.Receive());
+}
+
+/* Output:
+   0
+   1
+   2
+ */
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
