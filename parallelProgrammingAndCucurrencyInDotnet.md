@@ -3412,6 +3412,34 @@ foreach (Exception e in results.Item2)
  */
 ```
 
+##### Configuring Dataflow Block Behavior
+You can enable additional options by providing a System.Threading.Tasks.Dataflow.DataflowBlockOptions object to the constructor of dataflow block types. 
+These options control behavior such the scheduler that manages the underlying task and the degree of parallelism. The DataflowBlockOptions also has derived types that specify behavior that is specific to certain dataflow block types. 
+
+###### Specifying the Task Scheduler
+To read more visit [How to: Specify a Task Scheduler in a Dataflow Block](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-a-task-scheduler-in-a-dataflow-block)
+
+###### Specifying the Degree of Parallelism
+To read more visit [Specifying the Degree of Parallelism](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-the-degree-of-parallelism-in-a-dataflow-block)
+
+###### Specifying the Number of Messages per Task
+
+
+###### Enabling Cancellation
+The TPL provides a mechanism that enables tasks to coordinate cancellation in a cooperative manner. 
+To enable dataflow blocks to participate in this cancellation mechanism, set the CancellationToken property. 
+When this CancellationToken object is set to the canceled state, all dataflow blocks that monitor this token finish execution of their current item but do not start processing subsequent items.
+These dataflow blocks also clear any buffered messages, release connections to any source and target blocks, and transition to the canceled state.
+By transitioning to the canceled state, the Completion property has the Status property set to Canceled, unless an exception occurred during processing. 
+In that case, Status is set to Faulted.
+
+
+
+
+
+
+
+
 
 
 
