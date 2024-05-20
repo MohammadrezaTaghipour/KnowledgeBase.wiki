@@ -3127,13 +3127,82 @@ Console.WriteLine(writeOnceBlock.Receive());
  */
 ```
 
+##### Execution Blocks
+Execution blocks call a user-provided delegate for each piece of received data. The TPL Dataflow Library provides three execution block types: 
+- ActionBlock< TInput > 
+- System.Threading.Tasks.Dataflow.TransformBlock<TInput,TOutput>
+- System.Threading.Tasks.Dataflow.TransformManyBlock<TInput,TOutput>
 
+###### ActionBlock<T>
+The ActionBlock<TInput> class **is a target block** that calls a delegate when it receives data. 
+Think of a ActionBlock<TInput> object as a delegate that **runs asynchronously when data becomes available**.
+The delegate that you provide to an ActionBlock<TInput> object can be of type Action<T> or type System.Func<TInput, Task>. 
+When you use an ActionBlock<TInput> object with Action<T>, processing of each input element is considered completed when the delegate returns.
+When you use an ActionBlock<TInput> object with System.Func<TInput, Task>, processing of each input element is considered completed only when the returned Task object is completed. 
+By using these two mechanisms, you can use ActionBlock<TInput> for both synchronous and asynchronous processing of each input element.
 
+```csharp
+// Create an ActionBlock<int> object that prints values
+// to the console.
+var actionBlock = new ActionBlock<int>(n =>
+{
+    Thread.Sleep(1000);
+    Console.WriteLine(n);
+});
 
+// Post several messages to the block.
+for (int i = 0; i < 3; i++)
+{
+   actionBlock.Post(i * 10);
+}
 
+Console.WriteLine("Message production finished.");
 
+// Set the block to the completed state and wait for all
+// tasks to finish.
+// Signals to the dataflow block that it shouldn't accept
+// or produce any more messages and shouldn't consume any more postponed messages.
+actionBlock.Complete();
 
+actionBlock.Completion.Wait();
 
+/* Output:
+   0
+   10
+   20
+ */
+```
+
+###### TransformBlock<TInput, TOutput>
+The TransformBlock<TInput,TOutput> class resembles the ActionBlock<TInput> class, except that it acts as both a source and as a target.
+The delegate that you pass to a TransformBlock<TInput,TOutput> object returns a value of type TOutput.
+The delegate that you provide to a TransformBlock<TInput,TOutput> object can be of type System.Func<TInput, TOutput> or type System.Func<TInput, Task<TOutput>>. 
+When you use a TransformBlock<TInput,TOutput> object with System.Func<TInput, TOutput>, processing of each input element is considered completed when the delegate returns. 
+When you use a TransformBlock<TInput,TOutput> object used with System.Func<TInput, Task<TOutput>>, processing of each input element is considered completed only when the returned Task<TResult> object is completed.
+As with ActionBlock<TInput>, by using these two mechanisms, you can use TransformBlock<TInput,TOutput> for both synchronous and asynchronous processing of each input element.
+
+```csharp
+// Create a TransformBlock<int, double> object that
+// computes the square root of its input.
+var transformBlock = new TransformBlock<int, double>(n => Math.Sqrt(n));
+
+// Post several messages to the block.
+transformBlock.Post(10);
+transformBlock.Post(20);
+transformBlock.Post(30);
+
+// Read the output messages from the block.
+for (int i = 0; i < 3; i++)
+{
+   Console.WriteLine(transformBlock.Receive());
+}
+
+/* Output:
+   3.16227766016838
+   4.47213595499958
+   5.47722557505166
+ */
+```
 
 
 
