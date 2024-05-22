@@ -3054,6 +3054,10 @@ When a target receives a message from a BufferBlock<T> object, **that message is
 Therefore, although a BufferBlock<T> object can have multiple targets, **only one target will receive each message**.
 The BufferBlock<T> class is useful when you want to pass multiple messages to another component, and that component must receive each message.
 
+**TIP -** The BufferBlock<T> class buffers messages and behaves as both a message source and a message target.
+
+**TIP -** both Post and Receive methods block the current thread.
+
 ```csharp
 // Create a BufferBlock<int> object.
 var bufferBlock = new BufferBlock<int>();
