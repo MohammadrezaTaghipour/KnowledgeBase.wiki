@@ -3533,9 +3533,23 @@ Because the WriteOnceBlock<T> class accepts only the first message that it is of
 This produces the first message that is offered to the WriteOnceBlock<T> object. 
 The LinkTo method has an overloaded version that takes an DataflowLinkOptions object with a MaxMessages property that, when it is set to 1, instructs the source block to unlink from the target after the target receives one message from the source.
 
+###### Cancel a Dataflow Block
+This example sets the CancellationToken property when it constructs the members of the pipeline.
+Because the CancellationToken property permanently cancels dataflow block execution, the whole pipeline must be recreated after the user cancels the operation and then wants to add more work items to the pipeline.
 
+```csharp
+var cancellationSource = new CancellationTokenSource();
 
-
+// Create the first node in the pipeline.
+var startWork = new TransformBlock<WorkItem, WorkItem>(workItem =>
+    {
+        // Perform some work.
+    },
+    new ExecutionDataflowBlockOptions
+    {
+        CancellationToken = cancellationSource.Token
+    });
+```
 
 
 
