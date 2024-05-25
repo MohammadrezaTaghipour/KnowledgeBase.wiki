@@ -3478,7 +3478,7 @@ However, if the other join block has its second data source available, it cannot
 **Robust Programming**
 
 The use of non-greedy joins can also help you prevent deadlock in your application. In a software application, deadlock occurs when two or more processes each hold a resource and mutually wait for another process to release some other resource.
-Consider an application that defines two JoinBlock<T1,T2> objects. Both objects each read data from two shared source blocks.
+Consider an application that defines two JoinBlock<T1,T2> objects. **Both objects each read data from two shared source blocks**.
 In greedy mode, if one join block reads from the first source and the second join block reads from the second source, the application might deadlock because both join blocks mutually wait for the other to release its resource.
 In non-greedy mode, each join block reads from its sources only when all data is available, and therefore, the risk of deadlock is eliminated.
 
