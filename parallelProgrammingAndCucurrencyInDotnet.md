@@ -3048,7 +3048,7 @@ Buffering blocks **hold data** for use by data consumers. The TPL Dataflow Libra
 - System.Threading.Tasks.Dataflow.BroadcastBlock<T>
 - System.Threading.Tasks.Dataflow.WriteOnceBlock<T>
 
-###### BufferBlock<T>
+###### BufferBlock< T>
 The BufferBlock<T> class represents a general-purpose asynchronous messaging structure. This class stores a first in, first out **(FIFO) queue of messages** that can be written to by multiple sources or read from by multiple targets. 
 When a target receives a message from a BufferBlock<T> object, **that message is removed from the message queue**.
 Therefore, although a BufferBlock<T> object can have multiple targets, **only one target will receive each message**.
@@ -3080,7 +3080,7 @@ for (int i = 0; i < 3; i++)
    2
  */
 ```
-###### BroadcastBlock
+###### BroadcastBlock< T>
 The BroadcastBlock<T> class is useful when you must pass multiple messages to another component, but that component needs only the most recent value. 
 This class is also useful when you want to broadcast a message to multiple components.
 
@@ -3105,7 +3105,7 @@ for (int i = 0; i < 3; i++)
  */
 ```
 
-###### WriteOnceBlock<T>
+###### WriteOnceBlock< T>
 The WriteOnceBlock<T> class resembles the BroadcastBlock<T> class, except that a WriteOnceBlock<T> object can be written to one time only. 
 You can think of WriteOnceBlock<T> as being similar to the C# readonly keyword, except that a WriteOnceBlock<T> object becomes immutable after it receives a value instead of at construction.
 Like the BroadcastBlock<T> class, when a target receives a message from a WriteOnceBlock<T> object, that message is not removed from that object. Therefore, multiple targets receive a copy of the message.
@@ -3137,7 +3137,7 @@ Execution blocks call a user-provided delegate for each piece of received data. 
 - System.Threading.Tasks.Dataflow.TransformBlock<TInput,TOutput>
 - System.Threading.Tasks.Dataflow.TransformManyBlock<TInput,TOutput>
 
-###### ActionBlock<T>
+###### ActionBlock< T>
 The ActionBlock<TInput> class **is a target block** that calls a delegate when it receives data. 
 Think of a ActionBlock<TInput> object as a delegate that **runs asynchronously when data becomes available**.
 The delegate that you provide to an ActionBlock<TInput> object can be of type Action<T> or type System.Func<TInput, Task>. 
@@ -3298,6 +3298,8 @@ Console.WriteLine("The sum of the elements in batch 2 is {0}.",
 ```
 
 ###### JoinBlock<T1, T2, ...>
+Provides a dataflow block that joins across multiple dataflow sources, not necessarily of the same type, waiting for one item to arrive for each type before they're all released together as a tuple consisting of one item per type.
+
 The JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> classes collect input elements and propagate out System.Tuple<T1,T2> or System.Tuple<T1,T2,T3> objects that contain those elements. 
 The JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> classes do not inherit from ITargetBlock<TInput>.
 Instead, they provide properties, Target1, Target2, and Target3, that implement ITargetBlock<TInput>.
