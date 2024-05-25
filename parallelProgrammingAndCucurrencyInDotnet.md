@@ -3557,6 +3557,15 @@ These options control behavior such the scheduler that manages the underlying ta
 To read more visit [How to: Specify a Task Scheduler in a Dataflow Block](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-a-task-scheduler-in-a-dataflow-block)
 
 ###### Specifying the Degree of Parallelism
+The default maximum degree of parallelism is 1 which causes the dataflow block to process messages **serially**.
+
+By default, each predefined dataflow block propagates out messages in the order in which the messages are received.
+Although multiple messages are processed simultaneously when you specify a maximum degree of parallelism that is greater than 1, they are still propagated out in the order in which they are received.
+
+Because the MaxDegreeOfParallelism property represents the maximum degree of parallelism, the dataflow block might execute with a lesser degree of parallelism than you specify.
+The dataflow block can use a lesser degree of parallelism to meet its functional requirements or to account for a lack of available system resources. 
+A dataflow block never chooses a greater degree of parallelism than you specify.
+
 To read more visit [Specifying the Degree of Parallelism](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-the-degree-of-parallelism-in-a-dataflow-block)
 
 ###### Specifying the Number of Messages per Task
