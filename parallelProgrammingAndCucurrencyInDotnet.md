@@ -3695,12 +3695,91 @@ var startWork = new TransformBlock<WorkItem, WorkItem>(workItem =>
 
 
 
+## Chapter 9: Working with Concurrent Collections in .NET
+
+In this chapter, we will do the following:
+- Using BlockingCollection
+- Using ConcurrentBag
+- Using ConcurrentDictionary
+- Using ConcurrentQueue
+- Using ConcurrentStack
+
+### Using BlockingCollection
+the BlockingCollection<T> was created to be an implementation of the producer/consumer pattern for .NET.
+
+
+#### BlockingCollection details
+- it can be swapped to replace List<T>. The difference with BlockingCollection< T> is that calling Add() to add an item will **block the current thread** if another read or write operation is in process.
+- The Take() and TryTake() methods will **take and remove the first remaining item** that was added to the collection. This is because the default underlying collection type within BlockingCollection< T> is **ConcurrentQueue< T>**.
+- Alternatively, you can specify that the collection uses ConcurrentStack< T>, ConcurrentBag< T>, or any collection that implements the IProducerConsumerCollection< T> interface.
+```csharp
+var itemCollection = new BlockingCollection<string>(new
+ConcurrentStack<string>(), 100);
+```
+- If your application needs to iterate over the items in BlockingCollection<T>, the GetConsumingEnumerable() method can be used in a for or foreach loop. However, keep in mind that this iteration over the collection is also removing items, and it will complete the collection if the enumeration continues until the collection is empty. This is the consuming part of the GetConsumingEnumerable() method name.
+
+
+### Using ConcurrentBag
+
+
+### Using ConcurrentDictionary
+
+
+### Using ConcurrentQueue
 
 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
 Advanced .Net programming
 - TAS
 - EAP
 - APM
+
+
+# I/O Completion Ports
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
