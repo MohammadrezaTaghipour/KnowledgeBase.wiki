@@ -3860,7 +3860,7 @@ static void CancelParallelFor()
 }
 ```
 
-### Canceling a PLINQ query
+#### Canceling a PLINQ query
 
 
 ### Discovering patterns for thread cancellation
@@ -4005,10 +4005,72 @@ public class Sample
 }
 ```
 
+### Handling multiple cancellation sources
 
+```csharp
+public class Sample
+{
+    public void Run()
+    {
+        CancellationTokenSource tokenSource = new();
+        CancelWithMultipleTokens(tokenSource.Token);
+    }
+    
+    static void CancelWithMultipleTokens(CancellationToken parentToken)
+    {
+        using CancellationTokenSource tokenSource = new();
+        using CancellationTokenSource combinedSource = CancellationTokenSource
+            .CreateLinkedTokenSource(parentToken, tokenSource.Token);
+        CancelWithPolling(combinedSource);
+        Thread.Sleep(1000);
+        tokenSource.Cancel();
+    }
+    
+    static void CancelWithPolling(CancellationTokenSource tokenSource)
+    {
+        Task.Run(() => FindSmallXValues(GeneratePoints(1000000), tokenSource.Token), tokenSource.Token);
+        if (Console.ReadKey(true).KeyChar == 'x')
+        {
+            tokenSource.Cancel();
+            Console.WriteLine("Press a key to quit");
+        }
+    }
+    
+    static void FindSmallXValues(List<Point>
+        points, CancellationToken token)
+    {
+        foreach (Point point in points)
+        {
+            if (point.X < 50)
+            {
+                Console.WriteLine($"Point with small X coordinate found.Value: {point.X} ");
+            }
 
+            if (token.IsCancellationRequested)
+            {
+                break;
+            }
 
+            Thread.SpinWait(5000);
+        }
+    }
 
+    private static List<Point> GeneratePoints(int count)
+    {
+        var rand = new Random();
+        var points = new List<Point>();
+        for (int i = 0; i <= count; i++)
+        {
+            points.Add(new Point(rand.Next(1, count * 2),
+                100));
+        }
+
+        return points;
+    }
+}
+```
+**TIP -** A background Task will also end if you throw an exception within the Task. 
+This has a similar effect of ending the background processing, but TaskStatus will be Faulted instead of Canceled.
 
 
 
