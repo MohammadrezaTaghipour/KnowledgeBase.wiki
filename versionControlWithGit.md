@@ -1,10 +1,25 @@
-# Hello
+# Part 1: Thinking in Git
+
+## Chapter 1: Introduction to Git
+
+## Chapter 2: Foundational Concepts 
 
 
-- Using the wiki sidebar on the right, navigate to the page you want to change. In the upper-right corner of the page, click Edit.
+# Part 2: Fundamentals of Git
 
-- Use the text editor to edit the page's content.
+## Chapter 3: Branches 
 
-- In the "Edit message" field, type a commit message describing the new file you’re adding.
+## Chapter 4: Commits
 
-- To commit your changes to the wiki, click Save Page.
+## Chapter 5: File Management and Index
+
+## Chapter 6: Merges
+
+
+# Part 3: Intermediate Skills 
+
+## Chapter 8: Finding Commits 
+
+## Chapter 9: Altering Commits
+
+## Chapter 10: The Stash and the Reflog
