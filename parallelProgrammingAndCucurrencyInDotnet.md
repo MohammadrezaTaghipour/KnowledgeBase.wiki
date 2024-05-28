@@ -2107,6 +2107,10 @@ this happens:
 - **Too much threading**: Creating too many thread pool threads will result in more idle threads waiting to be
   processed. It also increases the likelihood of thread contention and starvation.
 
+
+
+
+
 # Part 2: Parallel Programming and Concurrency with C#
 
 This part contains the following chapters:
@@ -3728,6 +3732,141 @@ ConcurrentStack<string>(), 100);
 ### Using ConcurrentQueue
 
 
+### Using ConcurrentStack
+
+
+
+# Part 3: Advanced Concurrency Concepts 
+
+This part contains the following chapters:
+- Chapter 11, Canceling Asynchronous Work
+- Chapter 12, Unit Testing Async, Concurrent, and Parallel Code
+
+
+## Chapter 11: Canceling Asynchronous Work
+The methods in this chapter will provide alternative ways to cancel background operations using callbacks, polling, and wait handles. 
+You will gain a deeper understanding of how to safely cancel asynchronous work with a variety of methods using some practical scenarios.
+
+In this chapter, you will learn about the following topics:
+- Canceling managed threads
+- Canceling parallel work
+- Discovering patterns for thread cancellation
+- Handling multiple cancelation sources
+
+### Canceling managed threads
+Canceling asynchronous work in .NET is based on the use of a cancellation token.
+A token is a simple object that is used to signal that a cancellation request has been made to another thread. 
+The CancellationTokenSource object manages these requests and contains a token. 
+
+A CancellationTokenSource instance has a Token property to access the CancellationToken property and pass it to one or more asynchronous operations.
+The request to cancel can only be made from the CancellationTokenSource object.
+The CancellationToken property provided to the other operations receives the signal to cancel but cannot initiate a cancellation.
+
+It is important to understand that cancellation is not forced on the listening code.
+The asynchronous code that receives a cancellation request must determine whether it can currently cancel its work.
+It might decide to immediately cancel, cancel after finishing some intermediate tasks, or finish its work and ignore the request.
+There can be valid reasons why a routine will ignore a request to cancel. 
+It is possible that the work is almost complete or that canceling in the current state will cause some data corruption.
+The decision to cancel must be mutual between the requester and the listener.
+
+
+```csharp
+
+public static void Main(string[] args)
+{
+    CancelThread();
+    Console.ReadKey();
+}
+
+private static void ProcessText(object? cancelToken)
+{
+    var token = cancelToken as CancellationToken?;
+    string text = "";
+    for (int x = 0; x < 75000; x++)
+    {
+        if (token != null && token.Value.IsCancellationRequested)
+        {
+            Console.WriteLine($"Cancellation request received. String value: {text}");
+            break;
+        }
+        text += x + " ";
+        Thread.Sleep(500);
+    }
+}
+
+private static void CancelThread()
+{
+    using CancellationTokenSource tokenSource = new();
+    Console.WriteLine("Starting operation.");
+    ThreadPool.QueueUserWorkItem(new WaitCallback(ManagedThreadsExample.ProcessText), tokenSource.Token);
+    Thread.Sleep(5000);
+    Console.WriteLine("Requesting cancellation.");
+    tokenSource.Cancel();
+    Console.WriteLine("Cancellation requested.");
+}
+```
+
+### Canceling parallel work
+
+#### Canceling a parallel loop
+
+- First, we are setting token.Value to the CancellationToken property of a ParallelOptions object. These options are passed as the third parameter to the Parallel.For method.
+- The second major difference is that we handle the cancellation request by catching an OperationCanceledException type. This exception type will be thrown when our other code in Program.cs requests a cancellation.
+
+```csharp
+public static void Main(string[] args)
+{
+    CancelParallelFor();
+    Console.ReadKey();
+}
+
+static void ProcessTextParallel(object? cancelToken)
+{
+    var token = cancelToken as CancellationToken?;
+    if (token == null) return;
+    string text = "";
+    ParallelOptions options = new()
+    {
+        CancellationToken = token.Value,
+        MaxDegreeOfParallelism = Environment.ProcessorCount
+    };
+    try
+    {
+        Parallel.For(0, 75000, options, (x) =>
+        {
+            text += x + " ";
+            Thread.Sleep(500);
+        });
+    }
+    catch (OperationCanceledException e)
+    {
+        Console.WriteLine($"Text value: {text}.{Environment.NewLine} Exception encountered: {e.Message}");
+    }
+}
+
+static void CancelParallelFor()
+{
+    using CancellationTokenSource tokenSource = new();
+    Console.WriteLine("Press a key to start, then press 'x' to send cancellation.");
+    Console.ReadKey();
+    Task.Run(() =>
+    {
+        if (Console.ReadKey().KeyChar == 'x')
+            tokenSource.Cancel();
+        Console.WriteLine();
+        Console.WriteLine("press a key");
+    });
+    ManagedThreadsExample.ProcessTextParallel(tokenSource.Token);
+}
+```
+
+### Canceling a PLINQ query
+
+
+## Discovering patterns for thread cancellation
+
+
+
 
 
 
@@ -3763,23 +3902,4 @@ Advanced .Net programming
 - TAS
 - EAP
 - APM
-
-
 # I/O Completion Ports
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
