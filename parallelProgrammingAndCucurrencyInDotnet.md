@@ -3863,18 +3863,147 @@ static void CancelParallelFor()
 ### Canceling a PLINQ query
 
 
-## Discovering patterns for thread cancellation
+### Discovering patterns for thread cancellation
+
+So far, we have seen examples of managing cancellation requests by either handling the **OperationCanceledException** type or checking the value of **IsCancellationRequested**.
+
+The pattern of checking IsCancellationRequested, usually inside a loop, is called **polling**.
+
+The second pattern we will examine is **receiving the notification** by registering a **callback method**.
+
+The final pattern that we will cover in this section is **listening to cancellation requests with wait handles** using ManualResetEvent or ManualResetEventSlim
+
+#### Canceling with polling
+In this section, we will create another example that uses polling to cancel a background task.
+
+```csharp
+public class Sample1
+{
+    public void Run()
+    {
+        Console.WriteLine("Hello, World! Press a key to start, then press 'x' to cancel.");
+        Console.ReadKey();
+        CancelWithPolling();
+    }
+
+    static void CancelWithPolling()
+    {
+        using CancellationTokenSource tokenSource = new();
+        Task.Run(() => FindSmallXValues(GeneratePoints(1000000), tokenSource.Token), tokenSource.Token);
+        if (Console.ReadKey(true).KeyChar == 'x')
+        {
+            tokenSource.Cancel();
+        }
+    }
+
+    static void FindSmallXValues(List<Point>
+        points, CancellationToken token)
+    {
+        foreach (Point point in points)
+        {
+            if (point.X < 50)
+            {
+                Console.WriteLine($"Point with small X coordinate found.Value: {point.X} ");
+            }
+
+            if (token.IsCancellationRequested)
+            {
+                break;
+            }
+
+            Thread.SpinWait(5000);
+        }
+    }
+
+    private static List<Point> GeneratePoints(int count)
+    {
+        var rand = new Random();
+        var points = new List<Point>();
+        for (int i = 0; i <= count; i++)
+        {
+            points.Add(new Point(rand.Next(1, count * 2),
+                100));
+        }
+
+        return points;
+    }
+}
+```
+
+#### Canceling with callbacks
+
+#### Canceling with wait handles
+
+```csharp
+public class Sample
+{
+    private static ManualResetEventSlim resetEvent = new(false);
+
+    public async Task Run()
+    {
+        await CancelWithResetEvent();
+        Console.ReadKey();
+    }
 
 
+    static async Task CancelWithResetEvent()
+    {
+        using CancellationTokenSource tokenSource = new();
+        var numbers = Enumerable.Range(0, 100000);
+        _ = Task.Run(() => ProcessNumbers(numbers, tokenSource.Token), tokenSource.Token);
+        Console.WriteLine("Use x to cancel, p to pause, or s to start or resume,");
+        Console.WriteLine("Use any other key to quit the program.");
+        bool running = true;
+        while (running)
+        {
+            char key = Console.ReadKey(true).KeyChar;
+            switch (key)
+            {
+                case 'x':
+                    tokenSource.Cancel();
+                    break;
+                case 'p':
+                    resetEvent.Reset();
+                    break;
+                case 's':
+                    resetEvent.Set();
+                    break;
+                default:
+                    running = false;
+                    break;
+            }
 
+            await Task.Delay(100, tokenSource.Token);
+        }
+    }
 
+    static void ProcessNumbers(IEnumerable<int> numbers, CancellationToken token)
+    {
+        foreach (var number in numbers)
+        {
+            if (token.IsCancellationRequested)
+            {
+                Console.WriteLine("Cancel requested");
+                token.ThrowIfCancellationRequested();
+            }
 
+            try
+            {
+                resetEvent.Wait(token);
+            }
+            catch (OperationCanceledException)
+            {
+                Console.WriteLine("Operation canceled.");
+                break;
+            }
 
-
-
-
-
-
+            if (number % 2 == 0)
+                Console.WriteLine($"Found even number:{number} ");
+            Thread.Sleep(500);
+        }
+    }
+}
+```
 
 
 
