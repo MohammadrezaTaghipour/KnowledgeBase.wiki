@@ -76,14 +76,14 @@ snapshot of the specified branch was created.
 The git commands understand both “short” and “long” options. For example, the git commit command treats the following
 examples equivalently:
 
-```config
+```shell
 $ git commit -m "Fix a typo."
-        $ git commit --message="Fix a typo."
+$ git commit --message="Fix a typo."
 ```
 
 You can create a commit summary and detailed message for the summary by using the -m option multiple times:
 
-```config
+```shell
 $ git commit -m "Summary" -m "Detail of Summary"
 ```
 
@@ -91,7 +91,7 @@ Finally, you can separate options from a list of arguments via the bare double d
 For instance, use the double dash to contrast the control portion of the command line from a list of operands, such as
 filenames:
 
-```config
+```shell
 $ git diff -w main origin -- tools/Makefile
 ```
 
@@ -102,9 +102,9 @@ The identity you supply then shows as the **commit author**, baked in with other
 identity in
 a configuration file using the **git config** command:
 
-```config
+```shell
 $ git config user.name "Jon Loeliger"
-        $ git config user.email "jdl@example.com"
+$ git config user.email "jdl@example.com"
 ```
 
 You can also specify your identity by supplying your name and email address to the GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL
@@ -118,13 +118,13 @@ Creating an Initial Repository
 To convert ~/my_website into a Git repository, run git init. Here we provide the
 option -b followed by a default branch named main:
 
-```config
+```shell
 $ mkdir ~/my_website
-        $ cd ~/my_website
-        $ echo 'My awesome website!' > index.html
-        $ git init -b main
-
-        // Initialized empty Git repository in ../my_website/.git/
+$ cd ~/my_website
+$ echo 'My awesome website!' > index.html
+$ git init -b main
+        
+Initialized empty Git repository in ../my_website/.git/
 ```
 
 **TIP -** You can initialize a completely empty directory or an existing directory full of files. In either case, the
@@ -151,13 +151,13 @@ where you frequently alter your files.
 When you have finalized changes to the files and want to deposit those changes into
 the Git repository, you need to explicitly do so by using the git add file command:
 
-```config
+```shell
 $ git add index.html
 ```
 
 Running the git status command reveals this in-between state of index.html:
 
-```config
+```shell
 $ git status
 
         On branch main
@@ -172,7 +172,7 @@ you commit the file, it becomes part of the repository commit history. Every tim
 several other pieces of metadata along with it, most notably the commit log message
 and the author of the change:
 
-```config
+```shell
 $ git commit -m "Initial contents of my_website"
 
         [main (root-commit) c149e12] initial contents of my_website
@@ -189,7 +189,7 @@ to get the perfect classroom photograph: git add does the organizing, whereas gi
 
 The git log command yields a **sequential** history of the individual commits within the repository:
 
-```config
+```shell
 $ git log
 
         commit 521edbe1dd2ec9c6f959c504d12615a751b5218f (HEAD -> main)
@@ -206,7 +206,7 @@ $ git log
 
 You can also provide the --oneline switch to list a summarized commit ID number along with the commit message:
 
-```config
+```shell
 $ git log --oneline
 
         521edbe (HEAD -> main) Convert to HTML
@@ -215,7 +215,7 @@ $ git log --oneline
 
 If you want to see more detail about a particular commit, use the git show command with a commit ID number:
 
-```config
+```shell
 $ git show c149e12e89a9c035b9240e057b592ebfc9c88ea4
 
         commit c149e12e89a9c035b9240e057b592ebfc9c88ea4
@@ -241,7 +241,7 @@ case, the most recent one.
 
 You will need to recall the commit ID numbers and run the git diff command:
 
-```config
+```shell
 $ git diff c149e12e89a9c035b9240e057b592ebfc9c88ea4 \
         521edbe1dd2ec9c6f959c504d12615a751b5218f
 
@@ -264,7 +264,7 @@ $ git diff c149e12e89a9c035b9240e057b592ebfc9c88ea4 \
 
 #### Removing and renaming files in your repository
 
-```config
+```shell
 $ cd ~/my_website
         $ ls
         index.html adverts.html
@@ -281,18 +281,20 @@ $ cd ~/my_website
 **TIP -** Just as with git add, with git rm we are not directly deleting the file; instead, we are changing what is
 tracked: the deletion or addition of a file.
 
-You can rename a file indirectly by using a combination of the git rm and git add commands, or you can rename the file more quickly and directly with the command git mv. Here’s an example of the former:
+You can rename a file indirectly by using a combination of the git rm and git add commands, or you can rename the file
+more quickly and directly with the command git mv. Here’s an example of the former:
 
-```config
+```shell
 $ mv foo.html bar.html
 $ git rm foo.html
 rm 'foo.html'
 
 $ git add bar.html
 ```
+
 Here’s the same operation performed with git mv:
 
-```config
+```shell
 $ git mv foo.html bar.html
 ```
 
@@ -300,13 +302,13 @@ $ git mv foo.html bar.html
 
 #### Making a local copy of the repository
 
-
 ![Two threads in contention for the same resources, causing a deadlock](images/clone.jpg)
 
 You can create a complete copy, or a clone, of a repository using the git clone command.
-This is how you collaborate with other people, making changes on the same files and keeping in sync with changes from other versions of the same repository.
+This is how you collaborate with other people, making changes on the same files and keeping in sync with changes from
+other versions of the same repository.
 
-```config
+```shell
 $ cd ~
 
 $ git clone https://git-hosted-server.com/some-dir/my_website.git new_website
@@ -321,11 +323,28 @@ Resolving deltas: 100% (45/45), done.
 
 ### Configuration Files
 
+Git configuration files are all simple text files in the style of .ini files.
+The configuration files are used to store preferences and settings used by multiple git commands.
 
+Hierarchy of configuration files
 
+![Two threads in contention for the same resources, causing a deadlock](images/gitconfighierarchy.jpg)
 
+- .git/config
 
+Repository-specific configuration settings manipulated with the --file option or by default. You can also write to this
+file with the --local option. These settings have the highest precedence.
 
+- ~/.gitconfig
+
+User-specific configuration settings manipulated with the --global option.
+
+- /etc/gitconfig
+
+System-wide configuration settings manipulated with the --system option if you have proper Unix file write permissions
+on the gitconfig file.
+These settings have the lowest precedence. Depending on your installation, the system settings file might be somewhere
+else (perhaps in /usr/local/etc gitconfig) or may be absent entirely.
 
 ## Chapter 2: Foundational Concepts
 
