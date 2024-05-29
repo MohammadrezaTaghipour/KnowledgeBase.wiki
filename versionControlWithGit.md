@@ -1,8 +1,11 @@
 # Part 1: Thinking in Git
 
 ## Chapter 1: Introduction to Git
-Simply put, **Git is a content tracker**. Given that notion, Git shares common principles of most version control systems. 
-However, the distinct feature that makes Git unique among the variety of tools available today is that it is a distributed version control system.
+
+Simply put, **Git is a content tracker**. Given that notion, Git shares common principles of most version control
+systems.
+However, the distinct feature that makes Git unique among the variety of tools available today is that it is a
+distributed version control system.
 
 ### Git Components
 
@@ -10,10 +13,15 @@ However, the distinct feature that makes Git unique among the variety of tools a
 
 When you are working with Git, a typical setup includes a **Git server** and **Git clients**.
 The Git server and clients work as follows:
-- Git server: A Git server enables you to collaborate more easily because it ensures the availability of a central and reliable source of truth for the repositories you will be working on. 
-A Git server is also where your remote Git repositories are stored; as common practice goes, the repository has the most up-to-date and stable source of your projects.
-- Git clients: Git clients interact with your local repositories, and you are able to interact with Git clients via the Git command line or the Git GUI tools. 
-When you install and configure a Git client, you will be able to access the remote repositories, work on a local copy of the repository, and push changes back to the Git server.
+
+- Git server: A Git server enables you to collaborate more easily because it ensures the availability of a central and
+  reliable source of truth for the repositories you will be working on.
+  A Git server is also where your remote Git repositories are stored; as common practice goes, the repository has the
+  most up-to-date and stable source of your projects.
+- Git clients: Git clients interact with your local repositories, and you are able to interact with Git clients via the
+  Git command line or the Git GUI tools.
+  When you install and configure a Git client, you will be able to access the remote repositories, work on a local copy
+  of the repository, and push changes back to the Git server.
 
 ### Git Characteristics
 
@@ -34,7 +42,7 @@ server. **Your local repository will have the resources and the snapshots of the
 revision changes made on those resources all in one location**. Git terms these
 collections of linked snapshots repository commit history, or repo history for short.
 This allows you to work in a disconnected environment since Git does not need
-a constant connection to the Git server to version-control your changes.    
+a constant connection to the Git server to version-control your changes.
 
 - Git is definitive
 
@@ -57,17 +65,20 @@ parallel along the main, stable codebase of your project. This methodology, call
 branching, is a very common practice and ensures the integrity of the main
 development line, preventing any accidental changes that may break it.
 
-**TIP -** In Git, the concept of branching is considered lightweight and inexpensive because a branch in Git is just a pointer to the latest commit in a series of linked commits.
-For every branch you create, Git keeps track of the series of commits for that branch. 
-You can switch between branches locally. Git then restores the state of the project to the most recent moment when the snapshot of the specified branch was created.
+**TIP -** In Git, the concept of branching is considered lightweight and inexpensive because a branch in Git is just a
+pointer to the latest commit in a series of linked commits.
+For every branch you create, Git keeps track of the series of commits for that branch.
+You can switch between branches locally. Git then restores the state of the project to the most recent moment when the
+snapshot of the specified branch was created.
 
 ### The Git Command Line
-The git commands understand both “short” and “long” options. For example, the git commit command treats the following examples equivalently:
 
+The git commands understand both “short” and “long” options. For example, the git commit command treats the following
+examples equivalently:
 
 ```config
 $ git commit -m "Fix a typo."
-$ git commit --message="Fix a typo."
+        $ git commit --message="Fix a typo."
 ```
 
 You can create a commit summary and detailed message for the summary by using the -m option multiple times:
@@ -76,26 +87,31 @@ You can create a commit summary and detailed message for the summary by using th
 $ git commit -m "Summary" -m "Detail of Summary"
 ```
 
-Finally, you can separate options from a list of arguments via the bare double dash convention. 
-For instance, use the double dash to contrast the control portion of the command line from a list of operands, such as filenames:
+Finally, you can separate options from a list of arguments via the bare double dash convention.
+For instance, use the double dash to contrast the control portion of the command line from a list of operands, such as
+filenames:
 
 ```config
 $ git diff -w main origin -- tools/Makefile
 ```
 
 ### Preparing to Work with Git
+
 Git requires your name and email address before you make your first commit in your repository.
-The identity you supply then shows as the **commit author**, baked in with other snapshot metadata. You can save your identity in
+The identity you supply then shows as the **commit author**, baked in with other snapshot metadata. You can save your
+identity in
 a configuration file using the **git config** command:
 
 ```config
 $ git config user.name "Jon Loeliger"
-$ git config user.email "jdl@example.com"
+        $ git config user.email "jdl@example.com"
 ```
-You can also specify your identity by supplying your name and email address to the GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL **environment variables**, respectively. 
+
+You can also specify your identity by supplying your name and email address to the GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL
+**environment variables**, respectively.
 If set, these variables will override all configuration settings.
 
-#### Working with a Local Repository
+### Working with a Local Repository
 
 Creating an Initial Repository
 
@@ -104,23 +120,29 @@ option -b followed by a default branch named main:
 
 ```config
 $ mkdir ~/my_website
-$ cd ~/my_website
-$ echo 'My awesome website!' > index.html
-$ git init -b main
-        
-// Initialized empty Git repository in ../my_website/.git/
+        $ cd ~/my_website
+        $ echo 'My awesome website!' > index.html
+        $ git init -b main
+
+        // Initialized empty Git repository in ../my_website/.git/
 ```
-**TIP -** You can initialize a completely empty directory or an existing directory full of files. In either case, the process of converting the directory into a Git repository is the same.
+
+**TIP -** You can initialize a completely empty directory or an existing directory full of files. In either case, the
+process of converting the directory into a Git repository is the same.
 
 The git init command creates a **hidden directory called .git** at the root level of your project.
-All revision information along with supporting metadata and Git extensions are stored in this top-level, hidden .git folder.
+All revision information along with supporting metadata and Git extensions are stored in this top-level, hidden .git
+folder.
 
-Git considers ~/my_website to be the working directory. This directory contains the current version of files for your website.
-When you make changes to existing files or add new files to your project, Git records those changes in the hidden .git folder.
+Git considers ~/my_website to be the working directory. This directory contains the current version of files for your
+website.
+When you make changes to existing files or add new files to your project, Git records those changes in the hidden .git
+folder.
 
 ![Two threads in contention for the same resources, causing a deadlock](images/initialRepo.jpg)
 
-##### Adding a file to your repository
+#### Adding a file to your repository
+
 Up to this point, you have only created a new Git repository. In other words, this Git
 repository is empty. Although the file index.html exists in the directory ~/my_website,
 to Git, this is the working directory, a representation of a scratch pad or directory
@@ -134,15 +156,18 @@ $ git add index.html
 ```
 
 Running the git status command reveals this in-between state of index.html:
+
 ```config
 $ git status
 
-On branch main
-No commits yet
-Changes to be committed:
-(use "git rm --cached <file>..." to unstage)
-  new file: index.html
+        On branch main
+        No commits yet
+        Changes to be committed:
+        (use "git rm --cached
+<file>..." to unstage)
+    new file: index.html
 ```
+
 you commit the file, it becomes part of the repository commit history. Every time you make a commit, Git records
 several other pieces of metadata along with it, most notably the commit log message
 and the author of the change:
@@ -150,24 +175,163 @@ and the author of the change:
 ```config
 $ git commit -m "Initial contents of my_website"
 
-[main (root-commit) c149e12] initial contents of my_website
-1 file changed, 1 insertion(+)
-create mode 100644 index.html
+        [main (root-commit) c149e12] initial contents of my_website
+        1 file changed, 1 insertion(+)
+        create mode 100644 index.html
 ```
 
-The difference between git add and git commit is much like you organizing a group of schoolchildren in a preferred order to get the perfect classroom photograph: git add does the organizing, whereas git commit takes the snapshot:
+The difference between git add and git commit is much like you organizing a group of schoolchildren in a preferred order
+to get the perfect classroom photograph: git add does the organizing, whereas git commit takes the snapshot:
 
 ![Two threads in contention for the same resources, causing a deadlock](images/addStageCommit.jpg)
 
+#### Viewing your commits
+
+The git log command yields a **sequential** history of the individual commits within the repository:
+
+```config
+$ git log
+
+        commit 521edbe1dd2ec9c6f959c504d12615a751b5218f (HEAD -> main)
+        Author: Jon Loeliger
+<jdl@example.com>
+        Date: Mon Jul 4 12:01:54 2022 +0200
+        Convert to HTML
+
+        commit c149e12e89a9c035b9240e057b592ebfc9c88ea4
+        Author: Jon Loeliger <jdl@example.com>
+        Date: Mon Jul 4 11:58:36 2022 +0200
+        Initial contents of my_website
+```
+
+You can also provide the --oneline switch to list a summarized commit ID number along with the commit message:
+
+```config
+$ git log --oneline
+
+        521edbe (HEAD -> main) Convert to HTML
+        c149e12 Initial contents of my_website
+```
+
+If you want to see more detail about a particular commit, use the git show command with a commit ID number:
+
+```config
+$ git show c149e12e89a9c035b9240e057b592ebfc9c88ea4
+
+        commit c149e12e89a9c035b9240e057b592ebfc9c88ea4
+        Author: Jon Loeliger
+<jdl@example.com>
+        Date: Mon Jul 4 11:58:36 2022 +0200
+
+        Initial contents of my_website
+
+        diff --git a/index.html b/index.html
+        new file mode 100644
+        index 0000000..6331c71
+        --- /dev/null
+        +++ b/index.html
+        @@ -0,0 +1 @@
+        +My awesome website!
+```
+
+**TIP -** If you run git show without an explicit commit number, it simply shows the details of the HEAD commit, in our
+case, the most recent one.
+
+#### Viewing commit differences
+
+You will need to recall the commit ID numbers and run the git diff command:
+
+```config
+$ git diff c149e12e89a9c035b9240e057b592ebfc9c88ea4 \
+        521edbe1dd2ec9c6f959c504d12615a751b5218f
+
+        diff --git a/index.html b/index.html
+        index 6331c71..8cfcb90 100644
+        --- a/index.html
+        +++ b/index.html
+        @@ -1 +1,5 @@
+        -My awesome website!
+        +
+<html>
+    +
+    <body>
+        My website is awesome!
+        +
+    </body>
+    +
+</html>
+```
+
+#### Removing and renaming files in your repository
+
+```config
+$ cd ~/my_website
+        $ ls
+        index.html adverts.html
+
+        $ git rm adverts.html
+        rm 'adverts.html'
+
+        $ git commit -m "Remove adverts html"
+        [main 97ff70a] Remove adverts html
+        1 file changed, 0 insertions(+), 0 deletions(-)
+        delete mode 100644 adverts.html
+```
+
+**TIP -** Just as with git add, with git rm we are not directly deleting the file; instead, we are changing what is
+tracked: the deletion or addition of a file.
+
+You can rename a file indirectly by using a combination of the git rm and git add commands, or you can rename the file more quickly and directly with the command git mv. Here’s an example of the former:
+
+```config
+$ mv foo.html bar.html
+$ git rm foo.html
+rm 'foo.html'
+
+$ git add bar.html
+```
+Here’s the same operation performed with git mv:
+
+```config
+$ git mv foo.html bar.html
+```
+
+### Working with a Shared Repository
+
+#### Making a local copy of the repository
+
+
+![Two threads in contention for the same resources, causing a deadlock](images/clone.jpg)
+
+You can create a complete copy, or a clone, of a repository using the git clone command.
+This is how you collaborate with other people, making changes on the same files and keeping in sync with changes from other versions of the same repository.
+
+```config
+$ cd ~
+
+$ git clone https://git-hosted-server.com/some-dir/my_website.git new_website
+Cloning into 'new_website'...
+remote: Enumerating objects: 2, done.
+remote: Counting objects: 100% (2/2), done.
+remote: Compressing objects: 100% (103/103), done.
+remote: Total 125 (delta 45), reused 65 (delta 18), pack-reused 0
+Receiving objects: 100% (125/125), 1.67 MiB | 4.03 MiB/s, done.
+Resolving deltas: 100% (45/45), done.
+```
+
+#### Configuration Files
 
 
 
-## Chapter 2: Foundational Concepts 
 
+
+
+
+## Chapter 2: Foundational Concepts
 
 # Part 2: Fundamentals of Git
 
-## Chapter 3: Branches 
+## Chapter 3: Branches
 
 ## Chapter 4: Commits
 
@@ -175,10 +339,9 @@ The difference between git add and git commit is much like you organizing a grou
 
 ## Chapter 6: Merges
 
+# Part 3: Intermediate Skills
 
-# Part 3: Intermediate Skills 
-
-## Chapter 8: Finding Commits 
+## Chapter 8: Finding Commits
 
 ## Chapter 9: Altering Commits
 
