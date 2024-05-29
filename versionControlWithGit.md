@@ -266,16 +266,16 @@ $ git diff c149e12e89a9c035b9240e057b592ebfc9c88ea4 \
 
 ```shell
 $ cd ~/my_website
-        $ ls
-        index.html adverts.html
+$ ls
+index.html adverts.html
 
-        $ git rm adverts.html
-        rm 'adverts.html'
+$ git rm adverts.html
+rm 'adverts.html'
 
-        $ git commit -m "Remove adverts html"
-        [main 97ff70a] Remove adverts html
-        1 file changed, 0 insertions(+), 0 deletions(-)
-        delete mode 100644 adverts.html
+$ git commit -m "Remove adverts html"
+[main 97ff70a] Remove adverts html
+1 file changed, 0 insertions(+), 0 deletions(-)
+delete mode 100644 adverts.html
 ```
 
 **TIP -** Just as with git add, with git rm we are not directly deleting the file; instead, we are changing what is
