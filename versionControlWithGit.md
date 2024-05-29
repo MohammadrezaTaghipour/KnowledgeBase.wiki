@@ -57,9 +57,107 @@ parallel along the main, stable codebase of your project. This methodology, call
 branching, is a very common practice and ensures the integrity of the main
 development line, preventing any accidental changes that may break it.
 
+**TIP -** In Git, the concept of branching is considered lightweight and inexpensive because a branch in Git is just a pointer to the latest commit in a series of linked commits.
+For every branch you create, Git keeps track of the series of commits for that branch. 
+You can switch between branches locally. Git then restores the state of the project to the most recent moment when the snapshot of the specified branch was created.
+
+### The Git Command Line
+The git commands understand both “short” and “long” options. For example, the git commit command treats the following examples equivalently:
 
 
+```config
+$ git commit -m "Fix a typo."
+$ git commit --message="Fix a typo."
+```
 
+You can create a commit summary and detailed message for the summary by using the -m option multiple times:
+
+```config
+$ git commit -m "Summary" -m "Detail of Summary"
+```
+
+Finally, you can separate options from a list of arguments via the bare double dash convention. 
+For instance, use the double dash to contrast the control portion of the command line from a list of operands, such as filenames:
+
+```config
+$ git diff -w main origin -- tools/Makefile
+```
+
+### Preparing to Work with Git
+Git requires your name and email address before you make your first commit in your repository.
+The identity you supply then shows as the **commit author**, baked in with other snapshot metadata. You can save your identity in
+a configuration file using the **git config** command:
+
+```config
+$ git config user.name "Jon Loeliger"
+$ git config user.email "jdl@example.com"
+```
+You can also specify your identity by supplying your name and email address to the GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL **environment variables**, respectively. 
+If set, these variables will override all configuration settings.
+
+#### Working with a Local Repository
+
+Creating an Initial Repository
+
+To convert ~/my_website into a Git repository, run git init. Here we provide the
+option -b followed by a default branch named main:
+
+```config
+$ mkdir ~/my_website
+$ cd ~/my_website
+$ echo 'My awesome website!' > index.html
+$ git init -b main
+        
+// Initialized empty Git repository in ../my_website/.git/
+```
+**TIP -** You can initialize a completely empty directory or an existing directory full of files. In either case, the process of converting the directory into a Git repository is the same.
+
+The git init command creates a **hidden directory called .git** at the root level of your project.
+All revision information along with supporting metadata and Git extensions are stored in this top-level, hidden .git folder.
+
+Git considers ~/my_website to be the working directory. This directory contains the current version of files for your website.
+When you make changes to existing files or add new files to your project, Git records those changes in the hidden .git folder.
+
+![Two threads in contention for the same resources, causing a deadlock](images/initialRepo.jpg)
+
+##### Adding a file to your repository
+Up to this point, you have only created a new Git repository. In other words, this Git
+repository is empty. Although the file index.html exists in the directory ~/my_website,
+to Git, this is the working directory, a representation of a scratch pad or directory
+where you frequently alter your files.
+
+When you have finalized changes to the files and want to deposit those changes into
+the Git repository, you need to explicitly do so by using the git add file command:
+
+```config
+$ git add index.html
+```
+
+Running the git status command reveals this in-between state of index.html:
+```config
+$ git status
+
+On branch main
+No commits yet
+Changes to be committed:
+(use "git rm --cached <file>..." to unstage)
+  new file: index.html
+```
+you commit the file, it becomes part of the repository commit history. Every time you make a commit, Git records
+several other pieces of metadata along with it, most notably the commit log message
+and the author of the change:
+
+```config
+$ git commit -m "Initial contents of my_website"
+
+[main (root-commit) c149e12] initial contents of my_website
+1 file changed, 1 insertion(+)
+create mode 100644 index.html
+```
+
+The difference between git add and git commit is much like you organizing a group of schoolchildren in a preferred order to get the perfect classroom photograph: git add does the organizing, whereas git commit takes the snapshot:
+
+![Two threads in contention for the same resources, causing a deadlock](images/addStageCommit.jpg)
 
 
 
