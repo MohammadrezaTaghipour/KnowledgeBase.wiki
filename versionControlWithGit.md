@@ -346,6 +346,67 @@ on the gitconfig file.
 These settings have the lowest precedence. Depending on your installation, the system settings file might be somewhere
 else (perhaps in /usr/local/etc gitconfig) or may be absent entirely.
 
+
+For example, to store an author name and email address that will be used on all the
+commits you make for all of your repositories, configure values for user name and
+user.email in your $HOME/.gitconfig file using **git config --global**:
+
+```shell
+$ git config --global user.name "Jon Loeliger"
+$ git config --global user.email "jdl@example.com"
+```
+
+If you need to set a **repository-specific** name and email address that would override a
+--global setting, simply **omit** the --global flag or use the **--local** flag to be explicit:
+
+```shell
+$ git config user.name "Jon Loeliger"
+$ git config user.email "jdl@special-project.example.org"
+```
+
+You can use git config -l (or the long form --list) to list the settings of all the
+variables collectively found in the complete set of configuration files:
+
+```shell
+# Make a brand-new, empty repository
+$ mkdir /tmp/new
+$ cd /tmp/new
+$ git init
+
+# Set some config values
+$ git config --global user.name "Jon Loeliger"
+$ git config --global user.email "jdl@example.com"
+$ git config user.email "jdl@special-project.example.org"
+
+$ git config -l
+user.name=Jon Loeliger
+user.email=jdl@example.com
+core.repositoryformatversion=0
+core.filemode=true
+core.bare=false
+core.logallrefupdates=true
+user.email=jdl@special-project.example.org
+```
+
+If you need to remove a setting from the configuration files, use the --unset option
+together with the correct configuration files flag:
+```shell
+$ git config --unset --global user.email
+```
+
+#### Configuring an alias
+Git aliases allow you to substitute common but complex git commands that you
+type frequently with simple and easy-to-remember aliases. This also saves you the
+hassle of remembering or typing out those long commands, and it saves you from the
+frustration of running into typos:
+
+```shell
+$ git config --global alias.show-graph  'log --graph --abbrev-commit --pretty=oneline'
+```
+
+
+
+
 ## Chapter 2: Foundational Concepts
 
 # Part 2: Fundamentals of Git
