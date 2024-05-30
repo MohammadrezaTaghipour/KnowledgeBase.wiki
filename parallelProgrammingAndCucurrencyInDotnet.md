@@ -2424,7 +2424,7 @@ public Patient? GetPatientAndMedications(int patientId)
 
 #### Executing synchronous code as async
 
-We can wrapped the synchronous method in a call to &&await Task.Run**, which will wait for the call **without blocking the current thread** from performing other work.
+We can wrapped the synchronous method in a call to **await Task.Run**, which will wait for the call **without blocking the current thread** from performing other work.
 
 ```csharp
 public async Task<Patient?> GetPatientAndMedsAsync(int patientId)

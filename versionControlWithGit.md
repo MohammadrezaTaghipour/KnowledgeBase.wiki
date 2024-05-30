@@ -405,9 +405,14 @@ $ git config --global alias.show-graph  'log --graph --abbrev-commit --pretty=on
 ```
 
 
-
-
 ## Chapter 2: Foundational Concepts
+
+
+
+
+
+
+
 
 # Part 2: Fundamentals of Git
 
