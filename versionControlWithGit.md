@@ -346,7 +346,6 @@ on the gitconfig file.
 These settings have the lowest precedence. Depending on your installation, the system settings file might be somewhere
 else (perhaps in /usr/local/etc gitconfig) or may be absent entirely.
 
-
 For example, to store an author name and email address that will be used on all the
 commits you make for all of your repositories, configure values for user name and
 user.email in your $HOME/.gitconfig file using **git config --global**:
@@ -390,11 +389,13 @@ user.email=jdl@special-project.example.org
 
 If you need to remove a setting from the configuration files, use the --unset option
 together with the correct configuration files flag:
+
 ```shell
 $ git config --unset --global user.email
 ```
 
 #### Configuring an alias
+
 Git aliases allow you to substitute common but complex git commands that you
 type frequently with simple and easy-to-remember aliases. This also saves you the
 hassle of remembering or typing out those long commands, and it saves you from the
@@ -404,15 +405,55 @@ frustration of running into typos:
 $ git config --global alias.show-graph  'log --graph --abbrev-commit --pretty=oneline'
 ```
 
-
 ## Chapter 2: Foundational Concepts
 
+### Repositories
+
+A Git repository is simply a **key–value pair database** containing all the information needed to retain and manage the
+revisions and history of files in a project.
+A Git repository retains **a complete copy of the entire project** throughout its lifetime.
+However, unlike most other version control systems, the Git repository provides not only a complete working copy of all
+the files stored in the project but **also a copy of the repository** (key–value pair database) itself with which to
+work.
+
+Within a repository, Git maintains two primary data structures: the object store and the index. 
+All of this repository data is stored at the root of your working directory in the hidden subdirectory named .git.
+
+![Git repository](images/gitRepo.jpg)
+
+#### Git Object Store
+It contains your **original data files** and **all the log messages**, **author information**, **dates**, and other
+information required to **rebuild or restore** any version or branch of the project to a **specific state in time**.
+
+Git places only four types of objects in the object store: blobs, trees, commits,
+and tags. These four **atomic objects form** the foundation of Git’s higher-level data
+structures:
+
+- **Blobs**: Each version of a file is represented as a blob. A blob holds a file’s data but does not
+  contain any metadata about the file or even its name.
+
+- **Trees**: A tree object represents one level of directory information. It records blob identifiers, pathnames, and a bit of metadata for all the files in one directory. It can also
+  recursively reference other (sub)tree objects and thus build a complete hierarchy of files and subdirectories. It lists files and subtrees by including their name
+  and an identifier for the Git object they represent (either a blob OID or another tree for subdirectories).
+
+- **Commits**: A commit object holds metadata for each change introduced into the repository,
+  including the author, committer, commit date, and log message. 
+  Each commit **points to a tree object** that captures, in one complete snapshot, the state of the repository **at the time the commit was performed**.
+
+- **Tags**: A tag object assigns an yet presumably human-readable name to a specific object,
+  usually a commit. 9da581d910c9c4ac93557ca4859e767f5caf5169 refers to an
+  exact, well-defined commit, but a more familiar tag name like Ver-1.0-Alpha might make more sense!
+
+**TIP -** The four objects in the object store are immutable.
+
+#### Index
 
 
 
 
+### Visualizing the Git Object Store
 
-
+### Git Internals: Concepts at Work
 
 # Part 2: Fundamentals of Git
 
