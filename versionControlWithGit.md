@@ -682,6 +682,28 @@ subdir directory, which is of type tree instead of blob.
 
 ![Tree Hierarchy](images/treeHierarchy.jpg)
 
+#### Commit Objects
+The next object to discuss is the commit. Now that hello.txt has been added with the
+git add command and the tree object has been produced with git write-tree, we
+can create a commit object using low-level plumbing commands like this:
+
+```shell
+$ echo -n "Commit a file that says hello\n"
+| git commit-tree 492413269336d21fac079d4a4672e55d5d2147ac
+3ede4622cc241bcb09683af36360e7413b9ddf6c
+```
+The result will look something like this:
+
+```shell
+$ git cat-file -p 3ede462
+tree 492413269336d21fac079d4a4672e55d5d2147ac
+author Jon Loeliger <jdl@example.com> 1656932750 +0200
+committer Jon Loeliger <jdl@example.com> 1656932750 +0200
+Commit a file that says hello
+```
+![Tree Hierarchy](images/commitObject.jpg)
+
+
 
 # Part 2: Fundamentals of Git
 
