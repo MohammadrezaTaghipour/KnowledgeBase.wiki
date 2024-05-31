@@ -416,12 +416,13 @@ However, unlike most other version control systems, the Git repository provides 
 the files stored in the project but **also a copy of the repository** (key–value pair database) itself with which to
 work.
 
-Within a repository, Git maintains two primary data structures: the object store and the index. 
+Within a repository, Git maintains two primary data structures: the object store and the index.
 All of this repository data is stored at the root of your working directory in the hidden subdirectory named .git.
 
 ![Git repository](images/gitRepo.jpg)
 
 #### Git Object Store
+
 It contains your **original data files** and **all the log messages**, **author information**, **dates**, and other
 information required to **rebuild or restore** any version or branch of the project to a **specific state in time**.
 
@@ -432,13 +433,16 @@ structures:
 - **Blobs**: Each version of a file is represented as a blob. A blob holds a file’s data but does not
   contain any metadata about the file or even its name.
 
-- **Trees**: A tree object represents one level of directory information. It records blob identifiers, pathnames, and a bit of metadata for all the files in one directory. It can also
-  recursively reference other (sub)tree objects and thus build a complete hierarchy of files and subdirectories. It lists files and subtrees by including their name
+- **Trees**: A tree object represents one level of directory information. It records blob identifiers, pathnames, and a
+  bit of metadata for all the files in one directory. It can also
+  recursively reference other (sub)tree objects and thus build a complete hierarchy of files and subdirectories. It
+  lists files and subtrees by including their name
   and an identifier for the Git object they represent (either a blob OID or another tree for subdirectories).
 
 - **Commits**: A commit object holds metadata for each change introduced into the repository,
-  including the author, committer, commit date, and log message. 
-  Each commit **points to a tree object** that captures, in one complete snapshot, the state of the repository **at the time the commit was performed**.
+  including the author, committer, commit date, and log message.
+  Each commit **points to a tree object** that captures, in one complete snapshot, the state of the repository **at the
+  time the commit was performed**.
 
 - **Tags**: A tag object assigns an yet presumably human-readable name to a specific object,
   usually a commit. 9da581d910c9c4ac93557ca4859e767f5caf5169 refers to an
@@ -447,6 +451,7 @@ structures:
 **TIP -** The four objects in the object store are **immutable**.
 
 #### Index
+
 The index stores binary data and is private to your repository. The content of the
 index is temporary and describes the structure of the entire repository at a specific
 moment in time. More specifically, it provides a cached representation of all the blob
@@ -460,10 +465,12 @@ commit history). As such, the index is also called the staging directory.
 
 Here’s how it works. As a software engineer, you usually add, delete, or edit a file or a
 set of files. These are changes that affect the current state of the repository.
-Next, you will need to execute the git add command to stage these changes in the index. 
-Then the index keeps records of those changes and keeps them safe until you are ready to commit them. Git also allows you to remove changes recorded in the index.
+Next, you will need to execute the git add command to stage these changes in the index.
+Then the index keeps records of those changes and keeps them safe until you are ready to commit them. Git also allows
+you to remove changes recorded in the index.
 
 #### Content-Addressable Database
+
 Git is also described as a content-addressable storage system. This is because the
 object store is organized and implemented to store key–value pairs of each object it
 generates under the hood when you are version-controlling your project. Each object
@@ -480,9 +487,12 @@ Git users use the terms SHA1, hash, and sometimes object ID interchangeably.
 
 #### Git Tracks Content
 
-Based on what we learned earlier, it will help you understand the inner mechanics of Git if you think of Git as a content tracking system.
+Based on what we learned earlier, it will help you understand the inner mechanics of Git if you think of Git as a
+content tracking system.
 
-Git’s content tracking is manifested in two critical ways that differ fundamentally from almost all other version control systems:
+Git’s content tracking is manifested in two critical ways that differ fundamentally from almost all other version
+control systems:
+
 - First, First, Git’s object store is based on the **hashed computation of the contents of its
   objects**, **not on the file or directory names** from the user’s original file layout.
 
@@ -516,6 +526,7 @@ filename and a set of differences directly.
 ![Blob object](images/blobObject.jpg)
 
 #### Pathname Versus Content
+
 As with many other version control systems, Git needs to maintain an explicit list
 of files that form the content of the repository. However, this need not require that
 Git’s manifest be based on filenames. Indeed, Git treats the name of a file as a piece of
@@ -553,25 +564,27 @@ library that implements the DEFLATE algorithm to compress each object prior to
 storing it in its object store.
 
 ### Visualizing the Git Object Store
+
 let’s discuss how Git objects fit and work together to form a complete system:
 
 - The blob object is at the “bottom” of the data structure; it references no other Git
-objects and is referenced only by tree objects. It can be considered a leaf node in
-relation to the tree object. In the figures that follow, each blob is represented by a
-rectangle.
- 
+  objects and is referenced only by tree objects. It can be considered a leaf node in
+  relation to the tree object. In the figures that follow, each blob is represented by a
+  rectangle.
+
 - Tree objects point to blobs and possibly to other trees as well. Any given tree
-object might be pointed at by many different commit objects. Each tree is represented
-by a triangle. In Chapter 15, we will learn how a tree object can also point
-to a commit object, but for now, we will keep it simple.
+  object might be pointed at by many different commit objects. Each tree is represented
+  by a triangle. In Chapter 15, we will learn how a tree object can also point
+  to a commit object, but for now, we will keep it simple.
 
 - A circle represents a commit. A commit points to one particular tree that is
-introduced into the repository by the commit.
+  introduced into the repository by the commit.
 
 - Each tag is represented by a parallelogram. Each tag can point to, at most, one
-commit.
+  commit.
 
-The branch is not a fundamental Git object, yet it plays a crucial role in naming commits. Each branch is pictured as a rectangle:
+The branch is not a fundamental Git object, yet it plays a crucial role in naming commits. Each branch is pictured as a
+rectangle:
 
 ![Git objects](images/gitObjects.jpg)
 
@@ -584,7 +597,9 @@ Figure 2-6:
 ### Git Internals: Concepts at Work
 
 #### Inside the .git Directory
+
 run the tree .git command to reveal what’s created:
+
 ```shell
 $ mkdir /tmp/hello
 $ cd /tmp/hello
@@ -624,12 +639,14 @@ git
 ```
 
 #### Blob Objects and Hashes
+
 Let’s now carefully create a simple object:
 
 ```shell
 $ echo "hello world" > hello.txt
 $ git add hello.txt
 ```
+
 If you typed “hello world” exactly as it appears here (with no changes to spacing or
 capitalization), then your objects directory should now look like this:
 
@@ -641,6 +658,7 @@ $ find .git/objects
 .git/objects/pack
 .git/objects/info
 ```
+
 The hash in this case is 3b18e512dba79e4c8300dd08aeb37f8e728b8dad. The 160 bits of a
 SHA1 hash correspond to 20 bytes, which takes 40 bytes of hexadecimal to display, so
 the content is stored as .git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad.
@@ -651,10 +669,12 @@ of the SHA1 into a directory is an easy way to create a fixed, 256-way partition
 the namespace for all possible objects with an even distribution.)
 
 #### Tree Object and Files
+
 As mentioned before, Git tracks the pathnames of files through another kind of
 object, called a tree. When you use git add, Git creates an object for the contents of
 each file you add, but it doesn’t create an object for your tree right away. Instead, it
-updates the index. The index is found in .git/index and keeps track of file pathnames and corresponding blobs. Each time you run commands such as git add, git rm, or
+updates the index. The index is found in .git/index and keeps track of file pathnames and corresponding blobs. Each time
+you run commands such as git add, git rm, or
 git mv, Git updates the index with the new pathname and blob information.
 
 ```shell
@@ -663,6 +683,7 @@ $ git ls-files -s
 ```
 
 #### Tree Hierarchies
+
 ```shell
 $ pwd
 /tmp/hello
@@ -683,6 +704,7 @@ subdir directory, which is of type tree instead of blob.
 ![Tree Hierarchy](images/treeHierarchy.jpg)
 
 #### Commit Objects
+
 The next object to discuss is the commit. Now that hello.txt has been added with the
 git add command and the tree object has been produced with git write-tree, we
 can create a commit object using low-level plumbing commands like this:
@@ -692,6 +714,7 @@ $ echo -n "Commit a file that says hello\n"
 | git commit-tree 492413269336d21fac079d4a4672e55d5d2147ac
 3ede4622cc241bcb09683af36360e7413b9ddf6c
 ```
+
 The result will look something like this:
 
 ```shell
@@ -701,6 +724,7 @@ author Jon Loeliger <jdl@example.com> 1656932750 +0200
 committer Jon Loeliger <jdl@example.com> 1656932750 +0200
 Commit a file that says hello
 ```
+
 ![Tree Hierarchy](images/commitObject.jpg)
 
 In real life, you can (and should!) pass over the low-level plumbing commands
@@ -710,6 +734,17 @@ commands to be a perfectly happy Git user.
 
 #### Tag Objects
 
+Git supports two basic tag types, usually called a **lightweight tag** and an **annotated tag**.
+
+**Lightweight tags** are simply references to a commit object and are usually considered
+**private to a repository**. Lightweight tags are not stored as permanent objects in the
+object store.
+
+**An annotated tag** creates an object. It contains a message, supplied by you, and can be
+digitally signed using a GnuPG key according to RFC 4880.
+
+Git treats both lightweight and annotated tag names equivalently for the purposes of
+associating a commit with ****a meaningful, human-readable name**.
 
 # Part 2: Fundamentals of Git
 
