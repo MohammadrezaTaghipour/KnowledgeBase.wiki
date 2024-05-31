@@ -540,7 +540,17 @@ blob of data! Thanks!”
 
 #### Packfiles
 
+Next, let’s look at how Git stores the blob and tree objects in its object store. If you’re
+following closely, you might think that Git is implementing an inefficient method to
+store the complete content of every version of every file directly in its object store.
+Even if Git compresses the files, it is still inefficient to have the **complete content of
+different versions of the same file**. For instance, what if we only add, say, one line to a
+file? Git will still store the complete content of both versions.
 
+Luckily, that’s not how Git internally stores the objects in its database. Instead, Git
+uses a more efficient **storage mechanism called packfiles**. Git uses zlib, a free software
+library that implements the DEFLATE algorithm to compress each object prior to
+storing it in its object store.
 
 
 ### Visualizing the Git Object Store
