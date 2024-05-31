@@ -552,8 +552,36 @@ uses a more efficient **storage mechanism called packfiles**. Git uses zlib, a f
 library that implements the DEFLATE algorithm to compress each object prior to
 storing it in its object store.
 
-
 ### Visualizing the Git Object Store
+let’s discuss how Git objects fit and work together to form a complete system:
+
+- The blob object is at the “bottom” of the data structure; it references no other Git
+objects and is referenced only by tree objects. It can be considered a leaf node in
+relation to the tree object. In the figures that follow, each blob is represented by a
+rectangle.
+ 
+- Tree objects point to blobs and possibly to other trees as well. Any given tree
+object might be pointed at by many different commit objects. Each tree is represented
+by a triangle. In Chapter 15, we will learn how a tree object can also point
+to a commit object, but for now, we will keep it simple.
+
+- A circle represents a commit. A commit points to one particular tree that is
+introduced into the repository by the commit.
+
+- Each tag is represented by a parallelogram. Each tag can point to, at most, one
+commit.
+
+The branch is not a fundamental Git object, yet it plays a crucial role in naming commits. Each branch is pictured as a rectangle:
+
+![Git objects](images/gitObjects.jpg)
+
+Now let’s make things a bit more complicated. Let’s leave the original two files as is,
+adding a new subdirectory with one file in it. The resulting object store looks like
+Figure 2-6:
+
+![Git objects](images/gitObjectsAfterCommit.jpg)
+
+
 
 ### Git Internals: Concepts at Work
 
