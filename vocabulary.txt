@@ -41,3 +41,7 @@ Bolster
 
 Retain
 
+Transitory
+
+Exposition
+

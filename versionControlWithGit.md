@@ -444,11 +444,79 @@ structures:
   usually a commit. 9da581d910c9c4ac93557ca4859e767f5caf5169 refers to an
   exact, well-defined commit, but a more familiar tag name like Ver-1.0-Alpha might make more sense!
 
-**TIP -** The four objects in the object store are immutable.
+**TIP -** The four objects in the object store are **immutable**.
 
 #### Index
+The index stores binary data and is private to your repository. The content of the
+index is temporary and describes the structure of the entire repository at a specific
+moment in time. More specifically, it provides a cached representation of all the blob
+objects that reflects the current state of the project you are working on.
+
+The information in the index is transitory, meaning it’s a dynamic stage between your
+project’s working directory (filesystem) and the repository’s object store (repository
+commit history). As such, the index is also called the staging directory.
+
+![Git repository](images/stagingDirectory.jpg)
+
+Here’s how it works. As a software engineer, you usually add, delete, or edit a file or a
+set of files. These are changes that affect the current state of the repository.
+Next, you will need to execute the git add command to stage these changes in the index. 
+Then the index keeps records of those changes and keeps them safe until you are ready to commit them. Git also allows you to remove changes recorded in the index.
+
+#### Content-Addressable Database
+Git is also described as a content-addressable storage system. This is because the
+object store is organized and implemented to store key–value pairs of each object it
+generates under the hood when you are version-controlling your project. Each object
+in the object store is associated with a unique name produced by **applying SHA1 to
+the content of the object**, yielding a SHA1 hash value.
+
+Git uses **the complete content of an object to generate the SHA1 hash value**. This hash
+value is believed to be effectively unique to that particular content at a specific state in
+time, thus the SHA1 hash is used as a sufficient index or name for that object in Git’s
+object store. **Any tiny change to a file causes the SHA1 hash to change, causing the
+new version of the file to be indexed separately**.
+
+Git users use the terms SHA1, hash, and sometimes object ID interchangeably.
+
+#### Git Tracks Content
+
+Based on what we learned earlier, it will help you understand the inner mechanics of Git if you think of Git as a content tracking system.
+
+Git’s content tracking is manifested in two critical ways that differ fundamentally from almost all other version control systems:
+- First, First, Git’s object store is based on the **hashed computation of the contents of its
+  objects**, **not on the file or directory names** from the user’s original file layout.
+
+- Second, Git’s internal database efficiently stores every version of every file, not
+  their differences as files go from one revision to the next.
+
+Second, Git’s internal database efficiently stores every version of every file, not
+their differences as files go from one revision to the next.
+
+If two separate files have exactly the same content, whether in the same or different
+directories, Git stores only a single copy of that content as a blob within the object
+store. Git computes the hash code of each file only according to its content, determines
+that the files have the same SHA1 values and thus the same content, and places
+the blob object in the object store indexed by that SHA1 value. Both files in the
+project, regardless of where they are located in the user’s directory structure, use that
+same object for content.
+
+Because Git uses the hash of a file’s complete content as the name for that file, it must
+operate on each complete copy of the file. It cannot base its work or its object store
+entries on only part of the file’s content or on the differences between two revisions
+of that file. Using the earlier example of two separate files having exactly the same
+content, if one of those files changes, Git computes a new SHA1 for it, determines
+that it is now a different blob object, and adds the new blob to the object store. The
+original blob remains in the object store for the unchanged file to use.
+
+For this reason, your typical view of a file that has revisions and appears to progress
+from one revision to another revision is simply an artifact. Git computes this history
+as a set of changes between different blobs with varying hashes, rather than storing a
+filename and a set of differences directly.
 
 
+![Blob object](images/blobObject.jpg)
+
+#### Pathname Versus Content
 
 
 ### Visualizing the Git Object Store
