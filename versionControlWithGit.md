@@ -581,9 +581,9 @@ Figure 2-6:
 
 ![Git objects](images/gitObjectsAfterCommit.jpg)
 
-
-
 ### Git Internals: Concepts at Work
+
+
 
 # Part 2: Fundamentals of Git
 
