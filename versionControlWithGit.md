@@ -513,10 +513,34 @@ from one revision to another revision is simply an artifact. Git computes this h
 as a set of changes between different blobs with varying hashes, rather than storing a
 filename and a set of differences directly.
 
-
 ![Blob object](images/blobObject.jpg)
 
 #### Pathname Versus Content
+As with many other version control systems, Git needs to maintain an explicit list
+of files that form the content of the repository. However, this need not require that
+Git’s manifest be based on filenames. Indeed, Git treats the name of a file as a piece of
+data that is distinct from the contents of that file. In this way, it separates index from
+data in the traditional database sense. It may help to look at Table 2-1, which roughly
+compares Git to other familiar systems.
+
+![Database comparison](images/dbComparision.jpg)
+
+The names of files and directories come from the underlying filesystem, but Git does
+not really care about the names. Git merely records each pathname and makes sure it
+can accurately reproduce the files and directories from its content, which is indexed
+by a hash value. **This set of information is stored in the Git object store as the tree object**.
+
+When Git needs to create a working directory, it says to the filesystem, “Hey! I have
+this big blob of data that is supposed to be placed at pathname path/to/directory/file.
+Does that make sense to you?” The filesystem is responsible for saying, “Ah, yes, I
+recognize that string as a set of subdirectory names, and I know where to place your
+blob of data! Thanks!”
+
+![Database comparison](images/treeObject.jpg)
+
+#### Packfiles
+
+
 
 
 ### Visualizing the Git Object Store
