@@ -703,6 +703,12 @@ Commit a file that says hello
 ```
 ![Tree Hierarchy](images/commitObject.jpg)
 
+In real life, you can (and should!) pass over the low-level plumbing commands
+git write-tree and git commit-tree used in the examples. You can just use the
+porcelain git commit command. You don’t need to remember all those plumbing
+commands to be a perfectly happy Git user.
+
+#### Tag Objects
 
 
 # Part 2: Fundamentals of Git
