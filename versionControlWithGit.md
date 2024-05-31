@@ -583,6 +583,104 @@ Figure 2-6:
 
 ### Git Internals: Concepts at Work
 
+#### Inside the .git Directory
+run the tree .git command to reveal what’s created:
+```shell
+$ mkdir /tmp/hello
+$ cd /tmp/hello
+$ git init -b main
+Initialized empty Git repository in /tmp/hello/.git/
+
+# List all the files in the current directory
+$ tree .git
+
+git
+├── HEAD
+├── config
+├── description
+├── hooks
+│ ├── applypatch-msg.sample
+│ ├── commit-msg.sample
+│ ├── fsmonitor-watchman.sample
+│ ├── post-update.sample
+│ ├── pre-applypatch.sample
+│ ├── pre-commit.sample
+│ ├── pre-merge-commit.sample
+│ ├── pre-push.sample
+│ ├── pre-rebase.sample
+│ ├── pre-receive.sample
+│ ├── prepare-commit-msg.sample
+│ ├── push-to-checkout.sample
+│ └── update.sample
+├── info
+│ └── exclude
+├── objects
+│ ├── info
+│ └── pack
+└── refs
+├── heads
+└── tags
+8 directories, 17 files
+```
+
+#### Blob Objects and Hashes
+Let’s now carefully create a simple object:
+
+```shell
+$ echo "hello world" > hello.txt
+$ git add hello.txt
+```
+If you typed “hello world” exactly as it appears here (with no changes to spacing or
+capitalization), then your objects directory should now look like this:
+
+```shell
+$ find .git/objects
+.git/objects
+.git/objects/3b
+.git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad
+.git/objects/pack
+.git/objects/info
+```
+The hash in this case is 3b18e512dba79e4c8300dd08aeb37f8e728b8dad. The 160 bits of a
+SHA1 hash correspond to 20 bytes, which takes 40 bytes of hexadecimal to display, so
+the content is stored as .git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad.
+
+Git inserts a / after the first two digits to improve filesystem efficiency. (Some filesystems
+slow down if you put too many files in the same directory; making the first byte
+of the SHA1 into a directory is an easy way to create a fixed, 256-way partitioning of
+the namespace for all possible objects with an even distribution.)
+
+#### Tree Object and Files
+As mentioned before, Git tracks the pathnames of files through another kind of
+object, called a tree. When you use git add, Git creates an object for the contents of
+each file you add, but it doesn’t create an object for your tree right away. Instead, it
+updates the index. The index is found in .git/index and keeps track of file pathnames and corresponding blobs. Each time you run commands such as git add, git rm, or
+git mv, Git updates the index with the new pathname and blob information.
+
+```shell
+$ git ls-files -s
+100644 3b18e512dba79e4c8300dd08aeb37f8e728b8dad 0 hello.txt
+```
+
+#### Tree Hierarchies
+```shell
+$ pwd
+/tmp/hello
+$ mkdir subdir
+$ cp hello.txt subdir/
+$ git add subdir/hello.txt
+$ git write-tree
+492413269336d21fac079d4a4672e55d5d2147ac
+
+$ git cat-file -p 4924132693
+100644 blob 3b18e512dba79e4c8300dd08aeb37f8e728b8dad hello.txt
+040000 tree 68aba62e560c0ebc3396e8ae9335232cd93a3f60 subdir
+```
+
+The new top-level tree contains two items: the original hello.txt file as well as the new
+subdir directory, which is of type tree instead of blob.
+
+![Tree Hierarchy](images/treeHierarchy.jpg)
 
 
 # Part 2: Fundamentals of Git
