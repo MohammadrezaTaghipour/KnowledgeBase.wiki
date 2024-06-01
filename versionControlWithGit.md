@@ -748,6 +748,266 @@ associating a commit with ****a meaningful, human-readable name**.
 
 # Part 2: Fundamentals of Git
 
+Let’s look at how the objects are created and when they establish links with each other.
+First we will create an empty directory and inspect the content using the tree command:
+
+```shell
+$ mkdir myrepo && cd myrepo
+
+$ git status
+fatal: not a git repository (or any of the parent directories): .git
+
+$ tree .git
+.git [error opening dir]
+
+0 directories, 0 files
+```
+
+Since this is not a Git repository, there is no .git directory. Next, we will initialize an
+empty Git repository and reinspect the directory content:
+
+```shell
+$ git init -b main
+Initialized empty Git repository in /myrepo/.git/
+
+
+$ tree .git
+.git
+├── HEAD
+├── config
+├── description
+├── hooks
+│ ├── applypatch-msg.sample
+│ ├── commit-msg.sample
+│ ├── fsmonitor-watchman.sample
+│ ├── post-update.sample
+│ ├── pre-applypatch.sample
+│ ├── pre-commit.sample
+│ ├── pre-merge-commit.sample
+│ ├── pre-push.sample
+│ ├── pre-rebase.sample
+│ ├── pre-receive.sample
+│ ├── prepare-commit-msg.sample
+│ ├── push-to-checkout.sample
+│ └── update.sample
+├── info
+│ └── exclude
+├── objects
+│ ├── info
+│ └── pack
+└── refs
+├── heads
+└── tags
+
+8 directories, 17 files
+```
+
+When initializing, we created a branch named main. In Chapter 3, we will learn that
+branches are just pointers to commit objects, specifically, to the HEAD or tip commit
+of the current branch. Let’s examine the content of the HEAD directory from the tree output:
+
+```shell
+$ cat .git/HEAD
+ref: refs/heads/main
+```
+
+It points to the name of the branch we created earlier. Let’s further examine what it contains:
+
+```shell
+$ cat .git/refs/heads/main
+cat: .git/refs/heads/main: No such file or directory
+```
+
+We will now create a file and run the tree .git command again:
+
+```shell
+$ echo "Hello Git" > file
+$ tree .git
+
+.git
+├── HEAD
+├── config
+├── description
+├── hooks
+│ ├── applypatch-msg.sample
+│ ├── commit-msg.sample
+│ ├── fsmonitor-watchman.sample
+│ ├── post-update.sample
+│ ├── pre-applypatch.sample
+│ ├── pre-commit.sample
+│ ├── pre-merge-commit.sample
+│ ├── pre-push.sample
+│ ├── pre-rebase.sample
+│ ├── pre-receive.sample
+│ ├── prepare-commit-msg.sample
+│ ├── push-to-checkout.sample
+│ └── update.sample
+├── info
+│ └── exclude
+├── objects
+│ ├── info
+│ └── pack
+└── refs
+├── heads
+└── tags
+
+8 directories, 17 files
+```
+
+Notice that there is no index directory created yet. Next, we mark the file to be tracked by Git:
+
+```shell
+$ git add file
+$ tree .git
+
+.git
+├── HEAD
+├── config
+├── description
+├── hooks
+│ ├── applypatch-msg.sample
+│ ├── commit-msg.sample
+│ ├── fsmonitor-watchman.sample
+│ ├── post-update.sample
+│ ├── pre-applypatch.sample
+│ ├── pre-commit.sample
+│ ├── pre-merge-commit.sample
+│ ├── pre-push.sample
+│ ├── pre-rebase.sample
+│ ├── pre-receive.sample
+│ ├── prepare-commit-msg.sample
+│ ├── push-to-checkout.sample
+│ └── update.sample
+├── index
+├── info
+│ └── exclude
+├── objects
+│ ├── 9f
+│ │ └── 4d96d5b00d98959ea9960f069585ce42b1349a
+│ ├── info
+│ └── pack
+└── refs
+├── heads
+└── tags
+
+9 directories, 19 files
+```
+
+Once the file is tracked, running the tree .git command will reveal two changes.
+One, we now have an index directory that is of the type binary, and two, we have
+some new content in the object directory;
+
+```shell
+$ cat .git/index
+DIRCbFx
+bFx
+
+I
+B4file([o+fu\%
+```
+
+Let’s examine the content of the object directory using some low-level git commands:
+
+```shell
+# check the type of object
+$ git cat-file -t 9f4d96
+blob
+
+# check the content of object
+$ git cat-file -p 9f4d96
+Hello Git
+```
+
+We will now make our first commit:
+
+```shell
+$ git commit -m "Initial commit"
+[main (root-commit) 75f501d] Initial commit
+ 1 file changed, 1 insertion(+)
+ create mode 100644 file
+```
+
+```shell
+# run tree .git to investigate changes in the git object store
+$ tree .git
+.git
+├── COMMIT_EDITMSG
+├── HEAD
+├── config
+├── description
+├── hooks
+│ ├── applypatch-msg.sample
+│ ├── commit-msg.sample
+│ ├── fsmonitor-watchman.sample
+│ ├── post-update.sample
+│ ├── pre-applypatch.sample
+│ ├── pre-commit.sample
+│ ├── pre-merge-commit.sample
+│ ├── pre-push.sample
+│ ├── pre-rebase.sample
+│ ├── pre-receive.sample
+│ ├── prepare-commit-msg.sample
+│ ├── push-to-checkout.sample
+│ └── update.sample
+├── index
+├── info
+│ └── exclude
+├── logs
+│ ├── HEAD
+│ └── refs
+│ └── heads
+│ └── main
+├── objects
+│ ├── 16
+│ │ └── b2356b798a3bfa903c9a54dc608282f4394e2b
+│ ├── 9f
+│ │ └── 4d96d5b00d98959ea9960f069585ce42b1349a
+│ ├── 75
+│ │ └── f501da811525b594f2240e015eeebeed388042
+│ ├── info
+│ └── pack
+└── refs
+├── heads
+│ └── main
+└── tags
+
+14 directories, 25 files
+```
+
+Observe the changes. When the first commit is created, you get the SHA summary
+with the label (root commit). This same abbreviated SHA shows up in full length in
+the object directory. We can validate this using the following:
+
+```shell
+# check the content of the commit object
+$ git cat-file -p 75f501
+tree 16b2356b798a3bfa903c9a54dc608282f4394e2b
+author Prem Kumar Ponuthorai <ppremk@gmail.com> 1658662758 +0200
+committer Prem Kumar Ponuthorai <ppremk@gmail.com> 1658662758 +0200
+
+Initial commit
+```
+
+We also see that the commit object contains the tree object. Looking into the tree
+object further reveals that it is linked to the blob object we created earlier:
+
+```shell
+# check the content of the tree object
+$ git cat-file -p 16b23
+100644 blob 9f4d96d5b00d98959ea9960f069585ce42b1349a readme.md
+```
+
+Since we have a commit object, let’s go back and look in the .git/refs/heads/main directory:
+
+```shell
+$ cat .git/refs/heads/main
+75f501da811525b594f2240e015eeebeed388042
+```
+
+This time we have some content, and that content is the commit object SHA. We’ve come full circle now.
+
+![Tree Hierarchy](images/gitObjectsRelationship.jpg)
+
 ## Chapter 3: Branches
 
 ## Chapter 4: Commits
