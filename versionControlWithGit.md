@@ -1037,7 +1037,8 @@ rationales:
 - A branch provides you an option to iterate and work on a specific feature or
   to research a fix for a bug in your project in an isolated development environment.
   This enables you to create multiple feature branches that encapsulate well defined
-  concepts or ideas that you can consolidate via a merge prior to cutting a release. The word **feature** simply indicates
+  concepts or ideas that you can consolidate via a merge prior to cutting a release. The word **feature** simply
+  indicates
   that each branch in the repository has a particular purpose.
 
 - An individual branch in a large and complex project can represent the work
@@ -1045,7 +1046,48 @@ rationales:
 
 ### Branching Guidelines
 
+#### Branch Names
+
+The name you assign to a branch is essentially arbitrary, though there are some
+imposed limitations. When you initialize a new repository, Git assigns a default
+branch name. As of Git version 2.37.1, the default branch name is master.
+you can change the default branch name as follows:
+
+```shell
+$ git init --initial-branch=branch-name
+
+or
+
+$ git init -b branch-name
+```
+
+If you plan to rename a Git repository’s branch name while preserving the repository’s
+commit history, you can easily do so like this:
+
+```shell
+$ git branch -m old-branch-name new-branch-name
+```
+
+To support scalability and categorical organization, you can create a hierarchical
+branch name that resembles a Unix pathname. you can create a hierarchical
+structure on separate branches named something like features/feature-A, bug/
+ticket-no-x, and ppremk/feature-B.
+
+#### Dos and Don’ts in Branch Names
+
+- You can use the forward slash (/) to create a hierarchical name scheme. However, the name cannot end with a slash.
+- No slash-separated component can begin with a dot (.). A branch name such as feature/.new is invalid.
+- The name cannot start with a minus sign (–).
+- The name cannot contain two consecutive dots (..) anywhere.
+- The name cannot include any spaces or other whitespace characters.
+- The name cannot include a character that has special meaning to Git, including
+  the tilde (~), caret (^), colon (:), question mark (?), asterisk (*), and open square bracket ([).
+- The name cannot include an ASCII control character, which is any byte with a value lower than \040 octal, or the DEL
+  character (\177 octal).
+
 ### Managing Branches
+
+
 
 ## Chapter 4: Commits
 
