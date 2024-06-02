@@ -1087,6 +1087,43 @@ ticket-no-x, and ppremk/feature-B.
 
 ### Managing Branches
 
+Current branch or active branch: Other than the default branch, a repository may have many different branches during
+a project’s lifespan; however, you will naturally work in only a single branch at a time,
+which is the current or active branch. The active branch helps determine which files
+are checked out in your working directory: in other words, it reflects the state of a file
+currently in development.
+
+#### Working in Branches
+Every commit you create will be applied to only one of the branches that is, whichever branch is marked as active.
+
+The branch name will always refer to the most recent commit on the branch, also called the tip or HEAD of the branch.
+By technical definition, a branch name is a simple pointer to a specific commit; thus
+the branch name moves forward incrementally as you add new commits to the active branch you are developing on.
+
+![Branch name as a dynamic pointer](images/BranchNameAsDDynamicOointer.jpg)
+
+Since a branch name is dynamic and points to the **tip or HEAD commit** in the series
+of commits on the branch, Git does’t keep track of where or from which specific
+commit a branch originated. If you need to refer to an older commit in the branch,
+you will need to provide an explicit commit object ID or a relative name such as
+dev~5 (which means move the branch name pointer back by five commits, starting from the current commit).
+
+#### Branches Versus Tags
+A branch and a tag may seem similar, but they serve **different purposes**.
+
+A tag can be used as a temporary bookmark (lightweight tag) or as a fixed reference
+point (annotated tag) to delineate when a specific version of a product was released.
+Thus **tags are static** and always point to a specific commit object in a Git repository.
+
+A branch points to and moves with each commit made during development. Each
+reference to the branch (branch name) will follow every diverging line of development
+within your repository. Thus **branches are dynamic**.
+
+![Branch name versus tag name](images/BranchNameVersusTagName.jpg)
+
+**TIP -** You can name a branch and a tag with the same name. If you do, you will have to use their full ref names to distinguish them. For
+example, you could use refs/tags/v1.0 and refs/heads/v1.0. We recommend that you simply avoid using the same name for both a branch and a tag,
+
 
 
 ## Chapter 4: Commits
@@ -1102,3 +1139,5 @@ ticket-no-x, and ppremk/feature-B.
 ## Chapter 9: Altering Commits
 
 ## Chapter 10: The Stash and the Reflog
+
+## Chapter 11: 
