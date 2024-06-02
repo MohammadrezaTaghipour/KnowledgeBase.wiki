@@ -1586,7 +1586,24 @@ Previous HEAD position was 49fa3dc761 Git 2.9-rc2
 Switched to branch 'main'
 Your branch is up to date with 'origin/main'.
 $ git branch
+* main
 ```
+
+#### Deleting Branches
+
+To delete a branch, you may use the command git branch -d branch name. This
+action will remove the named branch from your local repository:
+
+```shell
+$ git branch -d branch
+```
+
+If you plan to also delete remote tracking branches, you will need to provide the -r option together with the command.
+
+By default, Git prevents you from deleting the branch you are currently working on.
+Removing your current branch would leave Git unable to determine the state of your
+working directory. Instead, you must always name a noncurrent branch.
+
 
 
 ## Chapter 4: Commits
