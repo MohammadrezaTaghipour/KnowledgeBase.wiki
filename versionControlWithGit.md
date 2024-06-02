@@ -1284,6 +1284,100 @@ $ git show-branch bugs/pr-1 bugs/pr-2
 
 #### Switching (Checking Out) Branches
 
+As we mentioned earlier, you can only work on one branch at a time. When you need to work on a different
+branch, you will need to use the git checkout command:
+
+```shell
+$ git checkout branch
+```
+
+The git checkout command, changes your working directory file and directory structure to match the state of the given
+branch.
+
+##### A basic example of checking out a branch
+
+```shell
+$ git branch
+  bugs/pr-1
+  bugs/pr-2
+* dev
+  main
+
+$ git checkout bugs/pr-1
+Switched to branch "bugs/pr-1"
+$ git branch
+* bugs/pr-1
+  bugs/pr-2
+  dev
+  main
+```
+
+##### Checking out when you have uncommitted changes
+
+if you have local modifications to a file that are different from changes that
+are present on the new branch you are switching to, Git issues an error message such
+as the following and refuses to check out the target branch:
+
+```shell
+$ git branch
+  bugs/pr-1
+  bugs/pr-2
+  dev
+* main
+
+$ git checkout dev
+error: Your local changes to the following files would be overwritten by checkout: NewStuff
+Please, commit your changes or stash them before you can switch branches.
+Aborting
+```
+
+In this case, a message warns that something has caused Git to stop the checkout
+request. But what? You can find out by inspecting the contents of the file NewStuff, as
+it is locally modified in the current working directory, and the target dev branch:
+
+```shell
+# Show what NewStuff looks like in the working directory
+$ cat NewStuff
+Something
+Something else
+  
+# Show that the local version of the file has an extra line that
+# is not committed in the working directory's current branch (main)
+$ git diff NewStuff
+diff --git a/NewStuff b/NewStuff
+index 0f2416e..5e79566 100644
+--- a/NewStuff
++++ b/NewStuff
+@@ -1 +1,2 @@
+Something
++Something else
+
+# Show what the file looks like in the dev branch
+$ git show dev:NewStuff
+Something
+A text existing in the dev branch version
+```
+
+**TIP -** If you really don’t care about losing changes in your working directory and are willing to throw them away,
+you can force Git to perform the checkout by using the -f option.
+
+Using git add to update the new contents of the file NewStuff into the index/staging directory only places the contents
+of that file in the index/staging directory; it won’t commit it to any branch. Thus Git still can’t check out the new
+branch without losing your change, so it will fail again:
+
+```shell
+# Move file to index/staging directory
+$ git add NewStuff
+
+$ git checkout dev
+error: Your local changes to the following files would be overwritten by checkout:
+  NewStuff
+Please, commit your changes or stash them before you can switch branches.
+  Aborting
+```
+
+##### Git checkout: Working with files versus branches
+
 
 
 ## Chapter 4: Commits
