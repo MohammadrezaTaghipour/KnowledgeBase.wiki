@@ -1124,6 +1124,42 @@ within your repository. Thus **branches are dynamic**.
 **TIP -** You can name a branch and a tag with the same name. If you do, you will have to use their full ref names to distinguish them. For
 example, you could use refs/tags/v1.0 and refs/heads/v1.0. We recommend that you simply avoid using the same name for both a branch and a tag,
 
+Each of your branch names, as well as the committed content on each branch, is
+local to your repository. However, when making your repository available to others,
+you can publish or elect to make one or any number of branches and the associated
+commits available too. **Publishing a branch must be done explicitly**.
+
+#### Creating Branches
+When you create a new branch, it is always based upon an existing commit within
+the repository. This can be the current tip or HEAD commit, or it can be a different
+commit that you reference explicitly using its commit SHA (commit object ID).
+
+The basic form of the command to create a new branch is as follows:
+```shell
+$ git branch branchname start-point
+```
+
+If you do not specify a start-point, the default start point will be the tip or HEAD
+commit on the currently active branch. In other words, the default is to start a new
+branch at the point where you’re working right now.
+
+Note that the git branch command merely introduces the name of a branch into the repository. It does not change your working directory to use the new branch.
+You can’t actually start working on the branch **until you switch to it**.
+
+![The HEAD, active branch, and new branch](images/HEAD,ActiveBranchAndBewBranch.jpg)
+
+Suppose that your project’s branching strategy reflects its production release versions,
+and you are tasked with fixing a bug in a certain release. It may be convenient to
+use the start-point parameter to create a new bug-fix branch from the most recent
+commit of the specified release branch.
+```shell
+$ git branch bugs/fix-1311 rel-2.3
+```
+
+#### Listing Branch Names
+
+
+
 
 
 ## Chapter 4: Commits
