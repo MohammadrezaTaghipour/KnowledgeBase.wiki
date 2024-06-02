@@ -1472,7 +1472,10 @@ Something
 ```
 
 #### Creating and Checking Out a New Branch
-Sometimes you may want to create a new branch and switch to it at the same time. Git provides a shortcut for this with the -b new-branch option:
+
+Sometimes you may want to create a new branch and switch to it at the same time. Git provides a shortcut for this with
+the -b new-branch option:
+
 ```shell
 $ git checkout -b new-branch
 ```
@@ -1513,6 +1516,77 @@ $ git checkout -b new-branch start-point
 
 #### Detached HEAD
 
+By default, every time you check out to a branch, you are typically checked out at the
+tip or HEAD commit of the named branch. However, Git also allows you to specifically
+check out to any commit, either by referencing the commit via a tag name or by
+directly addressing it using the commit SHA (object ID) in the start-point option
+with the git checkout command.
+
+In such cases, when you check out to a specific commit, you will be in a state known
+as detached HEAD mode.
+
+![Detached HEAD mode](images/detachedHeadMode.jpg)
+
+Git puts you in detached HEAD mode when you do the following:
+
+- Check out a commit that is not the tip of a branch, by direct reference or via a named tag.
+- Check out a tracking branch. You might do this to explore changes recently brought into your repository from a remote
+  repository.
+- Start a git bisect operation.
+- Use the git submodule update command.
+
+Let’s explore detached HEAD mode with an example:
+
+```shell
+# Using a cloned repository of Git source code!
+$ cd git
+
+$ git checkout v2.9.0-rc2
+Note: switching to 'v2.9.0-rc2'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49fa3dc761 Git 2.9-rc2
+```
+
+While in detached HEAD mode, you are free to add new commits as experimental changes in your development project. Figure
+3-7
+illustrates this concept. When you switch to another named branch, commits C4 and C5 will eventually be purged by the
+routine Git garbage collection operation.
+
+![New commits while in detached HEAD mode](images/commitsInDetachedHEADmode.jpg)
+
+If you decide to keep those commits, you must first create a new branch:
+
+```shell
+$ git checkout -b new_branch
+```
+
+On the other hand, if you are finished with the detached HEAD and want to simply abandon that state, you can convert to
+a named branch by simply entering git checkout branch:
+
+```shell
+$ git checkout main
+Updating files: 100% (3013/3013), done.
+Previous HEAD position was 49fa3dc761 Git 2.9-rc2
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+$ git branch
+```
 
 
 ## Chapter 4: Commits
