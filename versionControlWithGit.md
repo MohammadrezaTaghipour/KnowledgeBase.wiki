@@ -1157,8 +1157,19 @@ $ git branch bugs/fix-1311 rel-2.3
 ```
 
 #### Listing Branch Names
+The git branch command lists branch names found in the repository:
+```shell
+$ git branch
+bugs/pr-1311
+development
+* main
+```
 
+The active branch currently checked into your working directory is identified by the **asterisk**. This example also shows two
+other branches, bugs/pr-1311 and development.
 
+Without additional parameters, only branches in the local repository are listed. There may be additional remote tracking branches in your
+repository. You can list those branches by providing the git branch command with the -r parameter option. You can list both local and remote branches with the -a parameter.
 
 
 
