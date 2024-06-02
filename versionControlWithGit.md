@@ -1094,6 +1094,7 @@ are checked out in your working directory: in other words, it reflects the state
 currently in development.
 
 #### Working in Branches
+
 Every commit you create will be applied to only one of the branches that is, whichever branch is marked as active.
 
 The branch name will always refer to the most recent commit on the branch, also called the tip or HEAD of the branch.
@@ -1109,6 +1110,7 @@ you will need to provide an explicit commit object ID or a relative name such as
 dev~5 (which means move the branch name pointer back by five commits, starting from the current commit).
 
 #### Branches Versus Tags
+
 A branch and a tag may seem similar, but they serve **different purposes**.
 
 A tag can be used as a temporary bookmark (lightweight tag) or as a fixed reference
@@ -1121,8 +1123,10 @@ within your repository. Thus **branches are dynamic**.
 
 ![Branch name versus tag name](images/BranchNameVersusTagName.jpg)
 
-**TIP -** You can name a branch and a tag with the same name. If you do, you will have to use their full ref names to distinguish them. For
-example, you could use refs/tags/v1.0 and refs/heads/v1.0. We recommend that you simply avoid using the same name for both a branch and a tag,
+**TIP -** You can name a branch and a tag with the same name. If you do, you will have to use their full ref names to
+distinguish them. For
+example, you could use refs/tags/v1.0 and refs/heads/v1.0. We recommend that you simply avoid using the same name for
+both a branch and a tag,
 
 Each of your branch names, as well as the committed content on each branch, is
 local to your repository. However, when making your repository available to others,
@@ -1130,11 +1134,13 @@ you can publish or elect to make one or any number of branches and the associate
 commits available too. **Publishing a branch must be done explicitly**.
 
 #### Creating Branches
+
 When you create a new branch, it is always based upon an existing commit within
 the repository. This can be the current tip or HEAD commit, or it can be a different
 commit that you reference explicitly using its commit SHA (commit object ID).
 
 The basic form of the command to create a new branch is as follows:
+
 ```shell
 $ git branch branchname start-point
 ```
@@ -1143,7 +1149,8 @@ If you do not specify a start-point, the default start point will be the tip or 
 commit on the currently active branch. In other words, the default is to start a new
 branch at the point where you’re working right now.
 
-Note that the git branch command merely introduces the name of a branch into the repository. It does not change your working directory to use the new branch.
+Note that the git branch command merely introduces the name of a branch into the repository. It does not change your
+working directory to use the new branch.
 You can’t actually start working on the branch **until you switch to it**.
 
 ![The HEAD, active branch, and new branch](images/HEAD,ActiveBranchAndBewBranch.jpg)
@@ -1152,12 +1159,15 @@ Suppose that your project’s branching strategy reflects its production release
 and you are tasked with fixing a bug in a certain release. It may be convenient to
 use the start-point parameter to create a new bug-fix branch from the most recent
 commit of the specified release branch.
+
 ```shell
 $ git branch bugs/fix-1311 rel-2.3
 ```
 
 #### Listing Branch Names
+
 The git branch command lists branch names found in the repository:
+
 ```shell
 $ git branch
 bugs/pr-1311
@@ -1165,11 +1175,113 @@ development
 * main
 ```
 
-The active branch currently checked into your working directory is identified by the **asterisk**. This example also shows two
+The active branch currently checked into your working directory is identified by the **asterisk**. This example also
+shows two
 other branches, bugs/pr-1311 and development.
 
-Without additional parameters, only branches in the local repository are listed. There may be additional remote tracking branches in your
-repository. You can list those branches by providing the git branch command with the -r parameter option. You can list both local and remote branches with the -a parameter.
+Without additional parameters, only branches in the local repository are listed. There may be additional remote tracking
+branches in your
+repository. You can list those branches by providing the git branch command with the -r parameter option. You can list
+both local and remote branches with the -a parameter.
+
+#### Viewing Branches and Their Commits
+
+The git show-branch command provides more detailed output than the git branch command.
+
+Let’s look at an output from the git show-branch command:
+
+```shell
+$ git show-branch
+! [bugs/pr-1] Fix Problem Report 1
+* [dev] Improve the new development
+  ! [main] Added Bob's fixes.
+---
+* [dev] Improve the new development.
+* [dev‸] Start some new development.
++ [bugs/pr-1] Fix Problem Report 1.
+  +*+ [main] Add Bob's fixes.
+```
+
+The git show-branch command output is divided into two parts, separated by a line of dashes (---).
+
+The section above the separator lists the following:
+
+- The names of branches enclosed in square brackets, one per line
+- Each branch name prefixed with special characters: an asterisk (*) to denote the current branch and an exclamation
+  point (!) to reference feature branches
+- Each branch name with its one-line commit message from the most recent commit in that branch, which can be helpful as
+  a quick reference
+
+The section below the separator lists each commit together with its branch name, adhering to the following conventions:
+
+- As an output in a matrix format, stating which commits are present in each listed branch’s respective columns.
+- Prefixed with special characters. A plus sign (+) indicates that the commit is present in the listed branch, an
+  asterisk (*) indicates that the commit is present in the current branch, and a minus sign (–) denotes that the commit
+  is a merge commit on the branch.
+- With its one-line commit message. As mentioned earlier, Git assigns the branch name to the most recent commit; thus
+  previous commits on the same branch will have the same branch name with a special trailing character: a caret (^).
+
+For example, both of the following commits are identified by asterisks and are present in the dev branch:
+
+```shell
+! ...
+* [dev] Improve the new development
+  ! ...
+---
+* [dev] Improve the new development
+* [dev&#x2038;] Start some new development.
+  ...
+  ...
+```
+
+**TIP -** Although the commits within a branch are ordered, branches themselves are listed in an arbitrary order.
+
+If the same commit is present in multiple branches, it will have a plus sign or an asterisk indicator for each branch.
+Thus the last commit shown in the previous output is present in all three branches:
+
+```shell
+! [bugs/pr-1] Fix Problem Report 1
+* [dev] Improve the new development
+  ! [main] Added Bob's fixes.
+---
+...
+...
++*+ [main] Added Bob's fixes.
+```
+
+The first plus sign means the commit is in bugs/pr-1, the asterisk means the same
+commit is in the current branch dev, and the second plus sign means the commit is
+also in the main branch.
+
+If you want to limit the history shown for the git show-branch command, you
+can pass in the branch names as parameters. For example, if a new branch named
+bugs/pr-2 is added starting at the main commit, it would look like this:
+
+```shell
+$ git branch bugs/pr-2 main
+$ git show-branch
+! [bugs/pr-1] Fix Problem Report 1
+! [bugs/pr-2] Added Bob's fixes.
+* [dev] Improve the new development
+! [main] Added Bob's fixes.
+----
+* [dev] Improve the new development
+* [dev‸] Start some new development.
++ [bugs/pr-1] Fix Problem Report 1
+++*+ [bugs/pr-2] Added Bob's fixes.
+```
+
+If you want to see the commit history for just the bugs/pr-1 and bugs/pr-2 branches, you could use the following:
+
+```shell
+$ git show-branch bugs/pr-1 bugs/pr-2
+! [bugs/pr-1] Fix Problem Report 1
+! [bugs/pr-2] Added Bob's fixes.
+--
++ [bugs/pr-1] Fix Problem Report 1
+  ++ [bugs/pr-2] Added Bob's fixes.
+```
+
 
 
 
