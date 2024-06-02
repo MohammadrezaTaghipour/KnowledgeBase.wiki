@@ -1471,6 +1471,48 @@ Something
 +Some bug fix
 ```
 
+#### Creating and Checking Out a New Branch
+Sometimes you may want to create a new branch and switch to it at the same time. Git provides a shortcut for this with the -b new-branch option:
+```shell
+$ git checkout -b new-branch
+```
+
+As an example use case, Imagine we are in the main branch, editing files, and we want all of the changes to be
+committed on an entirely new branch named bugs/pr-3. The sequence is as follows:
+
+```shell
+$ git branch
+  bugs/pr-1
+  bugs/pr-2
+  dev
+* main
+
+$ git checkout -b bugs/pr-3
+M   NewStuff
+Switched to a new branch "bugs/pr-3"
+
+$ git show-branch
+! [bugs/pr-1] Fix Problem Report 1
+ ! [bugs/pr-2] Added Bob's fixes.
+  * [bugs/pr-3] Added Bob's fixes.
+   ! [dev] Started developing NewStuff
+    ! [main] Added Bob's fixes.
+-----
+  +   [dev] Started developing NewStuff
+  +   [dev‸] Improve the new development
+  +   [dev~2] Start some new development.
++     [bugs/pr-1] Fix Problem Report 1
+++*++ [bugs/pr-2] Added Bob's fixes.
+```
+
+To reiterate, the command:
+
+```shell
+$ git checkout -b new-branch start-point
+```
+
+#### Detached HEAD
+
 
 
 ## Chapter 4: Commits
