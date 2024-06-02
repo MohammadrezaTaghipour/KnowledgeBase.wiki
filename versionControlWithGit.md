@@ -1378,6 +1378,99 @@ Please, commit your changes or stash them before you can switch branches.
 
 ##### Git checkout: Working with files versus branches
 
+Although the git checkout command is used to change working branches, it also provides robust options to restore states
+of files. Consider the following:
+
+```shell
+# change to a dev branch
+$ git checkout dev
+
+# restore state for a specific file
+# four commits back from the tip or HEAD commit
+$ git checkout dev~4 index.js
+```
+
+It can also be used to restore a deleted file in your working directory from the index/
+staging directory:
+
+```shell
+# recover deleted file from index/staging directory
+$ rm -rf server.js
+$ git checkout server.js
+```
+
+#### Merging Changes into a Different Branch
+
+In order to keep your file changes in your working directory and switch to a new branch at the same time, you
+will need to perform a merge while checking out to your target branch.
+
+You are able to do so by providing the -m option with your git checkout command;
+Git attempts to carry your local change into the new working directory by performing
+a merge operation between your local modifications and the state of the file in the target branch:
+
+```shell
+$ git checkout -m dev
+M   NewStuff
+Switched to branch "dev"
+```
+
+In this example, Git has modified the file NewStuff and checked out the dev branch successfully. This merge operation
+occurs entirely in your working directory; it does not introduce a merge commit on any branch.
+It is not an explicit merge between two branches.
+
+In the event a merge conflict happens while switching branches with the -m option,
+you will need to resolve the conflict manually.
+
+Suppose you’re on the main branch in your development repository and you’ve made
+some changes to the NewStuff file. Moreover, you realize that the changes you made
+really should be made on another branch, perhaps because they fix Problem Report 1
+and should be committed on the bugs/pr-1 branch.
+
+```shell
+$ git show-branch
+! [bugs/pr-1] Fix Problem Report 1
+! [bugs/pr-2] Added Bob's fixes.
+! [dev] Started developing NewStuff
+* [main] Added Bob's fixes.
+----
+ +    [dev] Started developing NewStuff
+ +    [dev‸] Improve the new development
+ +    [dev~2] Start some new development.
+ +    [bugs/pr-1] Fix Problem Report 1
++++*  [bugs/pr-2] Added Bob's fixes.
+
+$ echo "Some bug fix" >> NewStuff
+
+$ cat NewStuff
+Something
+Some bug fix
+
+$ git show bug/pr-1:NewStuff
+Something
+```
+
+To carry your changes into the desired branch, simply attempt to check it out:
+
+```shell
+$ git checkout -m bug/pr-1
+M   NewStuff
+Switched to branch "bug/pr-1"
+
+$ cat NewStuff
+Something
+Some bug fix
+
+
+$ git diff
+diff --git a/NewStuff b/NewStuff
+index 0f2416e..b4d8596 100644
+--- a/NewStuff
++++ b/NewStuff
+@@ -1 +1,2 @@
+Something
++Some bug fix
+```
+
 
 
 ## Chapter 4: Commits
