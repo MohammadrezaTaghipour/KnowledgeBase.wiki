@@ -1599,13 +1599,99 @@ action will remove the named branch from your local repository:
 $ git branch -d branch
 ```
 
-If you plan to also delete remote tracking branches, you will need to provide the -r option together with the command.
+If you plan to also **delete remote tracking branches**, you will need to provide the -r option together with the
+command.
 
 By default, Git prevents you from deleting the branch you are currently working on.
 Removing your current branch would leave Git unable to determine the state of your
 working directory. Instead, you must always name a noncurrent branch.
 
+Git won’t allow you to delete a branch that contains commits that are not also present on the current branch.
 
+```shell
+$ git checkout main
+Switched to branch "main"
+
+$ git branch -d bugs/pr-3
+error: The branch 'bugs/pr-3' is not fully merged.
+If you are sure you want to delete it, run 'git branch -D bugs/pr-3'.
+```
+
+Let us examine this with the git show-branch command:
+
+```shell
+$ git show-branch
+! [bugs/pr-1] Fix Problem Report 1
+ ! [bugs/pr-2] Added Bob's fixes.
+  ! [bugs/pr-3] Added a bug fix for pr-3.
+   ! [dev] Started developing NewStuff
+    * [main] Added Bob's fixes..
+-----
++     [bugs/pr-3] Added a bug fix for pr-3.
++     [dev] Started developing NewStuff
++     [dev‸] Improve the new development
++     [dev~2] Start some new development.
++     [bugs/pr-1] Fix Problem Report 1
+++++* [bugs/pr-2] Added Bob's fixes.
+```
+
+In this git show-branch output, the commit “Added a bug fix for pr-3” is found only on the bugs/pr-3 branch.
+
+Again, this is merely a friendly reminder. Git is not mandating that all branches be merged into the main branch before
+they can be deleted. Remember, a branch is simply a name or pointer to a commit that has actual content.
+
+If the content from the deleted branch is already present on another branch, checking
+that branch out and then requesting the branch deletion from that context would
+work. Another approach is to merge the content from the branch you want to delete
+into your current branch. Then the other intended branch can be safely deleted:
+
+```shell
+$ git merge bugs/pr-3
+Updating 7933438..401b78d
+Fast forward
+  NewStuff | 1 +
+  1 files changed, 1 insertions(+), 0 deletions(-)
+  
+$ git show-branch
+! [bugs/pr-1] Fix Problem Report 1
+ ! [bugs/pr-2] Added Bob's fixes.
+  ! [bugs/pr-3] Added a bug fix for pr-3.
+   ! [dev] Started developing NewStuff
+    * [main] Added a bug fix for pr-3.
+-----
++ *   [bugs/pr-3] Added a bug fix for pr-3.
++     [dev] Started developing NewStuff
++     [dev‸] Improve the new development
++     [dev~2] Start some new development.
++     [bugs/pr-1] Fix Problem Report 1
+++++* [bugs/pr-2] Added Bob's fixes.
+
+$ git branch -d bugs/pr-3
+Deleted branch bugs/pr-3.
+
+$ git show-branch
+! [bugs/pr-1] Fix Problem Report 1
+ ! [bugs/pr-2] Added Bob's fixes.
+  ! [dev] Started developing NewStuff
+   * [main] Added a bug fix for pr-3.
+----
+*    [main] Added a bug fix for pr-3.
++    [dev] Started developing NewStuff
++    [dev‸] Improve the new development
++    [dev~2] Start some new development.
++    [bugs/pr-1] Fix Problem Report 1
++++* [bugs/pr-2] Added Bob's fixes.
+```
+
+Finally, as the error message suggests, you can override Git’s safety check by using
+-D instead of -d. Do this if you are certain you don’t want the extra content in that branch.
+
+Git does not maintain any form of historical record of branch names being created,
+moved, manipulated, merged, or deleted. Once a branch name has been removed, it is gone.
+
+**TIP -** If you accidentally remove a branch or other ref, you can recover it by using the git reflog command. Other
+commands such as git fsck and configuration options such as gc.reflogExpire and
+gc.pruneExpire can also help you recover lost commits, files, and branch heads.
 
 ## Chapter 4: Commits
 
