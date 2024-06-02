@@ -1282,6 +1282,7 @@ $ git show-branch bugs/pr-1 bugs/pr-2
   ++ [bugs/pr-2] Added Bob's fixes.
 ```
 
+#### Switching (Checking Out) Branches
 
 
 
