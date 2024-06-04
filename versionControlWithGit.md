@@ -1694,6 +1694,86 @@ commands such as git fsck and configuration options such as gc.reflogExpire and
 gc.pruneExpire can also help you recover lost commits, files, and branch heads.
 
 ## Chapter 4: Commits
+A commit is a snapshot capturing the current state of a repository at a moment in
+time. Commit snapshots are chained together, with each new snapshot pointing to its
+**predecessor**. Over time, a sequence of changes is represented as a series of commits.
+
+When you make a commit, Git takes a snapshot of **the current state of the index
+directory** and stores it in the object store.
+
+The snapshot does **not** contain a copy of every file and directory in the index.
+Instead, Git compares the current state of the index to the previous commit snapshot and derives
+a list of affected files and directories when you are creating a new commit. Based on
+this list, Git creates new blob objects for any file that is changed and new tree objects
+for any directory that has changed, and it **reuses** any blob or tree object that has not changed.
+
+### Commits: Recorded Units of Change
+A commit is the only method for introducing changes to a repository.Under no circumstances should repository
+data change without a record of the change via a commit!
+Imagine the chaos if content in the repository changed somehow and there was no record of how it happened, who did it, or why.
+
+Commits are explicitly introduced by developers; this is the most typical scenario.
+However, there are occasions when Git itself can introduce a commit. For instance,
+a merge operation creates a new commit in the repository, in addition to any commits
+made by the developers before the merge.
+
+### Atomic Changesets
+Every Git commit represents a single atomic changeset with respect to the previous state.
+
+A commit snapshot represents the state of the total set of modified files and directories, which also means that it represents a given tree state.
+Thus, a changeset between two snapshots represents a complete transformation from one tree state to another.
+
+### Identifying Commits
+Every commit in Git can be referenced explicitly or implicitly.
+
+When you reference a commit explicitly, you are referencing it using its absolute
+commit names, and when you reference a commit implicitly, you are doing so using
+its refs, symrefs, or relative commit names.
+
+The unique, 40-digit hexadecimal SHA1 commit ID is an **explicit** reference, whereas HEAD, which always points to the
+most recent commit in a branch, is an **implicit** reference.
+
+At times, when discussing a particular commit with a colleague working on the
+same data but in a distributed environment, it’s best to use a commit name that is
+guaranteed to be the same in both repositories. On the other hand, if you’re working
+within your own repository and need to refer to the state a few commits back on a
+branch, a simple relative name works perfectly.
+
+#### Absolute Commit Names
+The most rigorous name for a commit is its object ID, the SHA1 hash identifier. The
+SHA1 hash ID is an **absolute** name, meaning it can only refer to exactly one commit.
+It doesn’t matter where the commit is in the repository’s history; the SHA1 hash ID
+always points to and identifies the same commit.
+
+Each commit ID is **globally unique**, not just for one repository but for any and **all
+repositories**. If you compare a reference to a specific commit ID in your repository
+with another developer’s repository and the same commit ID is found, you can be
+assured that **both of you have the same commit and content**.
+
+Because a 40-digit hexadecimal SHA1 number makes for a tedious and error-prone
+entry, Git allows you to shorten this number to a unique prefix within a repository’s
+object database. Let’s take a look at an example from Git’s own repository:
+
+```shell
+$ git log -1 --pretty=oneline HEAD
+30cc8d0f147546d4dd77bf497f4dec51e7265bd8 ... A regression fix for 2.37
+
+$ git log -1 --pretty=oneline 30c
+fatal: ambiguous argument '30c': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+
+$ git log -1 --pretty=oneline 30cc8d
+a5828ae6b52137b913b978e16cd2334482eb4c1f ... A regression fix for 2.37
+```
+
+**TIP -** Although a tag name isn’t a globally unique name, it is absolute in that it points to a unique commit and doesn’t change over time.
+
+#### Refs and Symrefs
+
+
+
+
 
 ## Chapter 5: File Management and Index
 
