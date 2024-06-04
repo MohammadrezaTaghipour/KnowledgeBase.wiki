@@ -1986,6 +1986,7 @@ notice a recurring pattern:
 - A commit with more than one child is the place where history began to diverge and formed a new branch.
 
 #### Using gitk to view the commit graph
+
 The gitk command can draw a picture of a repository DAG representing the repository’s commit history.
 
 ```shell
@@ -1995,6 +1996,7 @@ $ mkdir commit-graph-repo
 ...
 $ gitk
 ```
+
 The graph output looks something like Figure 4-9.
 
 ![Merge viewed with gitk](images/mergeViewedWithgitk.jpg)
@@ -2002,6 +2004,47 @@ The graph output looks something like Figure 4-9.
 **TIP -** There is no permanent record of branch start points, but Git
 can algorithmically determine them via the git merge-base command.
 
+#### Commit Ranges
+
+Commit Ranges as a Set Operation
+
+When we view commit ranges as a mathematical set operation, it provides added
+clarity. Commits reachable from any provided commits form a set, and commits
+reachable from any provided commits with a ^ in front are removed from the set.
+For example:
+
+```shell
+$ git log ^X Y
+```
+
+can be paraphrased as “give me all commits that are reachable from Y and don’t give
+me any commit leading up to and including X.”
+The double-period notation X..Y is shorthand for ^X Y. Thus, the following may be
+used interchangeably:
+
+```shell
+$ git log X..Y
+$ git log ^X Y
+```
+
+Combining the two forms, the commit range X..Y is mathematically equivalent to
+^X Y. Reiterating this as a set subtraction: list everything leading up to Y minus
+everything leading up to and including X.
+
+There are two other range permutations as well. If you leave either the start or end
+commit out of the range, HEAD is assumed. Thus:
+
+- ..end is equivalent to HEAD..end.
+- start.. is equivalent to start..HEAD.
+
+Returning to the commit series from the earlier example, when viewed as a set
+operation, here’s how M~9..M~7 specifies just two commits, A and B:
+
+1. Begin with everything leading up to M~7, as shown in the first line of Figure 4-11.
+    - a. Find everything leading up to and including M~9, as shown in the second line of the figure.
+        - i. Subtract M~9 from M~7 to get the commits shown in the third line of the figure.
+
+![Interpreting ranges as set subtraction](images/interpretingRangesAsSetSubtraction.jpg)
 
 ## Chapter 5: File Management and Index
 
