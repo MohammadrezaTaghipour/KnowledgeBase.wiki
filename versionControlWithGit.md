@@ -1850,6 +1850,68 @@ Figure 4-3 illustrates that C^^ is not the same as C^2.
 ![C^^ versus C^2](images/caretVStilde.jpg)
 
 ### Commit History
+The primary command to show the history of commits is **git log**.
+
+#### Viewing Old Commits
+When you execute the git log command, the output will include every associated
+commit and its log messages in your commit history, reachable from the specified starting point.
+
+As an example, if you execute the git log command without any additional options,
+it is the same as executing the command git log HEAD. The result will be an
+output of all commits starting with the HEAD commit and all reachable commits way
+back through the commit graph.
+
+```shell
+viewing the history of a branch.
+$ git log main -2
+
+You can also specify a count as a natural place to start, forexample.
+$git log -3
+```
+
+You are able to limit the history range using the form since..until.
+```shell
+Here git log shows the commits between main~9 and main~7, or the seventh and eighth prior commits on the main branch.
+$ git log --pretty=short --abbrev-commit main~9..main~7
+```
+
+You can provide the option -n together with the git log command to limit the output
+to at most n commits.
+```shell
+
+```
+
+Combining the -p option will print the patch, or changes introduced by the commit, while limiting the result sets.
+```shell
+$ git log -1 -p 4fe86488
+commit 4fe86488e1a550aa058c081c7e67644dd0f7c98e
+Author: Jon Loeliger <jdl@freescale.com>
+Date:   Wed Apr 23 16:14:30 2008 -0500
+    Add otherwise missing --strict option to unpack-objects summary.
+
+    Signed-off-by: Jon Loeliger <jdl@freescale.com>
+    Signed-off-by: Junio C Hamano <gitster@pobox.com>
+    
+diff --git a/Documentation/git-unpack-objects.txt b/Documentation/git-unpack-objects.txt
+index 3697896..50947c5 100644
+--- a/Documentation/git-unpack-objects.txt
++++ b/Documentation/git-unpack-objects.txt
+@@ -8,7 +8,7 @@ git-unpack-objects - Unpack objects from a packed archive
+
+SYNOPSIS
+--------
+-'git-unpack-objects' [-n] [-q] [-r] <pack-file
++'git-unpack-objects' [-n] [-q] [-r] [--strict] <pack-file
+```
+
+If you would like to know which files changed in a commit along with a tally of how
+many lines were modified in each file, the --stat option will be your go-to option:
+```shell
+$ git log --pretty=short --stat main~9..main~7
+```
+
+#### Commit Graphs
+
 
 
 ## Chapter 5: File Management and Index
