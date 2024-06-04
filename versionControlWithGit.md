@@ -1694,6 +1694,7 @@ commands such as git fsck and configuration options such as gc.reflogExpire and
 gc.pruneExpire can also help you recover lost commits, files, and branch heads.
 
 ## Chapter 4: Commits
+
 A commit is a snapshot capturing the current state of a repository at a moment in
 time. Commit snapshots are chained together, with each new snapshot pointing to its
 **predecessor**. Over time, a sequence of changes is represented as a series of commits.
@@ -1708,9 +1709,11 @@ this list, Git creates new blob objects for any file that is changed and new tre
 for any directory that has changed, and it **reuses** any blob or tree object that has not changed.
 
 ### Commits: Recorded Units of Change
+
 A commit is the only method for introducing changes to a repository.Under no circumstances should repository
 data change without a record of the change via a commit!
-Imagine the chaos if content in the repository changed somehow and there was no record of how it happened, who did it, or why.
+Imagine the chaos if content in the repository changed somehow and there was no record of how it happened, who did it,
+or why.
 
 Commits are explicitly introduced by developers; this is the most typical scenario.
 However, there are occasions when Git itself can introduce a commit. For instance,
@@ -1718,17 +1721,20 @@ a merge operation creates a new commit in the repository, in addition to any com
 made by the developers before the merge.
 
 ### Atomic Changesets
+
 Every Git commit represents a single atomic changeset with respect to the previous state.
 
-A commit snapshot represents the state of the total set of modified files and directories, which also means that it represents a given tree state.
+A commit snapshot represents the state of the total set of modified files and directories, which also means that it
+represents a given tree state.
 Thus, a changeset between two snapshots represents a complete transformation from one tree state to another.
 
 ### Identifying Commits
+
 Every commit in Git can be referenced explicitly or implicitly.
 
 When you reference a commit explicitly, you are referencing it using its absolute
 commit names, and when you reference a commit implicitly, you are doing so using
-its refs, symrefs, or relative commit names.
+its **refs, symrefs, or relative** commit names.
 
 The unique, 40-digit hexadecimal SHA1 commit ID is an **explicit** reference, whereas HEAD, which always points to the
 most recent commit in a branch, is an **implicit** reference.
@@ -1740,6 +1746,7 @@ within your own repository and need to refer to the state a few commits back on 
 branch, a simple relative name works perfectly.
 
 #### Absolute Commit Names
+
 The most rigorous name for a commit is its object ID, the SHA1 hash identifier. The
 SHA1 hash ID is an **absolute** name, meaning it can only refer to exactly one commit.
 It doesn’t matter where the commit is in the repository’s history; the SHA1 hash ID
@@ -1767,12 +1774,82 @@ $ git log -1 --pretty=oneline 30cc8d
 a5828ae6b52137b913b978e16cd2334482eb4c1f ... A regression fix for 2.37
 ```
 
-**TIP -** Although a tag name isn’t a globally unique name, it is absolute in that it points to a unique commit and doesn’t change over time.
+**TIP -** Although a tag name isn’t a globally unique name, it is absolute in that it points to a unique commit and
+doesn’t change over time.
 
 #### Refs and Symrefs
 
+A ref points to an SHA1 hash ID within the Git object store. **Technically, a simple
+ref may point to any Git object, but generally it refers to a commit object**. A symbolic
+reference, or symref, is a name that indirectly points to a Git object. Think of it as a
+shortcut pointing to the actual Git object. **It is still just a ref**.
 
+Each symbolic ref has a definitive, full name that **begins with refs/**, and each
+is stored hierarchically within the repository in the **.git/refs/ directory**.
+There are basically three different namespaces represented in refs/:
 
+- refs/heads/ref for your local branches
+- refs/remotes/ref for your remote tracking branches
+- refs/tags/ref for your tags
+
+Local branch names, remote tracking branch names, and tag names are some examples of refs.
+
+As an example, a local feature branch named dev is really a short form
+of refs/heads/dev. Whereas remote tracking branches are in the refs/remotes/
+namespace, so origin/main is a short form of refs/remotes/origin/main. Finally, a
+tag such as v1.8.17 is short for refs/tags/v1.8.17.
+
+**TIP -** Technically, the name of the Git directory, .git, can be changed.
+Thus, Git’s internal documentation uses the variable $GIT_DIR instead of the literal .git.
+
+Git internally maintains the following symrefs automatically for particular reasons:
+
+- HEAD: HEAD always refers to the most recent commit on the current branch.
+- ORIG_HEAD: Certain operations, such as merge and reset, record the previous version of HEAD
+  in ORIG_HEAD just prior to adjusting it to a new value. You can use ORIG_HEAD to
+  recover or revert to the previous state or to make a comparison.
+- FETCH_HEAD: When remote repositories are used, git fetch records the heads of all branches
+  fetched in the file .git/FETCH_HEAD. FETCH_HEAD is a shorthand for the head
+  of the last branch fetched and is valid only immediately after a fetch operation.
+- MERGE_HEAD: When a merge is in progress, the tip of the other branch is temporarily recorded
+  in the symref MERGE_HEAD. In other words, MERGE_HEAD is the commit that is
+  being merged into HEAD.
+- CHERRY_PICK_HEAD: When cherry-picking is used via the git cherry-pick command, the
+  CHERRY_PICK_HEAD symref will record the commits you have selected for the
+  intended operation.
+
+#### Relative Commit Names
+In addition to Git using absolute commit names, and refs, and symrefs, Git also provides
+mechanisms for identifying a commit relative to another reference, commonly
+the tip of a branch.
+
+Except for the first or root commit,2 each commit is derived from at least one earlier
+commit and possibly many, where direct ancestors are called parent commits.
+
+**The Caret (^)**: Each ~ represents a parent commit.
+Within a single generation, the caret is used to select a different parent. Given a
+commit C, C^1 is the first parent, C^2 is the second parent, and C^n is the n^th^
+parent, as shown in Figure 4-1.
+
+![Multiple Parent Names](images/multipleParentNames.jpg)
+
+**The Tilde(~)**: Each represents a previous commit.
+Again, given the commit C, C~1 is the first parent, C~2 is the first grandparent,
+and C~3 is the first great-grandparent. When there are multiple parents in
+a generation, the first parent of the first parent is followed.
+
+Both C^1 and C~1 refer to the first parent.
+![Multiple parent names with ancestors](images/multipleParentNamesWithAncestors.jpg)
+
+The abbreviated forms C^ and C~ are the same as C^1 and C~1, respectively
+
+The abbreviated forms C^^ and C^1^1 are the same.
+
+Figure 4-3 illustrates that C^^ is not the same as C^2.
+
+![C^^ versus C^2](images/caretVStilde.jpg)
+
+### Commit History
 
 
 ## Chapter 5: File Management and Index
