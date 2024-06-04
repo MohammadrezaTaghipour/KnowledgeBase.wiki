@@ -1819,6 +1819,7 @@ Git internally maintains the following symrefs automatically for particular reas
   intended operation.
 
 #### Relative Commit Names
+
 In addition to Git using absolute commit names, and refs, and symrefs, Git also provides
 mechanisms for identifying a commit relative to another reference, commonly
 the tip of a branch.
@@ -1850,9 +1851,11 @@ Figure 4-3 illustrates that C^^ is not the same as C^2.
 ![C^^ versus C^2](images/caretVStilde.jpg)
 
 ### Commit History
+
 The primary command to show the history of commits is **git log**.
 
 #### Viewing Old Commits
+
 When you execute the git log command, the output will include every associated
 commit and its log messages in your commit history, reachable from the specified starting point.
 
@@ -1870,6 +1873,7 @@ $git log -3
 ```
 
 You are able to limit the history range using the form since..until.
+
 ```shell
 Here git log shows the commits between main~9 and main~7, or the seventh and eighth prior commits on the main branch.
 $ git log --pretty=short --abbrev-commit main~9..main~7
@@ -1877,11 +1881,13 @@ $ git log --pretty=short --abbrev-commit main~9..main~7
 
 You can provide the option -n together with the git log command to limit the output
 to at most n commits.
+
 ```shell
 
 ```
 
 Combining the -p option will print the patch, or changes introduced by the commit, while limiting the result sets.
+
 ```shell
 $ git log -1 -p 4fe86488
 commit 4fe86488e1a550aa058c081c7e67644dd0f7c98e
@@ -1906,13 +1912,16 @@ SYNOPSIS
 
 If you would like to know which files changed in a commit along with a tally of how
 many lines were modified in each file, the --stat option will be your go-to option:
+
 ```shell
 $ git log --pretty=short --stat main~9..main~7
 ```
 
 #### Commit Graphs
+
 The --graph option used in combination with the git log command prints out a
 textual representation of the repository’s commit history.
+
 ```shell
 $ git log 89d21f4b649..0a02ce72d9 --oneline --graph
 * 0a02ce72d9 Clean up the Makefile a bit.
@@ -1943,10 +1952,55 @@ $ git log 89d21f4b649..0a02ce72d9 --oneline --graph
 
 Git implements the history of commits within a repository as a **DAG (directed acyclic graph)**.
 A DAG has the following important properties:
+
 - The edges within the graph are all directed from one node to another.
 - Starting at any node in the graph, there is no path along the directed edges that leads back to the starting node.
 
-![Simplified commit graph](images/simplifiedCommitGraph.jpg )
+An important facet of a DAG is that Git doesn’t care about the time or timing
+(absolute or relative) of commits.
+Building on that notion, Figure 4-7 shows the following:
+
+- Time is roughly left to right.
+- A is the root commit because it has no parent, and B occurred after A.
+- Both E and C occurred after B, but no claim can be made about the relative timing between C and E; either could have
+  occurred before the other.
+- The commits E and C share a common parent, B. Thus, B is the origin of a branch.
+- The main branch begins with commits A, B, C, and D.
+- Meanwhile, the sequence of commits A, B, E, F, and G forms the branch named pr-17. The branch pr-17 points to commit
+  G, as discussed in Chapter 3.
+- Commit H is a merge commit, where the pr-17 branch has been merged into the main branch. The merge operation is
+  discussed in more detail in Chapter 6.
+- Because it’s a merge, H has more than one commit parent—in this case, D and G.
+- After this commit is made, main will be updated to refer to the new commit H, but pr-17 will continue to refer to G.
+
+![Labeled commit graph](images/labeledCommitGraph.jpg)
+
+In time, as you learn and reference many DAG diagrams of commits, you will soon
+notice a recurring pattern:
+
+- Normal commits have exactly one parent, which is the previous commit in the history. When you make a change, your
+  change is the difference between your
+  new commit and its parent.
+- There is usually only one commit with zero parents: the root commit.
+- A merge commit has more than one parent commit.
+- A commit with more than one child is the place where history began to diverge and formed a new branch.
+
+#### Using gitk to view the commit graph
+The gitk command can draw a picture of a repository DAG representing the repository’s commit history.
+
+```shell
+$ mkdir commit-graph-repo
+# Operations to add new files, create new branch and merge branch
+...
+...
+$ gitk
+```
+The graph output looks something like Figure 4-9.
+
+![Merge viewed with gitk](images/mergeViewedWithgitk.jpg)
+
+**TIP -** There is no permanent record of branch start points, but Git
+can algorithmically determine them via the git merge-base command.
 
 
 ## Chapter 5: File Management and Index
