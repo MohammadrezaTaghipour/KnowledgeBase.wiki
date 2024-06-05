@@ -2044,9 +2044,115 @@ operation, here’s how M~9..M~7 specifies just two commits, A and B:
     - a. Find everything leading up to and including M~9, as shown in the second line of the figure.
         - i. Subtract M~9 from M~7 to get the commits shown in the third line of the figure.
 
-![Interpreting ranges as set subtraction](images/interpretingRangesAsSetSubtraction.jpg)
+          ![Interpreting ranges as set subtraction](images/interpretingRangesAsSetSubtraction.jpg)
 
 ## Chapter 5: File Management and Index
+
+When you work in any version control system, you edit in your working directory
+and commit your changes to your repository for safekeeping. Git also works in this
+way but inserts an **intermediate layer**, the index, between the working directory and
+the repository. The index, also known as the **staging directory**, is used to stage, or
+collect, alterations to any files as a **final step before the commit**.
+
+### Importance of the Index
+
+Technically, you can think of Git’s index as a set of intended or prospective modifications.
+You add, remove, move, or repeatedly edit files right up to the culminating
+commit, which actualizes the accumulated changes in the repository. Thus most of
+the critical work actually precedes the commit step. Figure 5-1 illustrates this concept.
+
+![Index and file operations concept](images/indexAndFileOperationsConcept.jpg)
+
+The index is one of the most important data structures in Git (see the Git technical documentation).
+It is a binary file, and it contains a sorted list of file pathnames in its virtual state along with its permissions
+and a reference to the SHA1 ID of the corresponding blob objects. Essentially, the
+index contains the virtual tree state, representing a tree object that will be referenced by a future commit.
+
+This command explicitly calls out what files Git considers staged. It
+does so by comparing the virtual tree state with your working tree and displays the differences as an output.
+
+In other words, Git’s index doesn’t contain any file content; it simply tracks what you
+want to commit. When you run git commit, Git checks the index rather than your
+working directory to discover what to commit.
+
+The git diff displays the changes that remain in your working directory and are not staged, and git diff --cached shows changes that are staged
+and will therefore contribute to your next commit.
+
+### File Classifications in Git
+Git classifies your files into three groups: tracked, ignored, and untracked:
+- Tracked: A tracked file is any file already in the repository or any file that is staged in the
+  index. To add a new file, **somefile**, to this group, run **git add somefile**.
+
+- Ignored: An ignored file must be explicitly declared invisible or ignored in the repository
+  even though it may be present within your working directory.
+
+- Untracked: An untracked file is any file not found in either of the previous two categories.
+  Git considers the entire set of files in your working directory and subtracts both
+  the tracked files and the ignored files to yield what is untracked.
+  
+```shell
+# Initialize new empty git repository
+$ cd /tmp/my_stuff
+$ git init --initial-branch=main
+
+$ git status
+On branch main
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+
+# Add new file with some content
+$ echo "New data" > data
+
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+data
+
+nothing added to commit but untracked files present (use "git add" to track)
+```
+
+To have Git ignore a file within a directory, simply add that file’s name to the special file .gitignore. 
+ 
+```shell
+# Manually create an example junk file
+$ touch main.o
+
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+  data
+  main.o
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+# Explicitly add main.o as an ignored file via .gitignore file
+$ echo main.o > .gitignore
+
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+  .gitignore
+  data
+
+nothing added to commit but untracked files present (use "git add" to track)
+``` 
+
+
+
 
 ## Chapter 6: Merges
 
