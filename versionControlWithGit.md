@@ -2209,7 +2209,198 @@ $ git commit ready
 Aborting commit due to empty commit message.
 ```
 
+### Using git rm
+The command git rm is, naturally, the inverse of git add. It removes a file from both
+the repository and the working directory.
 
+Git is able to remove a file in two situations: when you need to remove a file from
+the index only and when you need to remove a file from both the index and the
+working directory simultaneously.
+
+Removing a file from your directory and the index does not remove the file’s existing
+history from the repository.
+
+```shell
+$ echo "Random stuff" > oops
+
+$ git rm oops
+fatal: pathspec 'oops' did not match any files
+
+# You can't use "git rm" on files Git is not tracking
+# Use "rm oops" to delete the file from the working directory
+```
+Because git rm is also an operation on the index, the command won’t work on a file
+that hasn’t been previously added to the repository or index; Git must first be aware
+of a file in order to track it. So let’s accidentally stage the oops file:
+
+```shell
+# Accidentally stage "oops" file
+$ git add oops
+
+$ git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+(use "git rm --cached <file>..." to unstage)
+  new file: .gitignore
+  new file: data
+  new file: oops
+```
+
+To convert a file from staged to unstaged, use git rm --cached. Let’s observe how
+this affects the index:
+
+```shell
+$ git ls-files --stage
+100644 0487f44090ad950f61955271cf0a2d6c6a83ad9a 0   .gitignore
+100644 e476983f39f6e4f453f0fe4a859410f63b58b500 0   data
+100644 6bece861cc8fd34181e6d43264acfe1503486538 0   oops
+                                                    
+$ git rm --cached oops                              
+rm 'oops'                                           
+                                                    
+$ git ls-files --stage                              
+100644 0487f44090ad950f61955271cf0a2d6c6a83ad9a 0   .gitignore
+100644 e476983f39f6e4f453f0fe4a859410f63b58b500 0   data
+```
+
+The git rm --cached command removes the file from the index and leaves it in the working directory:
+
+```shell
+$ git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+(use "git rm --cached <file>..." to unstage)
+  new file: .gitignore
+  new file: data
+
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+  oops
+```
+
+If you want to remove a file once it’s been committed, just stage the request through a simple git rm filename:
+
+```shell
+$ git commit -m "Add some files"
+[main (root-commit) 57cbafa] Add some files
+2 files changed, 2 insertions(+)
+create mode 100644 .gitignore
+create mode 100644 data
+
+$ git rm data
+rm 'data'
+
+$ git status
+On branch main
+Changes to be committed:
+(use "git restore --staged <file>..." to unstage)
+  deleted: data
+```
+
+Before Git removes a file, it checks to make sure the version of the file in the
+working directory matches the latest version in the current branch (the version in the
+most recent commit, the HEAD). This verification precludes the accidental loss of any
+changes (due to your editing) that may have been made to the file.
+
+Use git rm -f to force the removal of your file. Force is an explicit
+mandate and removes the file even if you have altered it since your
+last commit.
+
+
+Darn! Git removed the working copy too! But don’t worry. Version control systems
+are good at recovering old versions of files:
+
+```shell
+$ git checkout HEAD -- data
+$ cat data
+New data
+And some more data now
+
+$ git status
+On branch main
+nothing to commit, working tree clean
+```
+
+### Using git mv
+```shell
+$ mv stuff newstuff
+$ git rm stuff
+$ git add newstuff
+```
+and
+```shell
+$ git mv stuff newstuff
+```
+
+In both cases, Git removes the pathname stuff from the index; adds a new pathname,
+newstuff; keeps the original content for stuff in the object store; and reassociates that
+content with the pathname newstuff.
+
+```shell
+# Check the index before renaming file
+$ git ls-files --stage
+100644 0487f44090ad950f61955271cf0a2d6c6a83ad9a 0 .gitignore
+100644 534469f67ae5ce72a7a274faf30dee3c2ea1746d 0 data
+
+$ git mv data mydata
+
+$ git status
+On branch main
+Changes to be committed:
+(use "git restore --staged <file>..." to unstage)
+  renamed: data -> mydata
+
+# Check the index with the renamed file
+# Note that the SHA1 ID remains the same with the new pathname
+$ git ls-files --stage
+100644 0487f44090ad950f61955271cf0a2d6c6a83ad9a 0 .gitignore
+100644 534469f67ae5ce72a7a274faf30dee3c2ea1746d 0 mydata
+
+$ git commit -m "Moved data to mydata"
+[main 4b7a819] Moved data to mydata
+  1 file changed, 0 insertions(+), 0 deletions(-)
+  rename data => mydata (100%)
+```
+
+If you happen to check the history of the file, you may be a bit disturbed to see that
+Git has apparently lost the history of the original data file and remembers only that it
+renamed data to the current name:
+
+```shell
+$ git log mydata
+commit 4b7a81923c636716d2b035574ca569018c723f21 (HEAD -> main)
+Author: Prem Kumar Ponuthorai <ppremk@gmail.com>
+Date: Mon Apr 5 23:56:05 2021 +0200
+
+Moved data to mydata
+```
+
+Git does still remember the whole history, but the display is limited to the particular
+filename you specified in the command. The --follow option asks Git to trace back
+through the log and find the full history associated with the content:
+
+```shell
+$ git log --follow mydata
+commit 4b7a81923c636716d2b035574ca569018c723f21 (HEAD -> main)
+Author: Prem Kumar Ponuthorai <ppremk@gmail.com>
+Date: Mon Apr 5 23:56:05 2021 +0200
+
+  Moved data to mydata
+
+commit 57cbafaf8f20187395f6806aa7bc579fcbf7acde
+Author: Prem Kumar Ponuthorai <ppremk@gmail.com>
+Date: Mon Apr 5 23:37:48 2021 +0200
+
+  Add some files
+```
+
+### A Note on Tracking Renames
 
 
 
