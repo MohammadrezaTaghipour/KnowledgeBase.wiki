@@ -2401,6 +2401,15 @@ Date: Mon Apr 5 23:37:48 2021 +0200
 ```
 
 ### A Note on Tracking Renames
+Git, on the other hand, doesn’t keep track of a rename. You can move or copy hello.txt
+anywhere you want, but doing so affects only tree objects. (Remember that tree
+objects store the relationships between content, whereas the content itself is stored in
+blobs.) A look at the differences between two trees makes it obvious that the same
+unique blob has moved to a new place. And even if you don’t explicitly examine the
+differences, every part of the system knows it already has that blob, so every part
+knows it doesn’t need another copy of it.
+
+### The .gitignore File
 
 
 
