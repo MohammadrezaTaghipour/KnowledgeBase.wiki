@@ -2170,6 +2170,45 @@ comes time to make a commit, Git uses the version in the index.
 
 ### Notes on Using git commit
 
+#### Using git commit --all
+The -a or --all option to git commit causes Git to automatically stage all unstaged,
+tracked file changes, including removals of tracked files from the working copy
+before it performs the commit.
+
+```shell
+# Add a new file in a subdirectory, but don't add it
+$ mkdir subdir
+$ echo Nope >> subdir/new
+```
+
+Because the directory named subdir/ is new and no filename or path within it is tracked, not even the --all option causes it to be committed.
+
+For convenience, Git allows you to combine the two steps, git add and git commit, **when you change an existing tracked file in the repository**:
+```shell
+$ git commit -m trackedfile
+```
+
+But if you move or remove a file, you don’t have that luxury. The two steps must then be separate:
+```shell
+$ git rm somefile
+$ git commit
+```
+
+#### Writing Commit Log Messages
+If you do not directly supply a log message on the command line, Git launches an
+editor and prompts you to write one. If you are in the editor writing a commit log message and for some reason decide to
+abort the operation, simply exit the editor without saving; this results in an empty log
+message, prompting Git to abort the commit:
+
+```shell
+$ git commit ready
+
+# Configured Editor launched
+# Exit editor without writing a commit message
+
+Aborting commit due to empty commit message.
+```
+
 
 
 
