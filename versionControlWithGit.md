@@ -2151,6 +2151,26 @@ Untracked files:
 nothing added to commit but untracked files present (use "git add" to track)
 ``` 
 
+### Using git add
+In terms of Git’s object model, the entirety of each file at the moment you issued git
+add was copied into the object store and indexed by its resulting SHA1 name. Staging
+a file is also called caching a file1 or putting a file in the index.
+
+Most of the day-to-day changes within your repository will likely be simple edits.
+After any edit and before you commit your changes, run git add to update the index
+with the absolute latest and greatest version of your file. If you don’t, you’ll have two
+different versions of the file: one captured in the object store and referenced from the
+index, and the other in your working directory.
+
+In any event, **the important thing to remember is that the version of a file in your
+working directory can be out of sync with the version staged in the index**. When it
+comes time to make a commit, Git uses the version in the index.
+
+![Index and updated staged files](images/indexAndUpdatedStagedFiles.jpg)
+
+### Notes on Using git commit
+
+
 
 
 
