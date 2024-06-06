@@ -2080,13 +2080,13 @@ and will therefore contribute to your next commit.
 
 ### File Classifications in Git
 Git classifies your files into three groups: tracked, ignored, and untracked:
-- Tracked: A tracked file is any file already in the repository or any file that is staged in the
+- **Tracked**: A tracked file is any file already in the repository or any file that is staged in the
   index. To add a new file, **somefile**, to this group, run **git add somefile**.
 
-- Ignored: An ignored file must be explicitly declared invisible or ignored in the repository
+- **Ignored**: An ignored file must be explicitly declared invisible or ignored in the repository
   even though it may be present within your working directory.
 
-- Untracked: An untracked file is any file not found in either of the previous two categories.
+- **Untracked**: An untracked file is any file not found in either of the previous two categories.
   Git considers the entire set of files in your working directory and subtracts both
   the tracked files and the ignored files to yield what is untracked.
   
