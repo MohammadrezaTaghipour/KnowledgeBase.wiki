@@ -20,7 +20,7 @@ The Git server and clients work as follows:
   most up-to-date and stable source of your projects.
 - Git clients: Git clients interact with your local repositories, and you are able to interact with Git clients via the
   Git command line or the Git GUI tools.
-  When you install and configure a Git client, you will be able to access the remote repositories, work on a local copy
+  When you install and shellure a Git client, you will be able to access the remote repositories, work on a local copy
   of the repository, and push changes back to the Git server.
 
 ### Git Characteristics
@@ -100,16 +100,16 @@ $ git diff -w main origin -- tools/Makefile
 Git requires your name and email address before you make your first commit in your repository.
 The identity you supply then shows as the **commit author**, baked in with other snapshot metadata. You can save your
 identity in
-a configuration file using the **git config** command:
+a shelluration file using the **git shell** command:
 
 ```shell
-$ git config user.name "Jon Loeliger"
-$ git config user.email "jdl@example.com"
+$ git shell user.name "Jon Loeliger"
+$ git shell user.email "jdl@example.com"
 ```
 
 You can also specify your identity by supplying your name and email address to the GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL
 **environment variables**, respectively.
-If set, these variables will override all configuration settings.
+If set, these variables will override all shelluration settings.
 
 ### Working with a Local Repository
 
@@ -323,48 +323,48 @@ Resolving deltas: 100% (45/45), done.
 
 ### Configuration Files
 
-Git configuration files are all simple text files in the style of .ini files.
-The configuration files are used to store preferences and settings used by multiple git commands.
+Git shelluration files are all simple text files in the style of .ini files.
+The shelluration files are used to store preferences and settings used by multiple git commands.
 
-Hierarchy of configuration files
+Hierarchy of shelluration files
 
-![Two threads in contention for the same resources, causing a deadlock](images/gitconfighierarchy.jpg)
+![Two threads in contention for the same resources, causing a deadlock](images/gitshellhierarchy.jpg)
 
-- .git/config
+- .git/shell
 
-Repository-specific configuration settings manipulated with the --file option or by default. You can also write to this
+Repository-specific shelluration settings manipulated with the --file option or by default. You can also write to this
 file with the --local option. These settings have the highest precedence.
 
-- ~/.gitconfig
+- ~/.gitshell
 
-User-specific configuration settings manipulated with the --global option.
+User-specific shelluration settings manipulated with the --global option.
 
-- /etc/gitconfig
+- /etc/gitshell
 
-System-wide configuration settings manipulated with the --system option if you have proper Unix file write permissions
-on the gitconfig file.
+System-wide shelluration settings manipulated with the --system option if you have proper Unix file write permissions
+on the gitshell file.
 These settings have the lowest precedence. Depending on your installation, the system settings file might be somewhere
-else (perhaps in /usr/local/etc gitconfig) or may be absent entirely.
+else (perhaps in /usr/local/etc gitshell) or may be absent entirely.
 
 For example, to store an author name and email address that will be used on all the
-commits you make for all of your repositories, configure values for user name and
-user.email in your $HOME/.gitconfig file using **git config --global**:
+commits you make for all of your repositories, shellure values for user name and
+user.email in your $HOME/.gitshell file using **git shell --global**:
 
 ```shell
-$ git config --global user.name "Jon Loeliger"
-$ git config --global user.email "jdl@example.com"
+$ git shell --global user.name "Jon Loeliger"
+$ git shell --global user.email "jdl@example.com"
 ```
 
 If you need to set a **repository-specific** name and email address that would override a
 --global setting, simply **omit** the --global flag or use the **--local** flag to be explicit:
 
 ```shell
-$ git config user.name "Jon Loeliger"
-$ git config user.email "jdl@special-project.example.org"
+$ git shell user.name "Jon Loeliger"
+$ git shell user.email "jdl@special-project.example.org"
 ```
 
-You can use git config -l (or the long form --list) to list the settings of all the
-variables collectively found in the complete set of configuration files:
+You can use git shell -l (or the long form --list) to list the settings of all the
+variables collectively found in the complete set of shelluration files:
 
 ```shell
 # Make a brand-new, empty repository
@@ -372,12 +372,12 @@ $ mkdir /tmp/new
 $ cd /tmp/new
 $ git init
 
-# Set some config values
-$ git config --global user.name "Jon Loeliger"
-$ git config --global user.email "jdl@example.com"
-$ git config user.email "jdl@special-project.example.org"
+# Set some shell values
+$ git shell --global user.name "Jon Loeliger"
+$ git shell --global user.email "jdl@example.com"
+$ git shell user.email "jdl@special-project.example.org"
 
-$ git config -l
+$ git shell -l
 user.name=Jon Loeliger
 user.email=jdl@example.com
 core.repositoryformatversion=0
@@ -387,11 +387,11 @@ core.logallrefupdates=true
 user.email=jdl@special-project.example.org
 ```
 
-If you need to remove a setting from the configuration files, use the --unset option
-together with the correct configuration files flag:
+If you need to remove a setting from the shelluration files, use the --unset option
+together with the correct shelluration files flag:
 
 ```shell
-$ git config --unset --global user.email
+$ git shell --unset --global user.email
 ```
 
 #### Configuring an alias
@@ -402,7 +402,7 @@ hassle of remembering or typing out those long commands, and it saves you from t
 frustration of running into typos:
 
 ```shell
-$ git config --global alias.show-graph  'log --graph --abbrev-commit --pretty=oneline'
+$ git shell --global alias.show-graph  'log --graph --abbrev-commit --pretty=oneline'
 ```
 
 ## Chapter 2: Foundational Concepts
@@ -611,7 +611,7 @@ $ tree .git
 
 git
 ├── HEAD
-├── config
+├── shell
 ├── description
 ├── hooks
 │ ├── applypatch-msg.sample
@@ -774,7 +774,7 @@ Initialized empty Git repository in /myrepo/.git/
 $ tree .git
 .git
 ├── HEAD
-├── config
+├── shell
 ├── description
 ├── hooks
 │ ├── applypatch-msg.sample
@@ -826,7 +826,7 @@ $ tree .git
 
 .git
 ├── HEAD
-├── config
+├── shell
 ├── description
 ├── hooks
 │ ├── applypatch-msg.sample
@@ -862,7 +862,7 @@ $ tree .git
 
 .git
 ├── HEAD
-├── config
+├── shell
 ├── description
 ├── hooks
 │ ├── applypatch-msg.sample
@@ -933,7 +933,7 @@ $ tree .git
 .git
 ├── COMMIT_EDITMSG
 ├── HEAD
-├── config
+├── shell
 ├── description
 ├── hooks
 │ ├── applypatch-msg.sample
@@ -1558,7 +1558,7 @@ Or undo this operation with:
 
   git switch -
 
-Turn off this advice by setting config variable advice.detachedHead to false
+Turn off this advice by setting shell variable advice.detachedHead to false
 
 HEAD is now at 49fa3dc761 Git 2.9-rc2
 ```
@@ -1690,7 +1690,7 @@ Git does not maintain any form of historical record of branch names being create
 moved, manipulated, merged, or deleted. Once a branch name has been removed, it is gone.
 
 **TIP -** If you accidentally remove a branch or other ref, you can recover it by using the git reflog command. Other
-commands such as git fsck and configuration options such as gc.reflogExpire and
+commands such as git fsck and shelluration options such as gc.reflogExpire and
 gc.pruneExpire can also help you recover lost commits, files, and branch heads.
 
 ## Chapter 4: Commits
@@ -2075,11 +2075,14 @@ In other words, Git’s index doesn’t contain any file content; it simply trac
 want to commit. When you run git commit, Git checks the index rather than your
 working directory to discover what to commit.
 
-The git diff displays the changes that remain in your working directory and are not staged, and git diff --cached shows changes that are staged
+The git diff displays the changes that remain in your working directory and are not staged, and git diff --cached shows
+changes that are staged
 and will therefore contribute to your next commit.
 
 ### File Classifications in Git
+
 Git classifies your files into three groups: tracked, ignored, and untracked:
+
 - **Tracked**: A tracked file is any file already in the repository or any file that is staged in the
   index. To add a new file, **somefile**, to this group, run **git add somefile**.
 
@@ -2089,7 +2092,7 @@ Git classifies your files into three groups: tracked, ignored, and untracked:
 - **Untracked**: An untracked file is any file not found in either of the previous two categories.
   Git considers the entire set of files in your working directory and subtracts both
   the tracked files and the ignored files to yield what is untracked.
-  
+
 ```shell
 # Initialize new empty git repository
 $ cd /tmp/my_stuff
@@ -2117,8 +2120,8 @@ data
 nothing added to commit but untracked files present (use "git add" to track)
 ```
 
-To have Git ignore a file within a directory, simply add that file’s name to the special file .gitignore. 
- 
+To have Git ignore a file within a directory, simply add that file’s name to the special file .gitignore.
+
 ```shell
 # Manually create an example junk file
 $ touch main.o
@@ -2152,6 +2155,7 @@ nothing added to commit but untracked files present (use "git add" to track)
 ``` 
 
 ### Using git add
+
 In terms of Git’s object model, the entirety of each file at the moment you issued git
 add was copied into the object store and indexed by its resulting SHA1 name. Staging
 a file is also called caching a file1 or putting a file in the index.
@@ -2171,6 +2175,7 @@ comes time to make a commit, Git uses the version in the index.
 ### Notes on Using git commit
 
 #### Using git commit --all
+
 The -a or --all option to git commit causes Git to automatically stage all unstaged,
 tracked file changes, including removals of tracked files from the working copy
 before it performs the commit.
@@ -2181,20 +2186,25 @@ $ mkdir subdir
 $ echo Nope >> subdir/new
 ```
 
-Because the directory named subdir/ is new and no filename or path within it is tracked, not even the --all option causes it to be committed.
+Because the directory named subdir/ is new and no filename or path within it is tracked, not even the --all option
+causes it to be committed.
 
-For convenience, Git allows you to combine the two steps, git add and git commit, **when you change an existing tracked file in the repository**:
+For convenience, Git allows you to combine the two steps, git add and git commit, **when you change an existing tracked
+file in the repository**:
+
 ```shell
 $ git commit -m trackedfile
 ```
 
 But if you move or remove a file, you don’t have that luxury. The two steps must then be separate:
+
 ```shell
 $ git rm somefile
 $ git commit
 ```
 
 #### Writing Commit Log Messages
+
 If you do not directly supply a log message on the command line, Git launches an
 editor and prompts you to write one. If you are in the editor writing a commit log message and for some reason decide to
 abort the operation, simply exit the editor without saving; this results in an empty log
@@ -2210,6 +2220,7 @@ Aborting commit due to empty commit message.
 ```
 
 ### Using git rm
+
 The command git rm is, naturally, the inverse of git add. It removes a file from both
 the repository and the working directory.
 
@@ -2229,8 +2240,9 @@ fatal: pathspec 'oops' did not match any files
 # You can't use "git rm" on files Git is not tracking
 # Use "rm oops" to delete the file from the working directory
 ```
+
 Because git rm is also an operation on the index, the command won’t work on a file
-that hasn’t been previously added to the repository or index; Git must first be aware
+that has’t been previously added to the repository or index; Git must first be aware
 of a file in order to track it. So let’s accidentally stage the oops file:
 
 ```shell
@@ -2312,7 +2324,6 @@ Use git rm -f to force the removal of your file. Force is an explicit
 mandate and removes the file even if you have altered it since your
 last commit.
 
-
 Darn! Git removed the working copy too! But don’t worry. Version control systems
 are good at recovering old versions of files:
 
@@ -2328,12 +2339,15 @@ nothing to commit, working tree clean
 ```
 
 ### Using git mv
+
 ```shell
 $ mv stuff newstuff
 $ git rm stuff
 $ git add newstuff
 ```
+
 and
+
 ```shell
 $ git mv stuff newstuff
 ```
@@ -2401,6 +2415,7 @@ Date: Mon Apr 5 23:37:48 2021 +0200
 ```
 
 ### A Note on Tracking Renames
+
 Git, on the other hand, doesn’t keep track of a rename. You can move or copy hello.txt
 anywhere you want, but doing so affects only tree objects. (Remember that tree
 objects store the relationships between content, whereas the content itself is stored in
@@ -2411,9 +2426,525 @@ knows it doesn’t need another copy of it.
 
 ### The .gitignore File
 
+Earlier in this chapter, you saw how to use the .gitignore file to exclude main.o,
+an irrelevant file. As in that example, you can skip any file by adding its name
+to .gitignore in the same directory. Additionally, you can ignore the file everywhere by
+adding it to the .gitignore file in the topmost directory of your repository.
 
+A .gitignore file can contain a list of filename patterns that specify what files to ignore.
+The pattern format of .gitignore is as follows:
+
+```shell
+$ cat .gitignore
+# Example Pattern Format of a .gitignore file
+
+# Below is not a comment. The "#" is part of an expression as its first character
+\#*.tmp
+
+# Literal filename
+somefile.log
+
+# Directory exclusion
+my_package/
+
+# Glob pattern expression
+*.[oa]
+*.log
+debug/*.o
+
+# Inverting a glob pattern expression (do not ignore the important.log file)
+!important.log
+```
+
+The Following table lists some example output to match the globbing patterns supported by
+the .gitignore file:
+
+| Globbing pattern |                                                  Matches                                                  |
+|------------------|:---------------------------------------------------------------------------------------------------------:|
+| *.log            |                     .log <br/> important.log <br/> file.log <br/> dir/anotherfile.log                     |
+| *.[oa]           |                                            file.o <br/> file.a                                            |
+| tmp/             | tmp/files.log <br/> tmp/subdir/files.log <br/> parent/tmp/files.log <br/> grandparent/tmp/files.log <br/> |
+| file.log         |                                        file.log <br/> dir/file.log                                        |
+| dir/**/file      |                      dir/file <br/> dir/subdir/file <br/> dir/subdir/subsubdir/file                       |
+| **/file          |                                 dir/file <br/> anotherdir/file <br/> file                                 |
+| file?.log        |                                         file1.log <br/> file2.log                                         |
+| !important.log   |             important.log <br/> dir/important.log <br/> (the above files will not be ignored)             |
+
+**TIP -** Two asterisks (**) used adjacently in globbing patterns that include a directory name may match differently.
+
+Furthermore, Git allows you to have a .gitignore file in any directory within your
+repository. Each file affects its directory and all subdirectories. The .gitignore rules
+also cascade: you can override the rules in a higher directory by including an inverted
+pattern (using the initial !) in one of the subdirectories.
+
+```shell
+.
+└── my_package
+├── .gitignore
+├── vendor_files
+    └── .gitignore
+
+$ cd my_package
+$ cat .gitignore
+*.o
+
+$ cd my_package/vendor_files
+$ cat .gitignore
+!driver.o
+```
+
+The combination of rules means that Git will ignore all .o files within the repository
+but will track one exception, the file driver.o within the vendor_files subdirectory.
 
 ## Chapter 6: Merges
+Because Git is a distributed version control system, it allows developers in dispersed
+geographical locations to make and record changes independently, and it permits
+two or more developers to combine their changes at any time, all without a central
+repository. Technically, this is an operation that combines two or more different lines
+of development, and it is formally known as a merge in Git.
+
+### Merge: A Technical View
+In Git, a merge unifies two or more commit histories of branches. Most often, a
+merge unites just two branches, although Git supports a merge of three or more
+branches at the same time.
+
+A merge must occur within a single repository—that is, all the branches to be
+merged must be present in the same repository.
+
+When modifications in one branch do not conflict with modifications found in
+another branch, Git computes a merge result and creates a new commit that represents
+the new, unified state. But when branches have conflicts, Git does not resolve
+the dispute. Instead, Git marks such contentious changes as “unmerged” in the index
+and leaves reconciliation up to you.
+
+### Merge Examples
+The git merge operation is **context sensitive**. Your current branch is always the target
+branch, and changes from other branches are merged into the current branch.
+In the following example, we will switch to our main-branch to set it as our current
+branch and merge a modified-branch into it:
+
+```shell
+$ git checkout main-branch
+$ git merge modified-branch
+```
+
+#### Preparing for a Merge
+As a general rule, your Git life will be much easier if you start each merge with a
+clean working directory and index. **During a normal merge, Git creates new versions
+of files and places them in your working directory when it is finished**. Furthermore,
+Git uses the index to store temporary and intermediate versions of files during the
+operation.
+
+If you have modified files in your working directory or if you’ve modified the index
+via git add or git rm, then your repository has a dirty working directory or index. If
+you start a merge in a dirty state, Git may be unable to combine the changes from all
+the branches and from those in your working directory or index in one pass.
+
+#### Merging Two Branches
+```shell
+$ mkdir merge-conflict
+
+# Initialize new repository
+$ git init -b main
+Initialized empty Git repository in /merge-conflict/.git/
+
+# Create new file
+$ cat > file
+Line 1 stuff
+Line 2 stuff
+Line 3 stuff
+^D
+
+# Add and commit file
+$ git add file
+$ git commit -m "Initial 3 line file"
+[main (root-commit) 21a352e] Initial 3 line file
+  1 file changed, 3 insertions(+)
+  create mode 100644 file
+```
+
+Let’s create another commit on the main branch:
+
+```shell
+$ cat > other_file
+Here is stuff on another file!
+^D
+
+$ git add other_file
+$ git commit -m "Another file"
+[main e5d26c6] Another file
+  1 file changed, 1 insertion(+)
+  create mode 100644 other_file
+```
+
+let’s change to a different branch and modify the first file:
+
+```shell
+$ git checkout -b alternate main^
+Switched to a new branch "alternate"
+
+$ git show-branch
+* [alternate] Initial 3 line file
+  ! [main] Another file
+--
++   [main] Another file
+*+  [alternate] Initial 3 line file
+```
+
+Here, the alternate branch is initially forked from the main^ commit, one commit behind the current head.
+
+```shell
+$ cat >> file
+Line 4 alternate stuff
+^D
+
+$ git commit -a -m "Add alternate's line 4"
+[alternate 97e7ffe] Add alternate's line 4
+  1 file changed, 1 insertion(+)
+```
+
+Because the git merge operation is context sensitive, we need to ensure that the main
+branch is the target branch and the changes in the alternate branch are merged into
+it.
+
+```shell
+$ git checkout main
+Switched to branch "main"
+
+# Check to ensure no dirty working directory or index
+$ git status
+On branch main
+nothing to commit, working tree clean
+
+# Yep, ready for a merge!
+
+# Git prompts the default merge message in your default editor
+# when you hit return, save, and continue
+$ git merge alternate
+Merge made by the 'ort' strategy.
+  file | 1 +
+  1 file changed, 1 insertion(+)
+```
+
+You can use another commit graph viewing tool, a part of git log, to see what’s been done:
+
+```shell
+$ git log --graph --decorate --pretty=oneline --abbrev-commit
+
+* 2dce921 (HEAD -> main) Merge branch 'alternate'
+|\
+| * 97e7ffe (alternate) Add alternate's line 4
+* | e5d26c6 Another file
+|/
+* 21a352e Initial 3 line file
+```
+
+Now, you can say, **“I merged the source branch into this target branch.”**
+
+#### A Merge with a Conflict
+```shell
+$ git checkout main
+$ cat >> file
+Line 5 stuff
+Line 6 stuff
+^D
+
+$ git commit -a -m "Add line 5 and 6"
+[main 6c5634c] Add line 5 and 6
+  1 file changed, 2 insertions(+)
+
+$ git checkout alternate
+Switched to branch "alternate"
+
+$ git show-branch
+* [alternate] Add alternate's line 4
+  ! [main] Add line 5 and 6
+--
++   [main] Add line 5 and 6
+*+  [alternate] Add alternate's line 4
+
+# In this branch, "file" left off with "Line 4 alternate stuff"
+
+$ cat >> file
+Line 5 alternate stuff
+Line 6 alternate stuff
+^D
+
+$ cat file
+Line 1 stuff
+Line 2 stuff
+Line 3 stuff
+Line 4 alternate stuff
+Line 5 alternate stuff
+Line 6 alternate stuff
+
+$ git diff
+diff --git a/file b/file
+index a29c52b..802acf8 100644
+--- a/file
++++ b/file
+@@ -2,3 +2,5 @@ Line 1 stuff
+Line 2 stuff
+Line 3 stuff
+Line 4 alternate stuff
++Line 5 alternate stuff
++Line 6 alternate stuff
+
+$ git commit -a -m "Add alternate line 5 and 6"
+[alternate 0ca87a4] Add alternate line 5 and 6
+  1 file changed, 2 insertions(+)
+```
+
+Let’s review the scenario. The current branch history looks like this:
+
+```shell
+$ git show-branch
+* [alternate] Add alternate line 5 and 6
+!   [main] Add line 5 and 6
+--
+*   [alternate] Add alternate line 5 and 6
++   [main] Add line 5 and 6
+*+  [alternate^] Add alternate's line 4
+```
+
+```shell
+$ git checkout main
+Switched to branch "main"
+
+$ git merge alternate
+Auto-merging file
+CONFLICT (content): Merge conflict in file
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+When a merge conflict like this occurs, you should almost invariably investigate the
+extent of the conflict using the git diff command. Here, the single file named file
+has a conflict in its content.
+
+The git diff command shows the differences between the file in your working
+directory and the index:
+
+```shell
+$ git diff
+diff --cc file
+index 4d77dd1,802acf8..0000000
+--- a/file
++++ b/file
+@@@ -2,5 -2,5 +2,10 @@@ Line 1 stuf
+    Line 2 stuff
+    Line 3 stuff
+    Line 4 alternate stuff
+++<<<<<<< HEAD:file
+    +Line 5 stuff
+    +Line 6 stuff
+++=======
++ Line 5 alternate stuff
++ Line 6 alternate stuff
+++>>>>>>> alternate:file
+```
+
+The previous output shows that the conflict covers lines 5 and 6, where different
+changes were deliberately made in the two branches. It’s then up to you to resolve the
+conflict. When resolving a merge conflict, you are free to choose any resolution you
+would like for the file. That includes picking lines from only one branch or the other,
+or picking a mix from both branches, or even making up something completely new
+and different. Although that last option might not be fixing the conflict entirely, it is
+still a valid choice.
+
+In this case, we resolve the conflict by choosing a line from each branch as the
+makeup of our resolved version. The edited file now has this content:
+
+```shell
+$ cat file
+Line 1 stuff
+Line 2 stuff
+Line 3 stuff
+Line 4 alternate stuff
+Line 5 stuff
+Line 6 alternate stuff
+```
+
+If you are happy with the conflict resolution, to mark it as resolved, you should git
+add the file to the index, staging it for the next commit:
+
+After you have resolved conflicts and staged final versions of each file in the index
+using git add, it is finally time to commit the merge using git commit.
+
+```shell
+$ git add file
+
+
+$ git commit
+# Edit merge commit message
+[main f1fa82f] Merge branch 'alternate'
+
+$ git show-branch
+! [alternate] Add alternate line 5 and 6
+*   [main] Merge branch 'alternate'
+--
+-   [main] Merge branch 'alternate'
++*  [alternate] Add alternate line 5 and 6
+```
+
+### Working with Merge Conflicts
+Let’s create two different branches with two different variants of a file:
+
+```shell
+$ git init -b main
+Initialized empty Git repository in /tmp/conflict/.git/
+
+$ echo hello > hello
+$ git add hello
+$ git commit -m "Initial hello file"
+[main (root-commit) e8a1845] Initial hello file
+  1 file changed, 1 insertion(+)
+  create mode 100644 hello
+
+$ git checkout -b alt
+Switched to a new branch "alt"
+$ echo world >> hello
+$ echo 'Yay!' >> hello
+$ git commit -a -m "One world"
+[alt 84e436c] One world
+  1 file changed, 2 insertions(+)
+
+$ git checkout main
+$ echo worlds >> hello
+$ echo 'Yay!' >> hello
+$ git commit -a -m "All worlds"
+[main 0d7dfb7] All worlds
+  1 file changed, 2 insertions(+)
+```
+
+```shell
+$ git merge alt
+Auto-merging hello
+CONFLICT (content): Merge conflict in hello
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+#### Locating Conflicted Files
+Luckily, Git keeps track of problematic files by marking each one in the index as conflicted or unmerged.
+
+You can also use either the git status command or the git ls-files -u command
+to show the set of files that remain unmerged in your working tree.
+
+```shell
+$ git status
+On branch main
+You have unmerged paths.
+(fix conflicts and run "git commit")
+(use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+(use "git add <file>..." to mark resolution)
+  both modified: hello
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+$ git ls-files -u
+100644 ce013625030ba8dba906f756967f9e9ca394464a 1   hello
+100644 e63164d9518b1e6caf28f455ac86c8246f78ab70 2   hello
+100644 562080a4c6518e1bf67a9f58a32a67bff72d4f00 3   hello
+```
+
+#### Inspecting Conflicts
+When a conflict appears, the working directory copy of each conflicted file is
+enhanced with three-way diff or merge markers (also commonly referred to as conflict
+resolution markers, when addressing a merge conflict).
+
+```shell
+$ cat hello
+hello
+<<<<<<< HEAD
+worlds
+=======
+world
+>>>>>>> alt
+Yay!
+```
+
+The three-way merge marker lines (<<<<<<<<, ========, and >>>>>>>>) are automatically generated, but they’re just meant to
+be read by you, not (necessarily) a program. You should delete
+them with your text editor once you resolve the conflict. A quick
+method to ensure that all markers are deleted is to run the git
+diff -–check command, which highlights any remaining merge
+markers.
+
+##### git diff with conflicts
+Git has a special, merge-specific variant of git diff to display the changes made
+against both parents simultaneously. In the example, it looks like this:
+
+```shell
+$ git diff
+diff --cc hello
+index e63164d,562080a..0000000
+--- a/hello
++++ b/hello
+@@@ -1,3 -1,3 +1,7 @@@
+  hello
+++<<<<<<< HEAD
+  +worlds
+++=======
++ world
+++>>>>>>> alt
+  Yay!
+```
+So what does it all mean? It’s the simple combination of two diffs: one of the first
+parent, called HEAD, and one of the second parent, or alt. (Don’t be surprised if the
+second parent is an absolute SHA1 name representing some unnamed commit from
+some other repository!) To make things easier, Git also gives the second parent the
+special name MERGE_HEAD.
+
+```shell
+$ git diff HEAD
+diff --git a/hello b/hello
+index e63164d..1f2f61c 100644
+--- a/hello
++++ b/hello
+@@ -1,3 +1,7 @@
+hello
++<<<<<<< HEAD
+worlds
++=======
++world
++>>>>>>> alt
+  Yay!
+
+$ git diff MERGE_HEAD
+diff --git a/hello b/hello
+index 562080a..1f2f61c 100644
+--- a/hello
++++ b/hello
+@@ -1,3 +1,7 @@
+hello
++<<<<<<< HEAD
++worlds
++=======
+world
++>>>>>>> alt
+  Yay!
+```
+
+If you line up the two diffs side by side, all the text except the + columns are the same,
+so Git prints the main text only once and prints the + columns next to each other.
+Figure 6-2 illustrates this.
+
+![Merged diffs side by side](images/mergedDiffsSideBySide.jpg)
+
+The conflict found by git diff has two columns of information prepended to each
+line of output. A plus sign (+) in a column indicates a line addition, a minus sign
+(–) indicates a line removal, and a blank indicates a line with no change. The first
+column shows what’s changing versus your version, and the second column shows
+what’s changing versus the other version. The conflict marker lines are new in both
+versions, so they get a ++. The world and worlds lines are new in only one version or
+the other, so they have just a single + in the corresponding column.
+
+#### How Git Keeps Track of Conflicts
+
+
+
+
 
 # Part 3: Intermediate Skills
 
