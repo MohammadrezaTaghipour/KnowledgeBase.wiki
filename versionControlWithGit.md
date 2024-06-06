@@ -2497,6 +2497,7 @@ The combination of rules means that Git will ignore all .o files within the repo
 but will track one exception, the file driver.o within the vendor_files subdirectory.
 
 ## Chapter 6: Merges
+
 Because Git is a distributed version control system, it allows developers in dispersed
 geographical locations to make and record changes independently, and it permits
 two or more developers to combine their changes at any time, all without a central
@@ -2504,6 +2505,7 @@ repository. Technically, this is an operation that combines two or more differen
 of development, and it is formally known as a merge in Git.
 
 ### Merge: A Technical View
+
 In Git, a merge unifies two or more commit histories of branches. Most often, a
 merge unites just two branches, although Git supports a merge of three or more
 branches at the same time.
@@ -2518,6 +2520,7 @@ the dispute. Instead, Git marks such contentious changes as “unmerged” in th
 and leaves reconciliation up to you.
 
 ### Merge Examples
+
 The git merge operation is **context sensitive**. Your current branch is always the target
 branch, and changes from other branches are merged into the current branch.
 In the following example, we will switch to our main-branch to set it as our current
@@ -2529,6 +2532,7 @@ $ git merge modified-branch
 ```
 
 #### Preparing for a Merge
+
 As a general rule, your Git life will be much easier if you start each merge with a
 clean working directory and index. **During a normal merge, Git creates new versions
 of files and places them in your working directory when it is finished**. Furthermore,
@@ -2541,6 +2545,7 @@ you start a merge in a dirty state, Git may be unable to combine the changes fro
 the branches and from those in your working directory or index in one pass.
 
 #### Merging Two Branches
+
 ```shell
 $ mkdir merge-conflict
 
@@ -2642,6 +2647,7 @@ $ git log --graph --decorate --pretty=oneline --abbrev-commit
 Now, you can say, **“I merged the source branch into this target branch.”**
 
 #### A Merge with a Conflict
+
 ```shell
 $ git checkout main
 $ cat >> file
@@ -2787,6 +2793,7 @@ $ git show-branch
 ```
 
 ### Working with Merge Conflicts
+
 Let’s create two different branches with two different variants of a file:
 
 ```shell
@@ -2824,6 +2831,7 @@ Automatic merge failed; fix conflicts and then commit the result.
 ```
 
 #### Locating Conflicted Files
+
 Luckily, Git keeps track of problematic files by marking each one in the index as conflicted or unmerged.
 
 You can also use either the git status command or the git ls-files -u command
@@ -2849,6 +2857,7 @@ $ git ls-files -u
 ```
 
 #### Inspecting Conflicts
+
 When a conflict appears, the working directory copy of each conflicted file is
 enhanced with three-way diff or merge markers (also commonly referred to as conflict
 resolution markers, when addressing a merge conflict).
@@ -2864,7 +2873,8 @@ world
 Yay!
 ```
 
-The three-way merge marker lines (<<<<<<<<, ========, and >>>>>>>>) are automatically generated, but they’re just meant to
+The three-way merge marker lines (<<<<<<<<, ========, and >>>>>>>>) are automatically generated, but they’re just meant
+to
 be read by you, not (necessarily) a program. You should delete
 them with your text editor once you resolve the conflict. A quick
 method to ensure that all markers are deleted is to run the git
@@ -2872,6 +2882,7 @@ diff -–check command, which highlights any remaining merge
 markers.
 
 ##### git diff with conflicts
+
 Git has a special, merge-specific variant of git diff to display the changes made
 against both parents simultaneously. In the example, it looks like this:
 
@@ -2890,6 +2901,7 @@ index e63164d,562080a..0000000
 ++>>>>>>> alt
   Yay!
 ```
+
 So what does it all mean? It’s the simple combination of two diffs: one of the first
 parent, called HEAD, and one of the second parent, or alt. (Don’t be surprised if the
 second parent is an absolute SHA1 name representing some unnamed commit from
@@ -2942,8 +2954,107 @@ the other, so they have just a single + in the corresponding column.
 
 #### How Git Keeps Track of Conflicts
 
+Git keeps track of all the information about a conflicted merge by keeping a record of
+the information in the following areas:
 
+- .git/MERGE_HEAD contains the SHA1 of the commit you’re merging in. You
+  don’t really have to use the SHA1 yourself; Git knows to look in that file whenever
+  you talk about MERGE_HEAD. It stores the SHA-1 hash of the commit that is being merged into the current branch. This
+  allows Git to keep track of the commit that is being merged, so that it can complete the merge operation correctly.
+  Once the merge is complete, this file is automatically removed.
+- .git/MERGE_MSG contains the default merge message used when you git commit after resolving the conflicts.
+- The Git index contains three copies of each conflicted file: the merge base, “our”
+  version, and “their” version. These three copies are assigned the stage numbers 1, 2, and 3, respectively.
+- The conflicted version (merge markers and all) is not stored in the index. Instead,
+  it is stored in a file in your working directory. When you run git diff without
+  any parameters, the comparison is always between what’s in the index and what’s
+  in your working directory.
 
+To see how the index entries are stored, you can use the git ls-files plumbing
+command as follows:
+
+```shell
+$ git ls-files -s
+100644 ce013625030ba8dba906f756967f9e9ca394464a 1 hello
+100644 e63164d9518b1e6caf28f455ac86c8246f78ab70 2 hello
+100644 562080a4c6518e1bf67a9f58a32a67bff72d4f00 3 hello
+```
+
+The -s option to git ls-files shows all the files with all stages. If you want to see only the conflicted files, use the
+-u option instead.
+
+#### Finishing Up a Conflict Resolution
+Now that the file is fully merged and resolved, git add reduces the index to just a
+single copy of the hello file again:
+
+```shell
+$ git add hello
+$ git ls-files -s
+100644 ebc56522386c504db37db907882c9dbd0d05a0f0 0 hello
+```
+
+That lone 0 between the SHA1 and the pathname tells you that the stage number for a
+nonconflicted file is zero.
+
+You must work through all the conflicted files as recorded in the index. You cannot
+commit as long as there is an unresolved conflict. Therefore, as you fix the conflicts
+in a file, run git add (or git rm, git update-index, etc.) on the file to clear its
+conflict status.
+
+Finally, you can git commit the end result and use git show to see the merge commit:
+
+```shell
+$ cat .git/MERGE_MSG
+Merge branch 'alt'
+
+# Conflicts:
+#   hello
+
+$ git commit
+[main d67ecec] Merge branch 'alt'
+
+$ git show
+commit d67ecec075281cebb32a9eedd76242b6e9ac76a8 (HEAD -> main)
+Merge: 0d7dfb7 84e436c
+Author: Prem Kumar Ponuthorai <ppremk@demo.com>
+Date: Sun Sep 5 21:49:53 2021 +0200
+
+  Merge branch 'alt'
+
+diff --cc hello
+index e63164d,562080a..ebc5652
+--- a/hello
++++ b/hello
+@@@ -1,3 -1,3 +1,3 @@@
+hello
+- worlds
+-world
+++everyone
+Yay!
+```
+
+#### Aborting or Restarting a Merge
+This will restore the index with the versions of the file that are marked as conflicted
+(the versions of the file you see when you run git ls-files -u).
+
+```shell
+$ git checkout -m
+```
+
+This command restores both your working directory and the index to the state
+immediately prior to the git merge command.
+
+```shell
+$ git reset --hard ORIG_HEAD
+```
+
+Prior to beginning the merge operation, Git saves your original branch HEAD in the
+ORIG_HEAD ref for just this purpose.
+
+You can initiate a git merge request with a dirty working directory, but if you
+execute git reset --hard, your dirty state prior to the merge is not fully restored.
+Instead, the reset loses your dirty state in the working directory area. In other words,
+you requested a --hard reset to the HEAD state!
 
 
 # Part 3: Intermediate Skills
