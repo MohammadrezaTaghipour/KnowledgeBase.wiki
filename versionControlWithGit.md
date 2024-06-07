@@ -3056,6 +3056,43 @@ execute git reset --hard, your dirty state prior to the merge is not fully resto
 Instead, the reset loses your dirty state in the working directory area. In other words,
 you requested a --hard reset to the HEAD state!
 
+### Merge Strategies
+
+#### Degenerate Merges
+There are two common degenerate scenarios that lead to merges, and they are called
+already up-to-date and fast-forward. Because neither of these scenarios actually introduces
+a new merge commit after performing the git merge.
+
+##### Already up-to-date
+When all the commits from the other branch (its HEAD) are already present in
+your target branch, even if it has advanced on its own, **the target branch is said to
+be already up-to-date**. As a result, no new commits are added to your branch.
+
+```shell
+# Show that alt is already merged into main
+$ git show-branch
+! [alt] One world
+*   [main] Merge branch 'alt'
+--
+-   [main] Merge branch 'alt'
++*  [alt] One world
+
+# Try to merge alt into main again
+$ git merge alt
+Already up to date.
+```
+
+##### Fast-forward
+A fast-forward merge happens when your HEAD branch is already fully present
+and represented in the other branch. This is the inverse of the already up-to-date case.
+
+![Fast-forward merge](images/fastForwardMerge.jpg)
+
+Each new merge is a new commit, so the sequence will never converge on a steady
+state and reveal that the two branches are identical.
+
+
+
 
 # Part 3: Intermediate Skills
 
