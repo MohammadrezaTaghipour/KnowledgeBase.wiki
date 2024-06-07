@@ -3220,7 +3220,56 @@ marked as a conflict in the index. Effectively, that forces you to handle binary
 The final built-in **merge driver, union**, simply leaves all the lines from both versions
 in the merged file.
 
+### How Git Thinks About Merges
 
+**Merges and Git’s Object Model**
+
+In most version control systems, each commit has only one parent. On such a
+system, when you merge some_branch into my_branch, you create a new commit on
+my_branch with the changes from some_branch. Conversely, if you merge my_branch
+into some_branch, this creates a new commit on some_branch containing the changes
+from my_branch. Merging branch A into branch B and merging branch B into branch
+A are two different operations.
+
+However, the Git designers noticed that each of these two operations results in the
+same set of files when you’re done. The natural way to express either operation is
+simply to say, “Merge all the changes from some_branch and another_branch into a single branch.”
+
+In Git, the merge yields a new tree object with the merged files, but it also introduces
+a new commit object on only the target branch. After these commands:
+
+```shell
+$ git checkout my_branch
+$ git merge some_branch
+```
+
+![Object model after a merge](images/ObjectModelAfterAMerge.jpg)
+
+In Figure 6-17, each Cx is a commit object, and each Tx represents the corresponding
+tree object. Notice how there is one common merged commit (CZC) that has
+both CC and CZ as commit parents, but it has only one resulting set of files represented
+in the TZC tree. The merged tree object symmetrically represents both source
+branches equally. But because my_branch was the checked-out branch into which the
+merge happened, only my_branch has been updated to show the new commit on it;
+some_branch remains where it was.
+
+This is not just a matter of semantics. It reflects Git’s underlying philosophy that all
+branches are created equal.3
+
+### Squash Merges
+Suppose some_branch had contained not just one new commit but 5 or 10 or even
+hundreds of commits. In most systems, merging some_branch into my_branch would
+involve producing a single diff, applying it as a **single patch** onto my_branch, and
+creating one new element in the history. This is called a squash commit because it
+**“squashes” all the individual commits into one big change**. As far as the history of
+my_branch is concerned, the history of some_branch would be lost.
+
+In Git, the two branches are treated as equal, so it’s improper to squash one side or
+the other. Instead, the entire history of commits on both sides is retained.
+
+### Why Not Just Merge Each Change One by One?
+
+==> Comming soon
 
 
 # Part 3: Intermediate Skills
