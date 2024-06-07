@@ -3091,6 +3091,103 @@ and represented in the other branch. This is the inverse of the already up-to-da
 Each new merge is a new commit, so the sequence will never converge on a steady
 state and reveal that the two branches are identical.
 
+#### Normal Merges
+The following merge strategies produce a final commit, known as the merge commit,
+which is added to your current branch and represents the combined state of the merge:
+
+##### Resolve
+The resolve strategy operates on only two branches, locating the common ancestor
+as the merge basis and performing a direct three-way merge by applying the
+changes from the merge base to the tip of the other branch HEAD onto the current branch.
+
+##### Recursive
+The recursive strategy is similar to the resolve strategy in that it can join only two
+branches at once. However, it is designed to handle the scenario where there is
+**more than one merge base between the two branches**. In this case, Git forms a
+temporary merge of all the common merge bases and then uses that as the base
+from which to derive the resulting merge of the two given branches via a normal
+three-way merge algorithm.
+
+The temporary merge basis is thrown away, and the final merge state is committed on your target branch.
+
+![Simple criss-cross merge](images/recursiveMerges.jpg)
+
+The nodes a and b are both merge bases for a merge between A and B. Either
+one could be used as the merge base and yield reasonable results. In this case, the
+recursive strategy would merge a and b into a temporary merge base, using that as the
+merge base for A and B.
+Because a and b could have the same problem, merging them could require another
+merge of still older commits. That is why this algorithm is called recursive.
+
+##### Octopus
+The octopus strategy is specifically designed to merge more than two branches
+simultaneously. Conceptually, it is fairly simple; internally, it calls the recursive
+merge strategy multiple times, once for each branch you are merging.
+However, this strategy cannot handle a merge that requires any form of conflict
+resolution that would necessitate user interaction. In such a case, you are forced
+to do a series of normal merges, resolving the conflicts one step at a time.
+
+##### Merge-ort
+The merge-ort strategy implements the recursive strategy, but internally it is
+a complete rewrite from the ground up. It boasts a significant performance
+improvement and resolves some long-standing issues regarding imprecise merge
+outcomes.
+
+It does so by caching and reusing internal computational commons when implementing
+a merge. The merge-ort strategy also allows developers who are working
+in repositories with partial clones to conclude more merge operations without
+
+#### Specialty Merges
+There are two special merge strategies that you should be aware of because they can
+sometimes help you solve strange problems. The two special strategies are ours and subtree.
+
+These merge strategies each produce a final commit, added to your current branch,
+that represents the combined state of the merge:
+
+##### Ours
+The ours strategy merges in any number of other branches, but it actually
+discards changes from those branches and uses only the files from the current
+branch. The result of an ours merge is identical to the current HEAD, but any other
+named branches are also recorded as commit parents. This is useful if you know
+you already have all the changes from the other branches but want to combine
+the two histories anyway. That is, it lets you record that you have somehow
+performed the merge, perhaps directly by hand, and that future Git operations
+shouldn’t try to merge the histories again. Git can treat this as a real merge no
+matter how it came to be.
+
+##### Subtree
+The subtree strategy merges in another branch, but everything in that branch
+is merged into a particular subtree of the current tree. You don’t specify which
+subtree; Git determines that automatically.
+
+**Ours and subtree merges**
+
+You can use these two merge strategies together. For example, once upon a time, the
+gitweb program (which is now part of Git) was developed outside the main git.git
+repository. But at revision 0a8f4f, its entire history was merged into git.git under
+the gitweb subtree. If you wanted to do something similar, you could proceed as
+follows:
+1. Copy the current files from the gitweb.git project into the gitweb subdirectory
+   of your project.
+2. Commit them as usual.
+3. Pull from the gitweb.git project using the ours strategy:
+   ```shell
+    $ git pull -s ours gitweb.git main
+   ```
+   You use ours here because you know that you already have the latest version of
+   the files and you have already put them exactly where you want them (which is
+   not where the normal recursive strategy would have put them).
+4. In the future, you can continue to pull the latest changes from the gitweb.git
+   project using the subtree strategy:
+   ```shell
+    $ git pull -s subtree gitweb.git main
+   ```
+    
+Because the files already exist in your repository, Git knows automatically which
+subtree you put them in and performs the updates without any conflicts.
+
+### Applying Merge Strategies
+
 
 
 
