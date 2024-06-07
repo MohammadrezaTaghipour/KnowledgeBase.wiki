@@ -2984,6 +2984,7 @@ The -s option to git ls-files shows all the files with all stages. If you want t
 -u option instead.
 
 #### Finishing Up a Conflict Resolution
+
 Now that the file is fully merged and resolved, git add reduces the index to just a
 single copy of the hello file again:
 
@@ -3034,6 +3035,7 @@ Yay!
 ```
 
 #### Aborting or Restarting a Merge
+
 This will restore the index with the versions of the file that are marked as conflicted
 (the versions of the file you see when you run git ls-files -u).
 
@@ -3059,11 +3061,13 @@ you requested a --hard reset to the HEAD state!
 ### Merge Strategies
 
 #### Degenerate Merges
+
 There are two common degenerate scenarios that lead to merges, and they are called
 already up-to-date and fast-forward. Because neither of these scenarios actually introduces
 a new merge commit after performing the git merge.
 
 ##### Already up-to-date
+
 When all the commits from the other branch (its HEAD) are already present in
 your target branch, even if it has advanced on its own, **the target branch is said to
 be already up-to-date**. As a result, no new commits are added to your branch.
@@ -3083,6 +3087,7 @@ Already up to date.
 ```
 
 ##### Fast-forward
+
 A fast-forward merge happens when your HEAD branch is already fully present
 and represented in the other branch. This is the inverse of the already up-to-date case.
 
@@ -3092,15 +3097,18 @@ Each new merge is a new commit, so the sequence will never converge on a steady
 state and reveal that the two branches are identical.
 
 #### Normal Merges
+
 The following merge strategies produce a final commit, known as the merge commit,
 which is added to your current branch and represents the combined state of the merge:
 
 ##### Resolve
+
 The resolve strategy operates on only two branches, locating the common ancestor
 as the merge basis and performing a direct three-way merge by applying the
 changes from the merge base to the tip of the other branch HEAD onto the current branch.
 
 ##### Recursive
+
 The recursive strategy is similar to the resolve strategy in that it can join only two
 branches at once. However, it is designed to handle the scenario where there is
 **more than one merge base between the two branches**. In this case, Git forms a
@@ -3120,6 +3128,7 @@ Because a and b could have the same problem, merging them could require another
 merge of still older commits. That is why this algorithm is called recursive.
 
 ##### Octopus
+
 The octopus strategy is specifically designed to merge more than two branches
 simultaneously. Conceptually, it is fairly simple; internally, it calls the recursive
 merge strategy multiple times, once for each branch you are merging.
@@ -3128,6 +3137,7 @@ resolution that would necessitate user interaction. In such a case, you are forc
 to do a series of normal merges, resolving the conflicts one step at a time.
 
 ##### Merge-ort
+
 The merge-ort strategy implements the recursive strategy, but internally it is
 a complete rewrite from the ground up. It boasts a significant performance
 improvement and resolves some long-standing issues regarding imprecise merge
@@ -3138,6 +3148,7 @@ a merge. The merge-ort strategy also allows developers who are working
 in repositories with partial clones to conclude more merge operations without
 
 #### Specialty Merges
+
 There are two special merge strategies that you should be aware of because they can
 sometimes help you solve strange problems. The two special strategies are ours and subtree.
 
@@ -3145,6 +3156,7 @@ These merge strategies each produce a final commit, added to your current branch
 that represents the combined state of the merge:
 
 ##### Ours
+
 The ours strategy merges in any number of other branches, but it actually
 discards changes from those branches and uses only the files from the current
 branch. The result of an ours merge is identical to the current HEAD, but any other
@@ -3156,6 +3168,7 @@ shouldn’t try to merge the histories again. Git can treat this as a real merge
 matter how it came to be.
 
 ##### Subtree
+
 The subtree strategy merges in another branch, but everything in that branch
 is merged into a particular subtree of the current tree. You don’t specify which
 subtree; Git determines that automatically.
@@ -3167,6 +3180,7 @@ gitweb program (which is now part of Git) was developed outside the main git.git
 repository. But at revision 0a8f4f, its entire history was merged into git.git under
 the gitweb subtree. If you wanted to do something similar, you could proceed as
 follows:
+
 1. Copy the current files from the gitweb.git project into the gitweb subdirectory
    of your project.
 2. Commit them as usual.
@@ -3182,11 +3196,29 @@ follows:
    ```shell
     $ git pull -s subtree gitweb.git main
    ```
-    
+
 Because the files already exist in your repository, Git knows automatically which
 subtree you put them in and performs the updates without any conflicts.
 
-### Applying Merge Strategies
+#### Applying Merge Strategies
+
+==> Comming soon
+
+#### Merge Drivers
+
+Each of the merge strategies described in this chapter uses an underlying merge
+driver to resolve and merge each individual file. **A merge driver accepts the names of
+three temporary files that represent the common ancestor, the target branch version,
+and the other branch version of a file**. The driver modifies the target branch version
+to have the merged result.
+
+**The text merge driver** leaves the usual three-way merge markers (<<<<<<<<, ========, and >>>>>>>).
+
+**The binary merge driver** keeps the target branch version of the file and leaves the file
+marked as a conflict in the index. Effectively, that forces you to handle binary files by hand.
+
+The final built-in **merge driver, union**, simply leaves all the lines from both versions
+in the merged file.
 
 
 
