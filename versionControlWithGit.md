@@ -3275,6 +3275,65 @@ the other. Instead, the entire history of commits on both sides is retained.
 # Part 3: Intermediate Skills
 
 ## Chapter 8: Finding Commits
+In this chapter we’ll teach you techniques you can use to find specific commits and
+their metadata. We’ll focus on **three methods you can leverage to search through
+your repository’s commit history**. The first method is very robust and is helpful in
+locating a single commit satisfying your search criteria. The second method provides
+information about commits that introduced changes to a file, and the third method
+uses a specific search variation with the regular git log command.
+
+### Using git bisect
+
+==> Comming soon
+
+### Using git blame
+Another tool you can use to help identify a particular commit is git blame. This
+command tells you who last modified each line of a file and which commit made the
+change:
+
+```shell
+$ git blame -L 35, init/version.c
+
+4865ecf1 (Serge E. Hallyn 2006-10-02 02:18:14 -0700 35) },
+^1da177e (Linus Torvalds 2005-04-16 15:20:36 -0700 36) };
+4865ecf1 (Serge E. Hallyn 2006-10-02 02:18:14 -0700 37) EXPORT_SYMBOL_GPL(init_uts_ns);
+3eb3c740 (Roman Zippel 2007-01-10 14:45:28 +0100 38)
+c71551ad (Linus Torvalds 2007-01-11 18:18:04 -0800 39) /* FIXED STRINGS!
+Don't touch! */
+c71551ad (Linus Torvalds 2007-01-11 18:18:04 -0800 40) const char linux_banner[] =
+
+3eb3c740 (Roman Zippel 2007-01-10 14:45:28 +0100 41) "Linux version "
+UTS_RELEASE "
+```
+
+**TIP -** The -L option allows you to specify ranges when used with the git
+blame command. Here’s an example of how to execute the option: git blame -L start-line-no,end-line-no.
+
+### Using Pickaxe
+The -S option to git log is called pickaxe. That’s brute-force archeology for you.
+Whereas git blame tells you about the current state of a file, git log -Sstring
+searches back through the history of a file’s diffs for the given string. By searching
+the actual diffs between revisions, this command can find commits that perform a
+change in both additions and deletions:
+
+```shell
+$ git log -Sinclude --pretty=oneline --abbrev-commit init/version.c
+cd354f1... [PATCH] remove many unneeded #includes of sched.h
+4865ecf... [PATCH] namespaces: utsname: implement utsname namespaces
+63104ee... kbuild: introduce utsrelease.h
+1da177e... Linux-2.6.12-rc2
+```
+
+In the preceding code, each commit listed on the left (cd354f1, etc.) will either add
+or delete lines that contain the word include. Be careful, though. If a commit both
+adds and subtracts exactly the same number of instances of lines with your key word,
+that won’t be shown. The commit must have a change in the number of additions and
+deletions in order to count.
+
+**TIP -** Using the option -G with the git log command will also show
+commits that match a specified regular expression, regardless of
+whether the number of additions or removals is balanced or not.
+
 
 ## Chapter 9: Altering Commits
 
