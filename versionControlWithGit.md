@@ -2963,12 +2963,12 @@ the information in the following areas:
   allows Git to keep track of the commit that is being merged, so that it can complete the merge operation correctly.
   Once the merge is complete, this file is automatically removed.
 - .git/MERGE_MSG contains the default merge message used when you git commit after resolving the conflicts.
-- The Git index contains three copies of each conflicted file: the merge base, “our”
-  version, and “their” version. These three copies are assigned the stage numbers 1, 2, and 3, respectively.
+- The Git index contains **three copies of each conflicted file: the merge base, “our”
+  version, and “their” version**. These three copies are assigned the stage numbers 1, 2, and 3, respectively.
 - The conflicted version (merge markers and all) is not stored in the index. Instead,
-  it is stored in a file in your working directory. When you run git diff without
+  it is stored in a file in your working directory. **When you run git diff without
   any parameters, the comparison is always between what’s in the index and what’s
-  in your working directory.
+  in your working directory**.
 
 To see how the index entries are stored, you can use the git ls-files plumbing
 command as follows:
@@ -3257,6 +3257,7 @@ This is not just a matter of semantics. It reflects Git’s underlying philosoph
 branches are created equal.3
 
 ### Squash Merges
+
 Suppose some_branch had contained not just one new commit but 5 or 10 or even
 hundreds of commits. In most systems, merging some_branch into my_branch would
 involve producing a single diff, applying it as a **single patch** onto my_branch, and
@@ -3270,7 +3271,6 @@ the other. Instead, the entire history of commits on both sides is retained.
 ### Why Not Just Merge Each Change One by One?
 
 ==> Comming soon
-
 
 # Part 3: Intermediate Skills
 
