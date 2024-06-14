@@ -3275,6 +3275,7 @@ the other. Instead, the entire history of commits on both sides is retained.
 # Part 3: Intermediate Skills
 
 ## Chapter 8: Finding Commits
+
 In this chapter we’ll teach you techniques you can use to find specific commits and
 their metadata. We’ll focus on **three methods you can leverage to search through
 your repository’s commit history**. The first method is very robust and is helpful in
@@ -3287,6 +3288,7 @@ uses a specific search variation with the regular git log command.
 ==> Comming soon
 
 ### Using git blame
+
 Another tool you can use to help identify a particular commit is git blame. This
 command tells you who last modified each line of a file and which commit made the
 change:
@@ -3310,6 +3312,7 @@ UTS_RELEASE "
 blame command. Here’s an example of how to execute the option: git blame -L start-line-no,end-line-no.
 
 ### Using Pickaxe
+
 The -S option to git log is called pickaxe. That’s brute-force archeology for you.
 Whereas git blame tells you about the current state of a file, git log -Sstring
 searches back through the history of a file’s diffs for the given string. By searching
@@ -3334,8 +3337,65 @@ deletions in order to count.
 commits that match a specified regular expression, regardless of
 whether the number of additions or removals is balanced or not.
 
-
 ## Chapter 9: Altering Commits
+
+Git provides several tools and commands specifically designed to help you modify and
+improve the commit history catalogued within your repository.
+
+There are many valid reasons why you might modify or rework a commit or your
+overall commit sequence. Here are a few examples:
+
+- You can fix a problem before it becomes a legacy issue.
+- You can decompose a large, sweeping change into a number of small, thematic commits. Conversely, you can combine
+  individual changes into a larger commit.
+- You can incorporate review feedback and suggestions throughout the development lifecycle of your project.
+- You can reorder commits into a sequence that does’t break a build requirement.
+- You can order commits into a more logical sequence.
+- You can remove debug code that was committed accidentally.
+- You can remove sensitive data in code that was committed “accidentally.”
+
+### Philosophy of Altering Commit History
+When it comes to manipulating the development history, there are several schools of
+thought. One philosophy might be termed **realistic history**: every commit is retained
+and nothing is altered.
+
+One variant of this is known as a **fine-grained realistic history**, where you commit
+every change as soon as possible, ensuring that each and every step is saved for
+posterity. Another option is **didactic realistic history**, where you take your time and
+commit only your best work at convenient and suitable moments.
+
+Given the opportunity to adjust the history—possibly cleaning up a bad intermediate
+design decision or rearranging commits into a more logical flow—you can create a
+more **“idealistic” history**.
+
+So is **a detailed realistic history without information loss the best approach? Or is a
+clean history better?** Perhaps an intermediate representation of the development is
+warranted. Or, with a clever use of Git branches, perhaps you could represent both a
+fine-grained realistic history and an idealized history in the same repository.
+
+Git gives you the ability to clean up the actual history and turn it into a more idealized
+or cleaner one before it is published or committed to public record. Whether you
+choose to do so, to keep a detailed record without alteration, or to pick some middle
+ground is entirely up to you and your project policies.
+
+### Caution About Altering History
+
+
+
+### Using git revert
+
+### Changing the HEAD Commit
+
+### Using git reset
+
+### Using git cherry-pick
+
+### reset, revert, and checkout
+
+### Rebasing Commits
+
+
+
 
 ## Chapter 10: The Stash and the Reflog
 
