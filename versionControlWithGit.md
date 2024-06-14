@@ -3697,8 +3697,40 @@ you remain on the same branch. You can alter your working directory to look like
 head of a different branch, but you are still on your original branch.
 
 ### Using git cherry-pick
+The command git cherry-pick commit **applies the changes introduced by the
+named commit on the current branch**. It will introduce a new, distinct commit.
+Strictly speaking, using git cherry-pick does’t alter the existing history within a
+repository; instead, it adds to the history.
 
+As with other Git operations that introduce changes via the process of applying a diff,
+**you may need to resolve conflicts** to fully apply the changes from the given commit.
 
+The command git cherry-pick is typically used to introduce particular commits
+from one branch within a repository onto a different branch.
+
+![Before git cherry-pick of one commit](images/beforeCheryPick.jpg)
+
+```shell
+$ git checkout rel_2.3
+$ git cherry-pick dev~2 # commit F, above
+```
+None of the commits following F are applied after F'; only the named commit is picked and applied.
+
+![After git cherry-pick of one commit](images/afterCheryPick.jpg)
+
+Another common use for cherry-pick is to rebuild a series of commits by selectively
+picking a batch from one branch and introducing them onto a new branch.
+
+![Before git cherry-pick shuffle](images/beforeCheryPickShuffle.jpg)
+
+```shell
+$ git checkout main
+$ git cherry-pick my_dev~1 # Y
+$ git cherry-pick my_dev~3 # W
+$ git cherry-pick my_dev~2 # X
+$ git cherry-pick my_dev # Z
+```
+![After git cherry-pick shuffle](images/afterCheryPickShuffle.jpg)
 
 ### reset, revert, and checkout
 
