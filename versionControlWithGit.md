@@ -3421,7 +3421,7 @@ commit D has been deemed faulty.
 
 One way to fix the situation is to make edits to undo the effects of D and then commit
 the reversal directly. You might note in your commit message that the purpose of this
-commit is to revert the changes that were caused by the earlier commit.
+commit is to revert the changes that were caused by the **earlier commit**.
 
 An easier approach is to simply run git revert:
 
@@ -3433,10 +3433,44 @@ $ git revert main~3 # commit D
 
 ### Changing the HEAD Commit
 
+One of the easiest ways to alter the most recent commit on your current branch
+is by using **git commit --amend**. Typically, amend implies that the commit has
+fundamentally the same content but some aspect requires adjustment or tidying.
+The actual commit object that’s reintroduced into the object store will, of course, be different.
 
+A frequent use of git commit --amend is to fix typos **right after a commit**. However,
+this is not the only use. As with any commit, this command can amend any file or
+files in the repository and can add or delete a file as part of the new commit.
 
+Pictorially, altering the HEAD or top commit using git commit --amend changes the
+commit graph from that shown in Figure 9-6 to that shown in Figure 9-7.
+
+![Git Commit Amend](images/commitAmend.jpg)
+
+Here, the substance of the C commit is still the same, but it has been altered to obtain
+C'. The HEAD ref has been changed from the old commit, C, so that it points to the
+replacement ref, C'.
+
+**TIP -** If you’ve followed closely, you will have noticed that with each git
+commit --amend, a new commit SHA1 ID was generated (based on the changed content) and reintroduced to the Git object store.
+
+This command can also edit the meta-information on a commit. For example, by
+specifying the --author option, you can alter the author of the commit:
+```shell
+$ git commit --amend --author "Bob Miller <kbob@example.com>"
+# ...just close the editor...
+
+$ git log
+commit 0e2a14f933a3aaff9edd848a862e783d986f149f
+Author: Bob Miller <kbob@example.com>
+Date: Thu Jun 26 15:14:03 2008 -0500
+
+Initial speech that sounds familiar.
+```
 
 ### Using git reset
+
+
 
 ### Using git cherry-pick
 
