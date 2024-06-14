@@ -3403,7 +3403,38 @@ been moved earlier in the history; and a new commit, P, has been introduced.
 
 ### Using git revert
 
+When executed, the git revert commit command applies the inverse of the given
+commit (where the commit represents a snapshot of your repository at a moment in
+time). Generally, this command is used to introduce a new commit that reverses the
+effects of a given commit.
+
+**The revert does’t alter the existing history within a repository. Instead, it adds
+a new commit to the history. Thus this command is typically regarded as a safe
+command to use when altering the commits of a shared repository**.
+
+A common application for git revert is to undo the effects of a commit that is
+buried, perhaps deeply, in the history of a branch. In Figure 9-4, a history of changes
+has been built up on the main branch. For some reason, perhaps through testing,
+commit D has been deemed faulty.
+
+![Before simple git revert](images/beforeSimpleGitRevert.jpg)
+
+One way to fix the situation is to make edits to undo the effects of D and then commit
+the reversal directly. You might note in your commit message that the purpose of this
+commit is to revert the changes that were caused by the earlier commit.
+
+An easier approach is to simply run git revert:
+
+```shell
+$ git revert main~3 # commit D
+```
+
+![After simple git revert](images/afterSimpleGitRevert.jpg)
+
 ### Changing the HEAD Commit
+
+
+
 
 ### Using git reset
 
