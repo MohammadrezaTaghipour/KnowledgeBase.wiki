@@ -3469,10 +3469,236 @@ Initial speech that sounds familiar.
 ```
 
 ### Using git reset
+The git reset command changes your repository and working directory to a **known
+state**. Specifically, git reset **adjusts the HEAD ref to a given commit** and, by default,
+updates the index to match that commit.
 
+You might construe git reset as “destructive” because it can overwrite and destroy
+changes in your working directory. Indeed, data can be lost.
 
+The git reset command has three main options: --soft, --mixed, and --hard.
+These options influence how either the index or the working directory of your
+repository will be updated to respect the git reset operation.
+
+#### git reset --soft commit
+The --soft option changes the HEAD ref to point to the given commit. The
+contents of your index and working directory are left unchanged. This version
+of the command has the “least” effect, changing only the state of a symbolic
+reference so it points to a new commit.
+
+![git reset --soft](images/gitResetSoft.jpg)
+
+#### git reset --mixed commit
+The --mixed option changes HEAD to point to the given commit. Your index
+contents are also modified to align with the tree structure named by commit,
+but your working directory contents are left unchanged. This version of the
+command leaves your index as if you had just staged all the changes represented
+by commit, and it tells you what remains modified in your working directory.
+Note that --mixed is the default mode for git reset.
+
+![git reset --mixed](images/gitResetMixed.jpg)
+
+#### git reset --hard commit
+The --hard option changes the HEAD ref to point to the given commit. The contents
+of your index are also modified to agree with the tree structure named by
+the named commit. Furthermore, your working directory contents are changed to
+reflect the state of the tree represented by the given commit.
+
+![git reset --hard](images/gitResetHard.jpg)
+
+In terms of the object model, git reset moves the current branch HEAD within
+the commit graph to a specific commit. Just remember, if you specify --hard, your
+working directory is transformed as well.
+
+Next, let’s look at some examples of how git reset operates.
+
+```shell
+$ git init -b main
+Initialized empty Git repository in /tmp/reset/.git/
+
+$ echo Do >> main_file
+
+$ git add main_file
+
+$ git commit -m "Do"
+[main (root-commit) d8789aa] Do
+  1 file changed, 1 insertion(+)
+  create mode 100644 main_file
+
+$ echo Fa >> file_1
+$ git add file_1
+$ git commit -m "Fa"
+[main cf6315c] Fa
+  1 file changed, 1 insertion(+)
+  create mode 100644 file_1
+
+$ ls
+  file_1    main_file
+
+$ git log --oneline
+cf6315c (HEAD -> main) Fa
+d8789aa Do
+
+$ echo Mi >> file_2
+$ git add file_2
+
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+    new file:   file_2
+
+$ git reset --soft HEAD^
+
+$ git log --oneline
+d8789aa (HEAD -> main) Do
+
+# Files in the directory
+$ ls
+file_1  file_2  main_file
+
+# Git status after reset soft shows that both
+# file_2 and file_1 are in the index directory
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+    new file: file_1
+    new file: file_2
+
+# Create new commit with both file_1 and file_2
+$ git commit -m "Fa and Mi"
+[main 0c8a4ba] Fa and Mi
+  2 files changed, 2 insertions(+)
+    create mode 100644 file_1
+    create mode 100644 file_2
+
+$ git log --oneline
+0c8a4ba (HEAD -> main) Fa and Mi
+d8789aa Do
+```
+
+With the addition of the content from the new files, you may need to alter the
+sequence of commits to show a logical progression of work.
+Let’s continue:
+
+```shell
+$ echo Re >> file_3
+$ echo So >> file_4
+
+# --mixed is the default reset option,
+# thus you don’t need to explicitly supply the option
+$ git reset HEAD^
+
+$ git log --oneline
+d8789aa (HEAD -> main) Do
+
+# Files in the directory
+$ ls
+file_1  file_2  file_3  file_4  main_file
+
+# Git status after reset mixed shows all files are in the working directory
+$ git status
+On branch main
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+    file_1
+    file_2
+    file_3
+    file_4
+
+# Create new commit with all files to reflect
+# a logical sequence of commit history
+$ git add file_3
+$ git commit -m "Re - content from file_3"
+[main 61e676f] Re - content from file_3
+  1 file changed, 1 insertion(+)
+  create mode 100644 file_3
+  
+# Continue to add and commit files in the
+# correct logical order based on their content
+$ git add file_2
+$ git commit -m "Mi - content from file_2"
+[main 4ecc185] Mi - content from file_2
+1 file changed, 1 insertion(+)
+  create mode 100644 file_2
+
+$ git add file_1
+$ git commit -m "Fa - content from file_1"
+[main 4d72acb] Fa - content from file_1
+1 file changed, 1 insertion(+)
+  create mode 100644 file_1
+
+$ git add file_4
+$ git commit -m "So - content from file_4"
+[main 3ab8f23] So - content from file_4
+1 file changed, 1 insertion(+)
+  create mode 100644 file_4
+
+$ git log --oneline
+3ab8f23 (HEAD -> main) So - content from file_4
+4d72acb Fa - content from file_1
+4ecc185 Mi - content from file_2
+61e676f Re - content from file_3
+d8789aa Do  
+```
+
+Because the --mixed option resets the index, you must restage any changes you want
+in the new commit. This gives you the opportunity to re-edit existing files, add other
+files, or perform other changes before making a new commit.
+
+In some cases, you may want to eliminate the series of new commits entirely because
+you don’t care about its content. To do this, you can use git reset --hard commit:
+
+```shell
+$ git log --oneline
+3ab8f23 (HEAD -> main) So - content from file_4
+4d72acb Fa - content from file_1
+4ecc185 Mi - content from file_2
+61e676f Re - content from file_3
+d8789aa Do
+
+$ git reset --hard HEAD~4
+HEAD is now at d8789aa Do
+
+$ git log --oneline
+d8789aa (HEAD -> main) Do
+
+# Files in the directory
+$ ls
+main_file
+
+# Git status after reset hard resets the index and working directory
+# to reflect the state when main_file was committed
+$ git status
+On branch main
+nothing to commit, working tree clean
+
+# Create new commit with new content and file name
+$ echo "Do Re Mi Fa So" >> new_file
+$ git add new_file
+$ git commit -m "Add new_file"
+[main 46623d8] Add new_file
+1 file changed, 1 insertion(+)
+  create mode 100644 new_file
+
+$ git log --oneline
+46623d8 (HEAD -> main) Add new_file
+d8789aa Do
+```
+
+The --hard option has the effect of pulling the main branch back to a specified state.
+In our example, it modifies the working directory to mirror the specified (HEAD~4)
+state, specifically, the state when the main_file in your working directory was created.
+
+**TIP -** But be careful. Just because you can name other commits using a branch name, this
+is not the same as checking the branch out. Throughout the git reset operation,
+you remain on the same branch. You can alter your working directory to look like the
+head of a different branch, but you are still on your original branch.
 
 ### Using git cherry-pick
+
+
 
 ### reset, revert, and checkout
 
