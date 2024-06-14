@@ -3452,10 +3452,12 @@ C'. The HEAD ref has been changed from the old commit, C, so that it points to t
 replacement ref, C'.
 
 **TIP -** If you’ve followed closely, you will have noticed that with each git
-commit --amend, a new commit SHA1 ID was generated (based on the changed content) and reintroduced to the Git object store.
+commit --amend, a new commit SHA1 ID was generated (based on the changed content) and reintroduced to the Git object
+store.
 
 This command can also edit the meta-information on a commit. For example, by
 specifying the --author option, you can alter the author of the commit:
+
 ```shell
 $ git commit --amend --author "Bob Miller <kbob@example.com>"
 # ...just close the editor...
@@ -3469,6 +3471,7 @@ Initial speech that sounds familiar.
 ```
 
 ### Using git reset
+
 The git reset command changes your repository and working directory to a **known
 state**. Specifically, git reset **adjusts the HEAD ref to a given commit** and, by default,
 updates the index to match that commit.
@@ -3481,6 +3484,7 @@ These options influence how either the index or the working directory of your
 repository will be updated to respect the git reset operation.
 
 #### git reset --soft commit
+
 The --soft option changes the HEAD ref to point to the given commit. The
 contents of your index and working directory are left unchanged. This version
 of the command has the “least” effect, changing only the state of a symbolic
@@ -3489,6 +3493,7 @@ reference so it points to a new commit.
 ![git reset --soft](images/gitResetSoft.jpg)
 
 #### git reset --mixed commit
+
 The --mixed option changes HEAD to point to the given commit. Your index
 contents are also modified to align with the tree structure named by commit,
 but your working directory contents are left unchanged. This version of the
@@ -3499,6 +3504,7 @@ Note that --mixed is the default mode for git reset.
 ![git reset --mixed](images/gitResetMixed.jpg)
 
 #### git reset --hard commit
+
 The --hard option changes the HEAD ref to point to the given commit. The contents
 of your index are also modified to agree with the tree structure named by
 the named commit. Furthermore, your working directory contents are changed to
@@ -3697,10 +3703,11 @@ you remain on the same branch. You can alter your working directory to look like
 head of a different branch, but you are still on your original branch.
 
 ### Using git cherry-pick
+
 The command git cherry-pick commit **applies the changes introduced by the
 named commit on the current branch**. It will introduce a new, distinct commit.
 Strictly speaking, using git cherry-pick does’t alter the existing history within a
-repository; instead, it adds to the history.
+repository; instead, it **adds to the history**.
 
 As with other Git operations that introduce changes via the process of applying a diff,
 **you may need to resolve conflicts** to fully apply the changes from the given commit.
@@ -3714,6 +3721,7 @@ from one branch within a repository onto a different branch.
 $ git checkout rel_2.3
 $ git cherry-pick dev~2 # commit F, above
 ```
+
 None of the commits following F are applied after F'; only the named commit is picked and applied.
 
 ![After git cherry-pick of one commit](images/afterCheryPick.jpg)
@@ -3730,9 +3738,26 @@ $ git cherry-pick my_dev~3 # W
 $ git cherry-pick my_dev~2 # X
 $ git cherry-pick my_dev # Z
 ```
+
 ![After git cherry-pick shuffle](images/afterCheryPickShuffle.jpg)
 
 ### reset, revert, and checkout
+
+The three Git commands reset, revert, and checkout can be somewhat confusing
+because all appear to perform similar operations. However, there are some good guidelines and rules for when each
+command should
+and should not be used.
+
+- If you want to change to a different branch, use git checkout or git switch. Your
+  current branch and HEAD ref change to match the tip of the given branch.
+
+- The git reset command does not change your branch. However, if you supply the
+  name of a branch, it will change the state of your current working directory to look
+  like the tip of the named branch. In other words, git reset is intended to reset the
+  current branch’s HEAD reference.
+
+- If you want to change to a different branch, use git checkout or git switch. Your
+  current branch and HEAD ref change to match the tip of the given branch.
 
 ### Rebasing Commits
 
