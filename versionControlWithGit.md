@@ -3355,6 +3355,7 @@ overall commit sequence. Here are a few examples:
 - You can remove sensitive data in code that was committed “accidentally.”
 
 ### Philosophy of Altering Commit History
+
 When it comes to manipulating the development history, there are several schools of
 thought. One philosophy might be termed **realistic history**: every commit is retained
 and nothing is altered.
@@ -3380,7 +3381,25 @@ ground is entirely up to you and your project policies.
 
 ### Caution About Altering History
 
+As a general guideline, you should feel free to alter and improve your repository
+commit history as long as no one has obtained a copy of your repository. Or, to be
+more pedantic, you can alter a specific branch of your repository as long as no one
+has a copy of that branch. The notion to keep in mind is **you shouldn’t rewrite, alter,
+or change any part of a branch that’s been made available and might be present in a shared repository**.
 
+![Your unpublished history](images/unpublishedHistory.jpg)
+
+In this situation, you should be very careful to leave commits earlier than W alone.
+However, until you republish your main branch, there is no reason you can’t modify
+commits W through Z. This could include reordering, combining, and removing one
+or more commits or, obviously, adding even more commits as new development.
+
+You might end up with a new and improved commit history, as depicted in Figure
+9-3. In this example, commits X and Y have been combined into one new commit;
+commit W has been slightly altered to yield a new, similar commit, W'; commit Z has
+been moved earlier in the history; and a new commit, P, has been introduced.
+
+![Your new history](images/alteredNewHistory.jpg)
 
 ### Using git revert
 
@@ -3393,9 +3412,6 @@ ground is entirely up to you and your project policies.
 ### reset, revert, and checkout
 
 ### Rebasing Commits
-
-
-
 
 ## Chapter 10: The Stash and the Reflog
 
