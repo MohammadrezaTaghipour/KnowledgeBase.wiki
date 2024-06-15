@@ -3760,6 +3760,7 @@ and should not be used.
   current branch and HEAD ref change to match the tip of the given branch.
 
 ### Rebasing Commits
+
 The git rebase command is used to **alter where a sequence of commits is based**.
 This command requires at least the name of the other branch onto which your
 commits will be relocated. By default, the commits from the current branch that are
@@ -3809,7 +3810,7 @@ If, while inspecting a rebase conflict, you decide that this particular commit r
 isn’t necessary, then you can also instruct the git rebase command to simply skip
 this commit and move to the next one by using **git rebase --skip**.
 
-Finally, if the rebase operation turns out to be the totally wrong thing to do, 
+Finally, if the rebase operation turns out to be the totally wrong thing to do,
 **git rebase --abort** abandons the operation and restores the repository to the state prior
 to issuing the original git rebase.
 
@@ -3904,6 +3905,7 @@ $ git show-branch --more=4
 After looking at the commit sequence or receiving review feedback, you decide that
 you prefer to complete the haiku before correcting it and want the following commit
 history:
+
 ```shell
 [main] Use American spellings
 [main^] Use color instead of colour
@@ -3922,6 +3924,7 @@ $ git rebase -i main~3
 ```
 
 You will be placed in an editor on a file that looks like this:
+
 ```shell
 pick b2c5047 Use color instead of colour
 pick e0d8d39 Finish my colour haiku
@@ -4020,7 +4023,81 @@ $ git show-branch --more=4
 [main~2] Start my haiku
 ```
 
+#### rebase Versus merge
 
+Rebasing a sequence of commits to the tip of a branch is similar to merging the two
+branches; in either case, the new head of that branch will have the combined effect of
+both branches represented.
+
+The process of rebasing a sequence of commits causes Git to generate entirely new
+sequences of commits. They have new SHA1 commit IDs, are based on a new initial
+state, and represent different diffs even though they involve changes that achieve the
+same ultimate state.
+
+When faced with a situation like that shown in Figure 9-16, rebasing it into Figure
+9-17 does’t present a problem because no other commit relies on the branch
+being rebased. However, even within your own repository you might have additional
+branches based on the one you wish to rebase. Consider the graph shown in
+Figure 9-20.
+
+![Before git rebase multibranch](images/beforeRebaseMultibranch.jpg)
+
+You might think that executing the command:
+
+```shell
+# Move onto tip of main the dev branch
+$ git rebase main dev
+```
+
+You expect the graph in Figure 9-21. **But it does not**.
+
+![Desired git rebase multibranch](images/desiredRebaseMultibranch.jpg)
+
+Instead, you get the following output, and you obtain the graph in Figure 9-22. This
+is because, during a rebase, Git stores all changes made by commits in the current
+branch to a temporary location internally and then reapplies them to the target
+branch, one by one, in order:
+
+```shell
+$ git rebase main dev
+Successfully rebased and updated refs/heads/dev.
+```
+
+![Actual git rebase multibranch](images/actualRebaseMultibranch.jpg)
+
+The commits X', Y', and Z' are the new versions of the old commits that stem from
+B. The old X and Y commits both still exist in the graph because they are still reachable
+from the dev2 branch. However, the original Z commit has been removed because it is
+no longer reachable. The branch name that was pointing to it has been moved to the
+new version of that commit.
+
+If this resulting graph is actually what you want, then you’re done. More likely,
+moving the entire branch (including subbranches) is what you really want. To achieve
+that graph, you will, in turn, need to rebase the dev2 branch on the new Y' commit
+on the dev branch:
+
+```shell
+$ git rebase dev^ dev2
+Successfully rebased and updated refs/heads/dev2.
+```
+
+And this is the graph shown in Figure 9-21.
+
+Depending on your development style and your ultimate intent, having the original
+branch development history linearized when it is rebased may or may not be acceptable.
+If you have already published or provided the commits on the branch that you
+wish to rebase, consider the negative ramifications on others.
+If the rebase operation isn’t the right choice and you still need the branch changes,
+then merging may be the correct choice.
+
+The following concepts are important to remember:
+
+- Rebase rewrites commits as new commits.
+- Old commits that are no longer reachable are gone.
+- Any user of one of the old, pre-rebase commits might be stranded.
+- If you have a branch that uses a pre-rebase commit, you might need to rebase it in turn.
+- If there is a user of a pre-rebase commit in a different repository, they still have a copy of that commit even though
+  it has moved in your repository; the user will now have to fix up their commit history too.
 
 ## Chapter 10: The Stash and the Reflog
 
