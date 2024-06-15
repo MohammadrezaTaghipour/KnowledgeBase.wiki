@@ -3760,6 +3760,65 @@ and should not be used.
   current branch and HEAD ref change to match the tip of the given branch.
 
 ### Rebasing Commits
+The git rebase command is used to **alter where a sequence of commits is based**.
+This command requires at least the name of the other branch onto which your
+commits will be relocated. By default, the commits from the current branch that are
+not already on the other branch are rebased.
+
+A common use for git rebase is to keep a series of commits that you are developing
+up to date with respect to another branch, usually a main branch or a tracking branch
+from another repository.
+
+![Before git rebase](images/beforeRebase.jpg)
+
+```shell
+$ git checkout topic
+$ git rebase main
+
+or
+
+$ git rebase main topic
+```
+
+![After git rebase](images/afterRebase.jpg)
+
+Using the git rebase command in situations like the one shown in Figure 9-16
+is often called **forward porting**. In this example, the topic branch has been forward ported
+to the main branch.
+
+The git rebase command may also be used to completely transplant a line of development
+from one branch to an entirely different branch using the **--onto option**.
+
+![Before git rebase transplant](images/beforeRebaseTransplant.jpg)
+
+```shell
+$ git rebase --onto main maint^ feature
+```
+
+![After git rebase transplant](images/afterRebaseTransplant.jpg)
+
+**TIP -** The rebase operation relocates commits one at a time from each respective original
+commit location to a new commit base. As a result, each commit that is moved might have conflicts to resolve.
+
+Once all conflicts are resolved and the index has been updated with the results, the
+rebase operation can be resumed using the **git rebase --continue** command. The
+command resumes its operation by committing the resolved conflict and proceeding
+to the next commit in the series being rebased.
+
+If, while inspecting a rebase conflict, you decide that this particular commit really
+isn’t necessary, then you can also instruct the git rebase command to simply skip
+this commit and move to the next one by using **git rebase --skip**.
+
+Finally, if the rebase operation turns out to be the totally wrong thing to do, 
+**git rebase --abort** abandons the operation and restores the repository to the state prior
+to issuing the original git rebase.
+
+#### Using git rebase -i
+
+
+
+
+
 
 ## Chapter 10: The Stash and the Reflog
 
