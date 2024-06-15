@@ -3815,8 +3815,210 @@ to issuing the original git rebase.
 
 #### Using git rebase -i
 
+Suppose you start writing a haiku (a traditional Japanese poem) and manage to
+compose two full lines before checking it in:
 
+```shell
+$ git init -b main
+Initialized empty Git repository in .git/
 
+$ cat haiku
+Talk about colour
+No jealous behaviour here
+
+$ git add haiku
+$ git commit -m "Start my haiku"
+[main (root-commit) 1cc856c] Start my haiku
+  1 file changed, 2 insertions(+)
+  create mode 100644 haiku
+```
+
+Your writing continues, but you decide you really should use the American spelling of
+color instead of the British spelling. So you make a commit to change it:
+
+```shell
+$ git diff
+diff --git a/haiku b/haiku
+index 088bea0..958aff0 100644
+--- a/haiku
++++ b/haiku
+@@ -1,2 +1,2 @@
+-Talk about colour
++Talk about color
+  No jealous behaviour here
+
+$ git commit -a -m "Use color instead of colour"
+[main b2c5047] Use color instead of colour
+  1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+Finally, you develop the final line and commit it:
+
+```shell
+$ git diff
+diff --git a/haiku b/haiku
+index 958aff0..cdeddf9 100644
+--- a/haiku
++++ b/haiku
+@@ -1,2 +1,3 @@
+  Talk about color
+  No jealous behaviour here
++I favour red wine
+
+$ git commit -a -m "Finish my colour haiku"
+[main e0d8d39] Finish my colour haiku
+  1 file changed, 1 insertion(+)
+```
+
+However, again you (really, it’s us) have a spelling quandary and decide to change all
+British “ou” spellings to the American “o” spelling:
+
+```shell
+$ git diff
+diff --git a/haiku b/haiku
+index cdeddf9..064c1b5 100644
+--- a/haiku
++++ b/haiku
+@@ -1,3 +1,3 @@
+  Talk about color
+-No jealous behaviour here
+-I favour red wine
++No jealous behavior here
++I favor red wine
+
+$ git commit -a -m "Use American spellings"
+[main 0aff702] Use American spellings
+  1 file changed, 2 insertions(+), 2 deletions(-)
+```
+
+At this point, you’ve accumulated a history of commits that looks like this:
+
+```shell
+$ git show-branch --more=4
+[main] Use American spellings
+[main^] Finish my colour haiku
+[main~2] Use color instead of colour
+[main~3] Start my haiku
+```
+
+After looking at the commit sequence or receiving review feedback, you decide that
+you prefer to complete the haiku before correcting it and want the following commit
+history:
+```shell
+[main] Use American spellings
+[main^] Use color instead of colour
+[main~2] Finish my colour haiku
+[main~3] Start my haiku
+```
+
+Reordering, editing, removing, squashing multiple commits into one, and splitting
+one commit into several commits are all easily performed by the git rebase command
+using the -i or --interactive option. This command allows you to modify
+the commits that make up a branch and place them back onto the same branch or
+onto a different branch.
+
+```shell
+$ git rebase -i main~3
+```
+
+You will be placed in an editor on a file that looks like this:
+```shell
+pick b2c5047 Use color instead of colour
+pick e0d8d39 Finish my colour haiku
+pick 0aff702 Use American spellings
+# Rebase 1cc856c..0aff702 onto 1cc856c (3 commands)
+#
+# Commands:
+# p, pick <commit> = use commit
+# r, reword <commit> = use commit, but edit the commit message
+# e, edit <commit> = use commit, but stop for amending
+# s, squash <commit> = use commit, but meld into previous commit
+# f, fixup [-C | -c] <commit> = like "squash" but keep only the previous
+#                    commit's log message, unless -C is used, in which case
+#                    keep only this commit's message; -c is same as -C but
+#                    opens the editor
+# x, exec <command> = run command (the rest of the line) using shell
+# b, break = stop here (continue rebase later with 'git rebase --continue')
+# d, drop <commit> = remove commit
+# l, label <label> = label current HEAD with a name
+# t, reset <label> = reset HEAD to a label
+# m, merge [-C <commit> | -c <commit>] <label> [# <oneline>]
+# .       create a merge commit using the original merge commit's
+# .       message (or the oneline, if no original merge commit was
+# .       specified); use -c <commit> to reword the commit message
+#
+# These lines can be re-ordered; they are executed from top to bottom.
+#
+# If you remove a line here THAT COMMIT WILL BE LOST.
+#
+# However, if you remove everything, the rebase will be aborted.
+```
+
+The first three lines list the commits within the editable commit range you specified
+on the command line. The commits are initially listed in order from oldest to most
+recent and have the pick verb on each one. **If you were to leave the editor now, each
+commit would be picked (in order), applied to the target branch, and committed**. The
+lines preceded by a # are helpful reminders that are ignored by the program.
+
+To follow the listed steps, simply reorder the commits in your editor as follows and exit it:
+
+```shell
+pick e0d8d39 Finish my colour haiku
+pick b2c5047 Use color instead of colour
+pick 0aff702 Use American spellings
+```
+
+Recall that the very first commit for the rebase is the “Start my haiku” commit. The
+next commit will become “Finish my colour haiku,” followed by the “Use color…”
+and “Use American…” commits:
+
+```shell
+$ git rebase -i main~3
+
+# reorder the first two commits and exit your editor
+
+Successfully rebased and updated refs/heads/main.
+
+$ git show-branch --more=4
+[main] Use American spellings
+[main^] Use color instead of colour
+[main~2] Finish my colour haiku
+[main~3] Start my haiku
+```
+
+Still following the outlined order, your next step is to squash the two spelling commits
+into just one commit. Again, issue the git rebase -i main~3 command. This
+time, convert the commit list from:
+
+```shell
+  pick e0d8d39 Finish my colour haiku
+  pick b2c5047 Use color instead of colour
+  pick 0aff702 Use American spellings
+
+to:
+
+  pick da10180 Finish my colour haiku
+  pick 3dd2279 Use color instead of colour
+  squash d83e71c Use American spellings
+```
+
+Finally, the results of the rebase sequence can be seen:
+
+```shell
+$ git rebase -i main~3
+
+# squash and rewrite the commit log message
+
+[detached HEAD 0692bda] Use American spellings
+Date: Sun Oct 3 14:36:00 2021 +0200
+  1 file changed, 3 insertions(+), 3 deletions(-)
+Successfully rebased and updated refs/heads/main.
+
+$ git show-branch --more=4
+[main] Use American spellings
+[main^] Finish my colour haiku
+[main~2] Start my haiku
+```
 
 
 
