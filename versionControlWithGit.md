@@ -4067,8 +4067,8 @@ Successfully rebased and updated refs/heads/dev.
 
 The commits X', Y', and Z' are the new versions of the old commits that stem from
 B. The old X and Y commits both still exist in the graph because they are still reachable
-from the dev2 branch. However, the original Z commit has been removed because it is
-no longer reachable. The branch name that was pointing to it has been moved to the
+from the dev2 branch. However, **the original Z commit has been removed because it is
+no longer reachable**. The branch name that was pointing to it has been moved to the
 new version of that commit.
 
 If this resulting graph is actually what you want, then you’re done. More likely,
