@@ -4100,5 +4100,173 @@ The following concepts are important to remember:
   it has moved in your repository; the user will now have to fix up their commit history too.
 
 ## Chapter 10: The Stash and the Reflog
+Do you ever feel overwhelmed in your daily development cycle when the constant
+interruptions, demands for bug fixes, and requests from coworkers or managers all
+pile up and clutter the real work you are trying to do? If so, the stash was designed to
+help you!
+
+### The Stash
+The stash is a mechanism for capturing your work in progress, allowing you to
+save it and return to it at a more convenient time. Sure, you can already do that
+using Git’s existing branch and commit mechanisms, but the stash lets you quickly
+capture your entire index and working directory with one simple command, leaving
+your repository clean, uncluttered, and ready for an alternate development direction.
+Another single command restores the index and the working directory, allowing you
+to your resume where you left off.
+
+#### Use Case: Interrupted Workflow
+Whatever the circumstance, you realize that you must store your work in progress,
+clean your slate and work tree, and start afresh. This is a perfect opportunity for git
+stash:
+
+```shell
+$ cd the-git-project
+# edit a lot, in the middle of something
+
+# High-Priority Workflow Interrupt!
+# Must drop everything and do something else now!
+
+$ git stash push
+Saved working directory and index state WIP on main: 1En0v80 ...
+
+# edit high-priority change
+# add and commit the changes
+
+# continue with stashed work in progress
+$ git stash pop
+```
+
+And resume where you were!
+
+Since push is the default option for the git stash command, you can leave out the
+option when specifying a stash. Git also supplies a default log message when saving a
+stash, but you can supply your own message to better remind you of what you were
+working on, for example:
+
+```shell
+$ git stash -m "WIP: Doing real work on my stuff"
+```
+
+As you might surmise by the use of pop to restore your state, the two basic stash
+commands, git stash push and git stash pop, implement a stack of stash states.
+That allows your interrupted workflow to be interrupted yet again! Each stashed
+context on the stack can be managed independently of your regular commit process.
+
+The git stash pop command restores the context saved by a previous push operation
+on top of your current working directory and index (for the stash to pop the
+previously stored context of an index, you will need to push the staged changes
+with the option git stash push --staged). And by restore, we mean that the pop
+operation takes the stash content and **merges those changes into the current state**,
+rather than just overwriting or replacing files. Nice, huh? Keep in mind that your
+working directory must match the index for this operation to complete, as stated in
+the git stash manual pages.
+
+When you use git stash pop, the command may or may not fully succeed
+in re-creating the full state you originally had at the time it was saved. Because
+the application of the saved context can be performed on top of a different commit,
+**merging may be required, complete with possible user resolution of any conflicts**.
+
+After a successful pop operation, Git will automatically remove your saved state
+from the stack of saved states. This means that, once applied, the stash state will
+be “dropped.” However, when conflict resolution is needed, Git will not automatically
+drop the state, just in case you want to try a different approach or want to restore
+it onto a different commit. Once you clear the merge conflicts and want to proceed,
+you should use the git stash drop command to manually remove the stash from
+the stash stack. Otherwise, Git will maintain an ever-growing1 stack of contexts:
+
+```shell
+$ git stash drop
+Dropped refs/stash@{0} (7ec158448f301a4fb4f7cb567225ddb1af135bde)
+```
+
+In the preceding example, if we had executed git stash drop without explicitly
+referencing the stash entry stash@{0}, **the most recent stash entry in the stash stack
+would have been dropped**.
+
+If you just want to re-create the context you have saved in a stash state without
+dropping it from the stack, use **git stash apply**. Thus, a git stash pop command
+is a successful git stash apply followed by a git stash drop.
+
+##### Viewing the stashed context
+The git stash list command lists the stack of saved contexts from most to least recent:
+
+```shell
+$ mkdir my-repo
+$ cd my-repo
+$ git init -b main
+$ cd my-repo
+Initialized empty Git repository in /tmp/my-repo/.git/
+
+$ echo "hello" >> file1
+$ git add file1
+$ git commit -m "Add file 1"
+[main (root-commit) 9841192] add file 1
+  1 file changed, 1 insertion(+)
+  create mode 100644 file1
+  
+$ echo "Git" >> file2
+$ git add file2
+$ git commit -m "Add file 2"
+[main 24d4b0a] add file 2
+  1 file changed, 1 insertion(+)
+  create mode 100644 file2
+
+$ ls
+  file1   file2
+  
+$ echo "some foo" >> file1
+
+$ git status
+On branch main
+Changes not staged for commit:
+    (use "git add <file>..." to update what will be committed)
+    (use "git restore -- <file>..." to discard changes in working directory)
+      modified: file1 
+      
+no changes added to commit (use "git add" and/or "git commit -a")
+
+$ git stash -m "Tinkered file1"
+Saved working directory and index state On main: Tinkered file1
+
+$ git commit --dry-run
+On branch main
+nothing to commit, working directory clean
+
+$ echo "some bar" >> file2
+
+$ git stash -m "Messed with file2"
+Saved working directory and index state On main: Messed with file2
+
+$ git stash list
+stash@{0}: On main: Messed with file2
+stash@{1}: On main: Tinkered file1
+
+$ echo "new" >> file3
+
+# Stashing will fail for any new untracked file
+$ git stash -m "Add new untracked file3"
+No local changes to save
+
+# Add the option -u to stash new untracked file to the stash stack
+$ git stash -u -m "Add new untracked file3"
+Saved working directory and index state On main: Add new untracked file3 
+
+$ git stash list
+stash@{0}: On main: Add new untracked file3
+stash@{1}: On main: Messed with file2
+stash@{2}: On main: Tinkered file1     
+```
+
+**TIP -** Git always numbers the stash entries, with the most recent entry being zero. As
+entries get older, they increase in numerical order. As such, the different stash entry
+names are stash@{0} and stash@{1}.
+
+#### Use Case: Updating Local Work in Progress with Upstream Changes
+
+
+
+
+
+### The Reflog
 
 ## Chapter 11: 
