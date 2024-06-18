@@ -307,6 +307,7 @@ Monitor.Exit(order);
 value types or this, System.Type.
 
 ##### MethodImplAttribute
+
 If a critical section spans an entire method, the locking facility can be achieved by placing the
 **System.Runtime.CompilerServices.MethodImplAttribute** on the method, and specifying the Synchronized value in the
 constructor of System.Runtime.CompilerServices.MethodImplAttribute. When you use this attribute, the Enter and Exit
@@ -580,17 +581,25 @@ public class ContactListManager
 }
 ```
 
-**TIP -** A thread can hold a reader lock or a writer lock, but not both at the same time. Instead of releasing a reader lock in order to acquire the writer lock, you can use UpgradeToWriterLock and DowngradeFromWriterLock.
+**TIP -** A thread can hold a reader lock or a writer lock, but not both at the same time. Instead of releasing a reader
+lock in order to acquire the writer lock, you can use UpgradeToWriterLock and DowngradeFromWriterLock.
 
 **How it works internally?**
 
-Readers and writers are queued separately. When a thread releases the writer lock, all threads waiting in the reader queue at that instant are granted reader locks; when all of those reader locks have been released, the next thread waiting in the writer queue, if any, is granted the writer lock, and so on. In other words, ReaderWriterLock alternates between a collection of readers, and one writer.
+Readers and writers are queued separately. When a thread releases the writer lock, all threads waiting in the reader
+queue at that instant are granted reader locks; when all of those reader locks have been released, the next thread
+waiting in the writer queue, if any, is granted the writer lock, and so on. In other words, ReaderWriterLock alternates
+between a collection of readers, and one writer.
 
-While a thread in the writer queue is waiting for active reader locks to be released, threads requesting new reader locks accumulate in the reader queue. Their requests are not granted, even though they could share concurrent access with existing reader-lock holders; this helps protect writers against indefinite blockage by readers.
+While a thread in the writer queue is waiting for active reader locks to be released, threads requesting new reader
+locks accumulate in the reader queue. Their requests are not granted, even though they could share concurrent access
+with existing reader-lock holders; this helps protect writers against indefinite blockage by readers.
 
-Blocking new readers when writers are queued is a lock fairness policy that favors writers. The current fairness policy balances fairness to readers and writers, to promote throughput in the most common scenarios.
+Blocking new readers when writers are queued is a lock fairness policy that favors writers. The current fairness policy
+balances fairness to readers and writers, to promote throughput in the most common scenarios.
 
-**TIP -** ReaderWriterLockSlim has managed thread affinity; that is, each Thread object must make its own method calls to enter and exit lock modes. No thread can change the mode of another thread.
+**TIP -** ReaderWriterLockSlim has managed thread affinity; that is, each Thread object must make its own method calls
+to enter and exit lock modes. No thread can change the mode of another thread.
 
 #### Semaphore class
 
@@ -890,7 +899,10 @@ public class Example
 }
 ```
 
-**TIP -** There's no guarantee that every call to the Set method will release a thread. If two calls are too close together, so that the second call occurs before a thread has been released, only one thread is released. It's as if the second call did not happen. Also, if Set is called when there are no threads waiting and the AutoResetEvent is already signaled, the call has no effect.
+**TIP -** There's no guarantee that every call to the Set method will release a thread. If two calls are too close
+together, so that the second call occurs before a thread has been released, only one thread is released. It's as if the
+second call did not happen. Also, if Set is called when there are no threads waiting and the AutoResetEvent is already
+signaled, the call has no effect.
 
 #### CountdownEvent class
 
@@ -1841,7 +1853,8 @@ In this chapter, you will learn the following concepts:
 
 Indicates that the value of a static field is unique for each thread.
 
-The attribute can be added to a static field (not property) to indicate that a **separate static instance of the object** should be created for **each thread**.
+The attribute can be added to a static field (not property) to indicate that a **separate static instance of the object
+** should be created for **each thread**.
 
 Fields marked as ThreadStatic should not have their data initialized in a constructor, as the initialization will only
 apply to the current thread. The value on all other threads will be null or the default value for that type.
@@ -2107,7 +2120,15 @@ this happens:
 - **Too much threading**: Creating too many thread pool threads will result in more idle threads waiting to be
   processed. It also increases the likelihood of thread contention and starvation.
 
+## Chapter 4: Asynchronous Programming with C#
 
+In this chapter, we will do the following:
+
+- Leveraging background threads
+- Using the thread pool
+- Updating the UI thread without exceptions
+
+### Leveraging background threads
 
 
 
@@ -2297,7 +2318,8 @@ The four Task methods used are as follows:
 
 - **Task.Run**: Runs a method on a thread on the thread pool
 - **Task.Factory.StartNew**: Runs a method on a thread on the thread pool, with TaskCreationOptions provided
-- **processOrdersTask.ContinueWith**: When the previous task completes, it will execute the method provided on the **same thread pool thread**.
+- **processOrdersTask.ContinueWith**: When the previous task completes, it will execute the method provided on the *
+  *same thread pool thread**.
 - **Task.WaitAll**: This method will **block the current thread** and wait for all tasks in the array.
 - **RunSynchronously**: This starts a task but executes it synchronously on the **current thread**.
 
@@ -2424,7 +2446,8 @@ public Patient? GetPatientAndMedications(int patientId)
 
 #### Executing synchronous code as async
 
-We can wrapped the synchronous method in a call to **await Task.Run**, which will wait for the call **without blocking the current thread** from performing other work.
+We can wrapped the synchronous method in a call to **await Task.Run**, which will wait for the call **without blocking
+the current thread** from performing other work.
 
 ```csharp
 public async Task<Patient?> GetPatientAndMedsAsync(int patientId)
@@ -2867,79 +2890,125 @@ In Windows client applications, do not try to access UI controls within parallel
 
 Remember to take advantage of ThreadLocal variables in your parallel loops.
 
-
 ## Chapter 7: Task parallel library (TPL) and Dataflow
 
 The Task Parallel Library (TPL) dataflow library contains building blocks to orchestrate asynchronous workflows in .NET.
 
-This dataflow model promotes actor-based programming by providing in-process message passing for coarse-grained dataflow and pipelining tasks.
+This dataflow model promotes actor-based programming by providing in-process message passing for coarse-grained dataflow
+and pipelining tasks.
 
 The dataflow library can be useful when:
+
 - processing large amounts of data in multiple stages
 - your application receives data in a continuous stream (process data as it becomes available)
 
 In this chapter, we will cover the following topics:
+
 - Introducing the TPL Dataflow library
 - Implementing the producer/consumer pattern
 - Creating a data pipeline with multiple blocks
 - Manipulating data from multiple data sources
 
-
 ### Introducing the TPL Dataflow library
 
 #### Programming Model
-The TPL Dataflow Library provides a foundation for message passing and parallelizing CPU-intensive and I/O-intensive applications that have high throughput and low latency. 
-It also gives you explicit control over how data is buffered and moves around the system. 
-To better understand the dataflow programming model, consider an application that asynchronously loads images from disk and creates a composite of those images. 
-Traditional programming models typically require that you use callbacks and synchronization objects, such as locks, to coordinate tasks and access to shared data. 
-By using the dataflow programming model, you can create dataflow objects that process images as they are read from disk. 
-Under the dataflow model, you declare how data is handled when it becomes available, and also any dependencies between data. 
-Because the runtime manages dependencies between data, you can often avoid the requirement to synchronize access to shared data.
-In addition, because the runtime schedules work based on the asynchronous arrival of data, dataflow can improve responsiveness and throughput by efficiently managing the underlying threads.
+
+The TPL Dataflow Library provides a foundation for message passing and parallelizing CPU-intensive and I/O-intensive
+applications that have high throughput and low latency.
+It also gives you explicit control over how data is buffered and moves around the system.
+To better understand the dataflow programming model, consider an application that asynchronously loads images from disk
+and creates a composite of those images.
+Traditional programming models typically require that you use callbacks and synchronization objects, such as locks, to
+coordinate tasks and access to shared data.
+By using the dataflow programming model, you can create dataflow objects that process images as they are read from disk.
+Under the dataflow model, you declare how data is handled when it becomes available, and also any dependencies between
+data.
+Because the runtime manages dependencies between data, you can often avoid the requirement to synchronize access to
+shared data.
+In addition, because the runtime schedules work based on the asynchronous arrival of data, dataflow can improve
+responsiveness and throughput by efficiently managing the underlying threads.
 
 #### Sources and Targets
+
 The members of the dataflow library are part of the System.Threading.Tasks.Dataflow namespace.
 The dataflow library is made up of foundational classes called **blocks**.
 
 The dataflow library consists of three basic types of blocks:
-- Source blocks: These blocks implement the ISourceBlock<TOutput> interface. A source block acts as a source of data and can be read from.
-- Target blocks: This type of block implements the ITargetBlock<TInput> interface. A target block acts as a receiver of data and can be written to.
-- Propagator blocks: These blocks act as both source and target. They implement the IPropagatorBlock<TInput, TOutput> interface. A propagator block acts as both a source block and a target block, and can be read from and written to.
+
+- Source blocks: These blocks implement the ISourceBlock<TOutput> interface. A source block acts as a source of data and
+  can be read from.
+- Target blocks: This type of block implements the ITargetBlock<TInput> interface. A target block acts as a receiver of
+  data and can be written to.
+- Propagator blocks: These blocks act as both source and target. They implement the IPropagatorBlock<TInput, TOutput>
+  interface. A propagator block acts as both a source block and a target block, and can be read from and written to.
 
 #### Connecting Blocks
-You can connect dataflow blocks to form pipelines, which are linear sequences of dataflow blocks, or networks, which are graphs of dataflow blocks. A pipeline is one form of network. In a pipeline or network, sources asynchronously propagate data to targets as that data becomes available.
-The ISourceBlock<TOutput>.LinkTo method links a source dataflow block to a target block.The predefined dataflow block types handle all thread-safety aspects of linking and unlinking.
+
+You can connect dataflow blocks to form pipelines, which are linear sequences of dataflow blocks, or networks, which are
+graphs of dataflow blocks. A pipeline is one form of network. In a pipeline or network, sources asynchronously propagate
+data to targets as that data becomes available.
+The ISourceBlock<TOutput>.LinkTo method links a source dataflow block to a target block.The predefined dataflow block
+types handle all thread-safety aspects of linking and unlinking.
 
 #### Filtering
-When you call the ISourceBlock<TOutput>.LinkTo method to link a source to a target, you can supply a delegate that determines whether the target block accepts or rejects a message based on the value of that message. 
-This filtering mechanism is a useful way to guarantee that a dataflow block receives only certain values. For most of the predefined dataflow block types, if a source block is connected to multiple target blocks, when a target block rejects a message, the source offers that message to the next target. 
-The order in which a source offers messages to targets is defined by the source and can vary according to the type of the source. 
-Most source block types stop offering a message after one target accepts that message. One exception to this rule is the BroadcastBlock<T> class, which offers each message to all targets, even if some targets reject the message.
 
-**TIP -** Because each predefined source dataflow block type **guarantees that messages are propagated out in the order in which they are received**, every message must be read from the source block before the source block can process the next message. Therefore, when you use filtering to connect multiple targets to a source, make sure that at least one target block receives each message. 
+When you call the ISourceBlock<TOutput>.LinkTo method to link a source to a target, you can supply a delegate that
+determines whether the target block accepts or rejects a message based on the value of that message.
+This filtering mechanism is a useful way to guarantee that a dataflow block receives only certain values. For most of
+the predefined dataflow block types, if a source block is connected to multiple target blocks, when a target block
+rejects a message, the source offers that message to the next target.
+The order in which a source offers messages to targets is defined by the source and can vary according to the type of
+the source.
+Most source block types stop offering a message after one target accepts that message. One exception to this rule is the
+BroadcastBlock<T> class, which offers each message to all targets, even if some targets reject the message.
+
+**TIP -** Because each predefined source dataflow block type **guarantees that messages are propagated out in the order
+in which they are received**, every message must be read from the source block before the source block can process the
+next message. Therefore, when you use filtering to connect multiple targets to a source, make sure that at least one
+target block receives each message.
 Otherwise, your application might **deadlock**.
 
 #### Message Passing
-The dataflow programming model is related to the concept of message passing, where independent components of a program communicate with one another by sending messages.
-One way to propagate messages among application components is to call the Post (synchronous) and SendAsync (asynchronous) methods to send messages to target dataflow blocks, and the Receive, ReceiveAsync, and TryReceive methods to receive messages from source blocks.
-You can also use the Choose method to read from the first of the provided sources that has data available and perform action on that data.
 
-Source blocks offer data to target blocks by calling the ITargetBlock<TInput>.OfferMessage method. The target block responds to an offered message in one of three ways: it can accept the message, decline the message, or postpone the message. When the target accepts the message, the OfferMessage method returns Accepted. When the target declines the message, the OfferMessage method returns Declined. 
-When the target requires that it no longer receives any messages from the source, OfferMessage returns DecliningPermanently. 
-The predefined source block types do not offer messages to linked targets after such a return value is received, and they automatically unlink from such targets.
+The dataflow programming model is related to the concept of message passing, where independent components of a program
+communicate with one another by sending messages.
+One way to propagate messages among application components is to call the Post (synchronous) and SendAsync (
+asynchronous) methods to send messages to target dataflow blocks, and the Receive, ReceiveAsync, and TryReceive methods
+to receive messages from source blocks.
+You can also use the Choose method to read from the first of the provided sources that has data available and perform
+action on that data.
 
-When a target block postpones the message for later use, the OfferMessage method returns Postponed. A target block that postpones a message can later call the ISourceBlock<TOutput>.ReserveMessage method to try to reserve the offered message. 
-At this point, the message is either still available and can be used by the target block, or the message has been taken by another target.
-When the target block later requires the message or no longer needs the message, it calls the ISourceBlock<TOutput>.ConsumeMessage or ReleaseReservation method, respectively.
-Instead of reserving a postponed message, a target block can also use the ISourceBlock<TOutput>.ConsumeMessage method to attempt to directly consume the postponed message.
+Source blocks offer data to target blocks by calling the ITargetBlock<TInput>.OfferMessage method. The target block
+responds to an offered message in one of three ways: it can accept the message, decline the message, or postpone the
+message. When the target accepts the message, the OfferMessage method returns Accepted. When the target declines the
+message, the OfferMessage method returns Declined.
+When the target requires that it no longer receives any messages from the source, OfferMessage returns
+DecliningPermanently.
+The predefined source block types do not offer messages to linked targets after such a return value is received, and
+they automatically unlink from such targets.
+
+When a target block postpones the message for later use, the OfferMessage method returns Postponed. A target block that
+postpones a message can later call the ISourceBlock<TOutput>.ReserveMessage method to try to reserve the offered
+message.
+At this point, the message is either still available and can be used by the target block, or the message has been taken
+by another target.
+When the target block later requires the message or no longer needs the message, it calls the ISourceBlock<TOutput>
+.ConsumeMessage or ReleaseReservation method, respectively.
+Instead of reserving a postponed message, a target block can also use the ISourceBlock<TOutput>.ConsumeMessage method to
+attempt to directly consume the postponed message.
 
 #### Dataflow Block Completion
-Dataflow blocks also support the concept of completion. 
-A dataflow block that is in the completed state does not perform any further work. 
-Each dataflow block has an associated System.Threading.Tasks.Task object, known as a **completion task**, that represents the completion status of the block. 
-Because you can wait for a Task object to finish, by using completion tasks, you can wait for one or more terminal nodes of a dataflow network to finish.
 
-There are two ways to determine whether a dataflow block completed without error, encountered one or more errors, or was canceled. The first way is to call the Task.Wait method on the completion task in a try-catch block.
+Dataflow blocks also support the concept of completion.
+A dataflow block that is in the completed state does not perform any further work.
+Each dataflow block has an associated System.Threading.Tasks.Task object, known as a **completion task**, that
+represents the completion status of the block.
+Because you can wait for a Task object to finish, by using completion tasks, you can wait for one or more terminal nodes
+of a dataflow network to finish.
+
+There are two ways to determine whether a dataflow block completed without error, encountered one or more errors, or was
+canceled. The first way is to call the Task.Wait method on the completion task in a try-catch block.
+
 ```csharp
 // Create an ActionBlock<int> object that prints its input
 // and throws ArgumentOutOfRangeException if the input
@@ -2984,11 +3053,16 @@ Encountered ArgumentOutOfRangeException: Specified argument was out of the range
  of valid values.
 */
 ```
-This example demonstrates the case in which an exception goes unhandled in the delegate of an execution dataflow block. We recommend that you handle exceptions in the bodies of such blocks. 
+
+This example demonstrates the case in which an exception goes unhandled in the delegate of an execution dataflow block.
+We recommend that you handle exceptions in the bodies of such blocks.
 However, if you are unable to do so, the block behaves as though it was canceled and does not process incoming messages.
 
-The second way to determine the completion status of a dataflow block is to use a continuation of the completion task, or to use the asynchronous language features of C# and Visual Basic to asynchronously wait for the completion task. The delegate that you provide to the Task.ContinueWith method takes a Task object that represents the antecedent task.
-The following example resembles the previous one, except that it also uses the ContinueWith method to create a continuation task that prints **the status of the overall dataflow operation**.
+The second way to determine the completion status of a dataflow block is to use a continuation of the completion task,
+or to use the asynchronous language features of C# and Visual Basic to asynchronously wait for the completion task. The
+delegate that you provide to the Task.ContinueWith method takes a Task object that represents the antecedent task.
+The following example resembles the previous one, except that it also uses the ContinueWith method to create a
+continuation task that prints **the status of the overall dataflow operation**.
 
 ```csharp
 // Create an ActionBlock<int> object that prints its input
@@ -3047,16 +3121,21 @@ Encountered ArgumentOutOfRangeException: Specified argument was out of the range
 #### Predefined Dataflow Block Types
 
 ##### Buffering Blocks
+
 Buffering blocks **hold data** for use by data consumers. The TPL Dataflow Library provides three buffering block types:
+
 - System.Threading.Tasks.Dataflow.BufferBlock<T>
 - System.Threading.Tasks.Dataflow.BroadcastBlock<T>
 - System.Threading.Tasks.Dataflow.WriteOnceBlock<T>
 
 ###### BufferBlock< T>
-The BufferBlock<T> class represents a general-purpose asynchronous messaging structure. This class stores a first in, first out **(FIFO) queue of messages** that can be written to by multiple sources or read from by multiple targets. 
+
+The BufferBlock<T> class represents a general-purpose asynchronous messaging structure. This class stores a first in,
+first out **(FIFO) queue of messages** that can be written to by multiple sources or read from by multiple targets.
 When a target receives a message from a BufferBlock<T> object, **that message is removed from the message queue**.
 Therefore, although a BufferBlock<T> object can have multiple targets, **only one target will receive each message**.
-The BufferBlock<T> class is useful when you want to pass multiple messages to another component, and that component must receive each message.
+The BufferBlock<T> class is useful when you want to pass multiple messages to another component, and that component must
+receive each message.
 
 **TIP -** The BufferBlock<T> class buffers messages and behaves as both a message source and a message target.
 
@@ -3084,8 +3163,11 @@ for (int i = 0; i < 3; i++)
    2
  */
 ```
+
 ###### BroadcastBlock< T>
-The BroadcastBlock<T> class is useful when you must pass multiple messages to another component, but that component needs only the most recent value. 
+
+The BroadcastBlock<T> class is useful when you must pass multiple messages to another component, but that component
+needs only the most recent value.
 This class is also useful when you want to broadcast a message to multiple components.
 
 ```csharp
@@ -3110,9 +3192,13 @@ for (int i = 0; i < 3; i++)
 ```
 
 ###### WriteOnceBlock< T>
-The WriteOnceBlock<T> class resembles the BroadcastBlock<T> class, except that a WriteOnceBlock<T> object can be written to one time only. 
-You can think of WriteOnceBlock<T> as being similar to the C# readonly keyword, except that a WriteOnceBlock<T> object becomes immutable after it receives a value instead of at construction.
-Like the BroadcastBlock<T> class, when a target receives a message from a WriteOnceBlock<T> object, that message is not removed from that object. Therefore, multiple targets receive a copy of the message.
+
+The WriteOnceBlock<T> class resembles the BroadcastBlock<T> class, except that a WriteOnceBlock<T> object can be written
+to one time only.
+You can think of WriteOnceBlock<T> as being similar to the C# readonly keyword, except that a WriteOnceBlock<T> object
+becomes immutable after it receives a value instead of at construction.
+Like the BroadcastBlock<T> class, when a target receives a message from a WriteOnceBlock<T> object, that message is not
+removed from that object. Therefore, multiple targets receive a copy of the message.
 The WriteOnceBlock<T> class is useful when you want to propagate only the first of multiple messages.
 
 ```csharp
@@ -3136,18 +3222,26 @@ Console.WriteLine(writeOnceBlock.Receive());
 ```
 
 ##### Execution Blocks
-Execution blocks call a user-provided delegate for each piece of received data. The TPL Dataflow Library provides three execution block types: 
-- ActionBlock< TInput > 
+
+Execution blocks call a user-provided delegate for each piece of received data. The TPL Dataflow Library provides three
+execution block types:
+
+- ActionBlock< TInput >
 - System.Threading.Tasks.Dataflow.TransformBlock<TInput,TOutput>
 - System.Threading.Tasks.Dataflow.TransformManyBlock<TInput,TOutput>
 
 ###### ActionBlock< T>
-The ActionBlock<TInput> class **is a target block** that calls a delegate when it receives data. 
+
+The ActionBlock<TInput> class **is a target block** that calls a delegate when it receives data.
 Think of a ActionBlock<TInput> object as a delegate that **runs asynchronously when data becomes available**.
-The delegate that you provide to an ActionBlock<TInput> object can be of type Action<T> or type System.Func<TInput, Task>. 
-When you use an ActionBlock<TInput> object with Action<T>, processing of each input element is considered completed when the delegate returns.
-When you use an ActionBlock<TInput> object with System.Func<TInput, Task>, processing of each input element is considered completed only when the returned Task object is completed. 
-By using these two mechanisms, you can use ActionBlock<TInput> for both synchronous and asynchronous processing of each input element.
+The delegate that you provide to an ActionBlock<TInput> object can be of type Action<T> or type System.Func<TInput,
+Task>.
+When you use an ActionBlock<TInput> object with Action<T>, processing of each input element is considered completed when
+the delegate returns.
+When you use an ActionBlock<TInput> object with System.Func<TInput, Task>, processing of each input element is
+considered completed only when the returned Task object is completed.
+By using these two mechanisms, you can use ActionBlock<TInput> for both synchronous and asynchronous processing of each
+input element.
 
 ```csharp
 // Create an ActionBlock<int> object that prints values
@@ -3182,12 +3276,18 @@ actionBlock.Completion.Wait();
 ```
 
 ###### TransformBlock<TInput, TOutput>
-The TransformBlock<TInput,TOutput> class resembles the ActionBlock<TInput> class, except that it acts as both a source and as a target.
+
+The TransformBlock<TInput,TOutput> class resembles the ActionBlock<TInput> class, except that it acts as both a source
+and as a target.
 The delegate that you pass to a TransformBlock<TInput,TOutput> object returns a value of type TOutput.
-The delegate that you provide to a TransformBlock<TInput,TOutput> object can be of type System.Func<TInput, TOutput> or type System.Func<TInput, Task<TOutput>>. 
-When you use a TransformBlock<TInput,TOutput> object with System.Func<TInput, TOutput>, processing of each input element is considered completed when the delegate returns. 
-When you use a TransformBlock<TInput,TOutput> object used with System.Func<TInput, Task<TOutput>>, processing of each input element is considered completed only when the returned Task<TResult> object is completed.
-As with ActionBlock<TInput>, by using these two mechanisms, you can use TransformBlock<TInput,TOutput> for both synchronous and asynchronous processing of each input element.
+The delegate that you provide to a TransformBlock<TInput,TOutput> object can be of type System.Func<TInput, TOutput> or
+type System.Func<TInput, Task<TOutput>>.
+When you use a TransformBlock<TInput,TOutput> object with System.Func<TInput, TOutput>, processing of each input element
+is considered completed when the delegate returns.
+When you use a TransformBlock<TInput,TOutput> object used with System.Func<TInput, Task<TOutput>>, processing of each
+input element is considered completed only when the returned Task<TResult> object is completed.
+As with ActionBlock<TInput>, by using these two mechanisms, you can use TransformBlock<TInput,TOutput> for both
+synchronous and asynchronous processing of each input element.
 
 ```csharp
 // Create a TransformBlock<int, double> object that
@@ -3213,9 +3313,16 @@ for (int i = 0; i < 3; i++)
 ```
 
 ###### TransformManyBlock<TInput, TOutput>
-The TransformManyBlock<TInput,TOutput> class resembles the TransformBlock<TInput,TOutput> class, except that TransformManyBlock<TInput,TOutput> produces zero or more output values for each input value, instead of only one output value for each input value. The delegate that you provide to a TransformManyBlock<TInput,TOutput> object can be of type System.Func<TInput, IEnumerable<TOutput>> or type System.Func<TInput, Task<IEnumerable<TOutput>>>.
-When you use a TransformManyBlock<TInput,TOutput> object with System.Func<TInput, IEnumerable<TOutput>>, processing of each input element is considered completed when the delegate returns. 
-When you use a TransformManyBlock<TInput,TOutput> object with System.Func<TInput, Task<IEnumerable<TOutput>>>, processing of each input element is considered complete only when the returned System.Threading.Tasks.Task<IEnumerable<TOutput>> object is completed.
+
+The TransformManyBlock<TInput,TOutput> class resembles the TransformBlock<TInput,TOutput> class, except that
+TransformManyBlock<TInput,TOutput> produces zero or more output values for each input value, instead of only one output
+value for each input value. The delegate that you provide to a TransformManyBlock<TInput,TOutput> object can be of type
+System.Func<TInput, IEnumerable<TOutput>> or type System.Func<TInput, Task<IEnumerable<TOutput>>>.
+When you use a TransformManyBlock<TInput,TOutput> object with System.Func<TInput, IEnumerable<TOutput>>, processing of
+each input element is considered completed when the delegate returns.
+When you use a TransformManyBlock<TInput,TOutput> object with System.Func<TInput, Task<IEnumerable<TOutput>>>,
+processing of each input element is considered complete only when the returned System.Threading.Tasks.Task<
+IEnumerable<TOutput>> object is completed.
 
 ```csharp
 // Create a TransformManyBlock<string, char> object that splits
@@ -3248,25 +3355,40 @@ for (int i = 0; i < ("Hello" + "World").Length; i++)
 ```
 
 ##### Degree of Parallelism
-Every ActionBlock<TInput>, TransformBlock<TInput,TOutput>, and TransformManyBlock<TInput,TOutput> object buffers input messages until the block is ready to process them. 
-By default, these classes process messages in the order in which they are received, one message at a time. You can also specify the degree of parallelism to enable ActionBlock<TInput>, TransformBlock<TInput,TOutput> and TransformManyBlock<TInput,TOutput> objects to process multiple messages concurrently. 
+
+Every ActionBlock<TInput>, TransformBlock<TInput,TOutput>, and TransformManyBlock<TInput,TOutput> object buffers input
+messages until the block is ready to process them.
+By default, these classes process messages in the order in which they are received, one message at a time. You can also
+specify the degree of parallelism to enable ActionBlock<TInput>, TransformBlock<TInput,TOutput> and TransformManyBlock<
+TInput,TOutput> objects to process multiple messages concurrently.
 
 ##### Grouping Blocks
-Grouping blocks combine data from one or more sources and under various constraints. The TPL Dataflow Library provides three join block types: 
+
+Grouping blocks combine data from one or more sources and under various constraints. The TPL Dataflow Library provides
+three join block types:
+
 - BatchBlock< T>
 - JoinBlock<T1, T2>
 - BatchedJoinBlock<T1, T2>.
 
 ###### BatchBlock< T>
-The BatchBlock<T> class combines sets of input data, which are known as batches, into arrays of output data. You specify the size of each batch when you create a BatchBlock<T> object.
-When the BatchBlock<T> object receives the specified count of input elements, it asynchronously propagates out an array that contains those elements. 
-If a BatchBlock<T> object is set to the completed state but does not contain enough elements to form a batch, it propagates out a final array that contains the remaining input elements.
 
-The BatchBlock<T> class operates in either greedy or non-greedy mode. In greedy mode, which is the default, a BatchBlock<T> object accepts every message that it is offered and propagates out an array after it receives the specified count of elements. 
-In non-greedy mode, a BatchBlock<T> object postpones all incoming messages until enough sources have offered messages to the block to form a batch. 
-Greedy mode typically performs better than non-greedy mode because it requires less processing overhead. 
-However, you can use non-greedy mode when you must coordinate consumption from multiple sources in an atomic fashion. 
-Specify non-greedy mode by setting Greedy to False in the dataflowBlockOptions parameter in the BatchBlock<T> constructor.
+The BatchBlock<T> class combines sets of input data, which are known as batches, into arrays of output data. You specify
+the size of each batch when you create a BatchBlock<T> object.
+When the BatchBlock<T> object receives the specified count of input elements, it asynchronously propagates out an array
+that contains those elements.
+If a BatchBlock<T> object is set to the completed state but does not contain enough elements to form a batch, it
+propagates out a final array that contains the remaining input elements.
+
+The BatchBlock<T> class operates in either greedy or non-greedy mode. In greedy mode, which is the default, a
+BatchBlock<T> object accepts every message that it is offered and propagates out an array after it receives the
+specified count of elements.
+In non-greedy mode, a BatchBlock<T> object postpones all incoming messages until enough sources have offered messages to
+the block to form a batch.
+Greedy mode typically performs better than non-greedy mode because it requires less processing overhead.
+However, you can use non-greedy mode when you must coordinate consumption from multiple sources in an atomic fashion.
+Specify non-greedy mode by setting Greedy to False in the dataflowBlockOptions parameter in the BatchBlock<T>
+constructor.
 
 ```csharp
 // Create a BatchBlock<int> object that holds ten
@@ -3302,15 +3424,24 @@ Console.WriteLine("The sum of the elements in batch 2 is {0}.",
 ```
 
 ###### JoinBlock<T1, T2, ...>
-Provides a dataflow block that joins across multiple dataflow sources, not necessarily of the same type, waiting for one item to arrive for each type before they're all released together as a tuple consisting of one item per type.
 
-The JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> classes collect input elements and propagate out System.Tuple<T1,T2> or System.Tuple<T1,T2,T3> objects that contain those elements. 
+Provides a dataflow block that joins across multiple dataflow sources, not necessarily of the same type, waiting for one
+item to arrive for each type before they're all released together as a tuple consisting of one item per type.
+
+The JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> classes collect input elements and propagate out System.Tuple<T1,T2> or
+System.Tuple<T1,T2,T3> objects that contain those elements.
 The JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> classes do not inherit from ITargetBlock<TInput>.
 Instead, they provide properties, Target1, Target2, and Target3, that implement ITargetBlock<TInput>.
 
-Like BatchBlock<T>, JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> operate in either greedy or non-greedy mode. In greedy mode, which is the default, a JoinBlock<T1,T2> or JoinBlock<T1,T2,T3> object accepts every message that it is offered and propagates out a tuple after each of its targets receives at least one message. In non-greedy mode, a JoinBlock<T1,T2> or JoinBlock<T1,T2,T3> object postpones all incoming messages until all targets have been offered the data that is required to create a tuple. 
-At this point, the block engages in a two-phase commit protocol to atomically retrieve all required items from the sources.
-This postponement makes it possible for another entity to consume the data in the meantime, to allow the overall system to make forward progress.
+Like BatchBlock<T>, JoinBlock<T1,T2> and JoinBlock<T1,T2,T3> operate in either greedy or non-greedy mode. In greedy
+mode, which is the default, a JoinBlock<T1,T2> or JoinBlock<T1,T2,T3> object accepts every message that it is offered
+and propagates out a tuple after each of its targets receives at least one message. In non-greedy mode, a JoinBlock<
+T1,T2> or JoinBlock<T1,T2,T3> object postpones all incoming messages until all targets have been offered the data that
+is required to create a tuple.
+At this point, the block engages in a two-phase commit protocol to atomically retrieve all required items from the
+sources.
+This postponement makes it possible for another entity to consume the data in the meantime, to allow the overall system
+to make forward progress.
 
 ```csharp
 using System;
@@ -3471,28 +3602,41 @@ File worker: using resources...
 */
 ```
 
-To enable efficient use of the shared pool of MemoryResource objects, this example specifies a GroupingDataflowBlockOptions object that has the Greedy property set to False to create JoinBlock<T1,T2> objects that act in non-greedy mode.
+To enable efficient use of the shared pool of MemoryResource objects, this example specifies a
+GroupingDataflowBlockOptions object that has the Greedy property set to False to create JoinBlock<T1,T2> objects that
+act in non-greedy mode.
 A non-greedy join block postpones all incoming messages until one is available from each source.
 If any of the postponed messages were accepted by another block, the join block restarts the process.
-Non-greedy mode enables join blocks that share one or more source blocks to make forward progress as the other blocks wait for data.
-In this example, if a MemoryResource object is added to the memoryResources pool, the first join block to receive its second data source can make forward progress.
-If this example were to use greedy mode, which is the default, one join block might take the MemoryResource object and wait for the second resource to become available.
-However, if the other join block has its second data source available, it cannot make forward progress because the MemoryResource object has been taken by the other join block.
+Non-greedy mode enables join blocks that share one or more source blocks to make forward progress as the other blocks
+wait for data.
+In this example, if a MemoryResource object is added to the memoryResources pool, the first join block to receive its
+second data source can make forward progress.
+If this example were to use greedy mode, which is the default, one join block might take the MemoryResource object and
+wait for the second resource to become available.
+However, if the other join block has its second data source available, it cannot make forward progress because the
+MemoryResource object has been taken by the other join block.
 
 **Robust Programming**
 
-The use of non-greedy joins can also help you prevent deadlock in your application. In a software application, deadlock occurs when two or more processes each hold a resource and mutually wait for another process to release some other resource.
-Consider an application that defines two JoinBlock<T1,T2> objects. **Both objects each read data from two shared source blocks**.
-In greedy mode, if one join block reads from the first source and the second join block reads from the second source, the application might deadlock because both join blocks mutually wait for the other to release its resource.
-In non-greedy mode, each join block reads from its sources only when all data is available, and therefore, the risk of deadlock is eliminated.
-
+The use of non-greedy joins can also help you prevent deadlock in your application. In a software application, deadlock
+occurs when two or more processes each hold a resource and mutually wait for another process to release some other
+resource.
+Consider an application that defines two JoinBlock<T1,T2> objects. **Both objects each read data from two shared source
+blocks**.
+In greedy mode, if one join block reads from the first source and the second join block reads from the second source,
+the application might deadlock because both join blocks mutually wait for the other to release its resource.
+In non-greedy mode, each join block reads from its sources only when all data is available, and therefore, the risk of
+deadlock is eliminated.
 
 ###### BatchedJoinBlock<T1, T2, ...>
-The BatchedJoinBlock<T1,T2> and BatchedJoinBlock<T1,T2,T3> classes collect batches of input elements and propagate out System.Tuple(IList(T1), IList(T2)) or System.Tuple(IList(T1), IList(T2), IList(T3)) objects that contain those elements.
+
+The BatchedJoinBlock<T1,T2> and BatchedJoinBlock<T1,T2,T3> classes collect batches of input elements and propagate out
+System.Tuple(IList(T1), IList(T2)) or System.Tuple(IList(T1), IList(T2), IList(T3)) objects that contain those elements.
 Think of BatchedJoinBlock<T1,T2> as a combination of BatchBlock<T> and JoinBlock<T1,T2>.
 Specify the size of each batch when you create a BatchedJoinBlock<T1,T2> object.
 BatchedJoinBlock<T1,T2> also provides properties, Target1 and Target2, that implement ITargetBlock<TInput>.
-When the specified count of input elements are received from across all targets, the BatchedJoinBlock<T1,T2> object asynchronously propagates out a System.Tuple(IList(T1), IList(T2)) object that contains those elements.
+When the specified count of input elements are received from across all targets, the BatchedJoinBlock<T1,T2> object
+asynchronously propagates out a System.Tuple(IList(T1), IList(T2)) object that contains those elements.
 
 ```csharp
 // For demonstration, create a Func<int, int> that
@@ -3554,51 +3698,76 @@ foreach (Exception e in results.Item2)
 ```
 
 ##### Configuring Dataflow Block Behavior
-You can enable additional options by providing a System.Threading.Tasks.Dataflow.DataflowBlockOptions object to the constructor of dataflow block types. 
-These options control behavior such the scheduler that manages the underlying task and the degree of parallelism. The DataflowBlockOptions also has derived types that specify behavior that is specific to certain dataflow block types. 
+
+You can enable additional options by providing a System.Threading.Tasks.Dataflow.DataflowBlockOptions object to the
+constructor of dataflow block types.
+These options control behavior such the scheduler that manages the underlying task and the degree of parallelism. The
+DataflowBlockOptions also has derived types that specify behavior that is specific to certain dataflow block types.
 
 ###### Specifying the Task Scheduler
-To read more visit [How to: Specify a Task Scheduler in a Dataflow Block](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-a-task-scheduler-in-a-dataflow-block)
+
+To read more
+visit [How to: Specify a Task Scheduler in a Dataflow Block](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-a-task-scheduler-in-a-dataflow-block)
 
 ###### Specifying the Degree of Parallelism
+
 The default maximum degree of parallelism is 1 which causes the dataflow block to process messages **serially**.
 
 By default, each predefined dataflow block propagates out messages in the order in which the messages are received.
-Although multiple messages are processed simultaneously when you specify a maximum degree of parallelism that is greater than 1, they are still propagated out in the order in which they are received.
+Although multiple messages are processed simultaneously when you specify a maximum degree of parallelism that is greater
+than 1, they are still propagated out in the order in which they are received.
 
-Because the MaxDegreeOfParallelism property represents the maximum degree of parallelism, the dataflow block might execute with a lesser degree of parallelism than you specify.
-The dataflow block can use a lesser degree of parallelism to meet its functional requirements or to account for a lack of available system resources. 
+Because the MaxDegreeOfParallelism property represents the maximum degree of parallelism, the dataflow block might
+execute with a lesser degree of parallelism than you specify.
+The dataflow block can use a lesser degree of parallelism to meet its functional requirements or to account for a lack
+of available system resources.
 A dataflow block never chooses a greater degree of parallelism than you specify.
 
-To read more visit [Specifying the Degree of Parallelism](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-the-degree-of-parallelism-in-a-dataflow-block)
+To read more
+visit [Specifying the Degree of Parallelism](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-specify-the-degree-of-parallelism-in-a-dataflow-block)
 
 ###### Specifying the Number of Messages per Task
-The predefined dataflow block types use tasks to process multiple input elements. This helps minimize the number of task objects that are required to process data, which enables applications to run more efficiently. 
-However, when the tasks from one set of dataflow blocks are processing data, the tasks from other dataflow blocks might need to wait for processing time by queuing messages. 
+
+The predefined dataflow block types use tasks to process multiple input elements. This helps minimize the number of task
+objects that are required to process data, which enables applications to run more efficiently.
+However, when the tasks from one set of dataflow blocks are processing data, the tasks from other dataflow blocks might
+need to wait for processing time by queuing messages.
 To enable better fairness among dataflow tasks, set the MaxMessagesPerTask property.
-When MaxMessagesPerTask is set to DataflowBlockOptions.Unbounded, which is the default, the task used by a dataflow block processes as many messages as are available.
-When MaxMessagesPerTask is set to a value other than Unbounded, the dataflow block processes at most this number of messages per Task object. 
-Although setting the MaxMessagesPerTask property can increase fairness among tasks, it can cause the system to create more tasks than are necessary, which can decrease performance.
+When MaxMessagesPerTask is set to DataflowBlockOptions.Unbounded, which is the default, the task used by a dataflow
+block processes as many messages as are available.
+When MaxMessagesPerTask is set to a value other than Unbounded, the dataflow block processes at most this number of
+messages per Task object.
+Although setting the MaxMessagesPerTask property can increase fairness among tasks, it can cause the system to create
+more tasks than are necessary, which can decrease performance.
 
 ###### Enabling Cancellation
-The TPL provides a mechanism that enables tasks to coordinate cancellation in a cooperative manner. 
-To enable dataflow blocks to participate in this cancellation mechanism, set the CancellationToken property. 
-When this CancellationToken object is set to the canceled state, all dataflow blocks that monitor this token finish execution of their current item but do not start processing subsequent items.
-These dataflow blocks also clear any buffered messages, release connections to any source and target blocks, and transition to the canceled state.
-By transitioning to the canceled state, the Completion property has the Status property set to Canceled, unless an exception occurred during processing. 
+
+The TPL provides a mechanism that enables tasks to coordinate cancellation in a cooperative manner.
+To enable dataflow blocks to participate in this cancellation mechanism, set the CancellationToken property.
+When this CancellationToken object is set to the canceled state, all dataflow blocks that monitor this token finish
+execution of their current item but do not start processing subsequent items.
+These dataflow blocks also clear any buffered messages, release connections to any source and target blocks, and
+transition to the canceled state.
+By transitioning to the canceled state, the Completion property has the Status property set to Canceled, unless an
+exception occurred during processing.
 In that case, Status is set to Faulted.
 
 ###### Specifying Greedy Versus Non-Greedy Behavior
-Several grouping dataflow block types can operate in either greedy or non-greedy mode. By default, the predefined dataflow block types operate in greedy mode.
 
-For join block types such as JoinBlock<T1,T2>, greedy mode means that the block immediately accepts data even if the corresponding data with which to join is not yet available.
-Non-greedy mode means that the block postpones all incoming messages until one is available on each of its targets to complete the join. 
-If any of the postponed messages are no longer available, the join block releases all postponed messages and restarts the process. 
-For the BatchBlock<T> class, greedy and non-greedy behavior is similar, except that under non-greedy mode, a BatchBlock<T> object postpones all incoming messages until enough are available from distinct sources to complete a batch.
+Several grouping dataflow block types can operate in either greedy or non-greedy mode. By default, the predefined
+dataflow block types operate in greedy mode.
 
+For join block types such as JoinBlock<T1,T2>, greedy mode means that the block immediately accepts data even if the
+corresponding data with which to join is not yet available.
+Non-greedy mode means that the block postpones all incoming messages until one is available on each of its targets to
+complete the join.
+If any of the postponed messages are no longer available, the join block releases all postponed messages and restarts
+the process.
+For the BatchBlock<T> class, greedy and non-greedy behavior is similar, except that under non-greedy mode, a
+BatchBlock<T> object postpones all incoming messages until enough are available from distinct sources to complete a
+batch.
 
 ###### Unlink Dataflow Blocks
-
 
 ```csharp
 using System;
@@ -3674,14 +3843,18 @@ The solution is 53.
 */
 ```
 
-
-Because the WriteOnceBlock<T> class accepts only the first message that it is offered, the ReceiveFromAny(T) method produces its result by calling the Receive method. 
-This produces the first message that is offered to the WriteOnceBlock<T> object. 
-The LinkTo method has an overloaded version that takes an DataflowLinkOptions object with a MaxMessages property that, when it is set to 1, instructs the source block to unlink from the target after the target receives one message from the source.
+Because the WriteOnceBlock<T> class accepts only the first message that it is offered, the ReceiveFromAny(T) method
+produces its result by calling the Receive method.
+This produces the first message that is offered to the WriteOnceBlock<T> object.
+The LinkTo method has an overloaded version that takes an DataflowLinkOptions object with a MaxMessages property that,
+when it is set to 1, instructs the source block to unlink from the target after the target receives one message from the
+source.
 
 ###### Cancel a Dataflow Block
+
 This example sets the CancellationToken property when it constructs the members of the pipeline.
-Because the CancellationToken property permanently cancels dataflow block execution, the whole pipeline must be recreated after the user cancels the operation and then wants to add more work items to the pipeline.
+Because the CancellationToken property permanently cancels dataflow block execution, the whole pipeline must be
+recreated after the user cancels the operation and then wants to add more work items to the pipeline.
 
 ```csharp
 var cancellationSource = new CancellationTokenSource();
@@ -3697,11 +3870,10 @@ var startWork = new TransformBlock<WorkItem, WorkItem>(workItem =>
     });
 ```
 
-
-
 ## Chapter 9: Working with Concurrent Collections in .NET
 
 In this chapter, we will do the following:
+
 - Using BlockingCollection
 - Using ConcurrentBag
 - Using ConcurrentDictionary
@@ -3709,66 +3881,76 @@ In this chapter, we will do the following:
 - Using ConcurrentStack
 
 ### Using BlockingCollection
+
 the BlockingCollection<T> was created to be an implementation of the producer/consumer pattern for .NET.
 
-
 #### BlockingCollection details
-- it can be swapped to replace List<T>. The difference with BlockingCollection< T> is that calling Add() to add an item will **block the current thread** if another read or write operation is in process.
-- The Take() and TryTake() methods will **take and remove the first remaining item** that was added to the collection. This is because the default underlying collection type within BlockingCollection< T> is **ConcurrentQueue< T>**.
-- Alternatively, you can specify that the collection uses ConcurrentStack< T>, ConcurrentBag< T>, or any collection that implements the IProducerConsumerCollection< T> interface.
+
+- it can be swapped to replace List<T>. The difference with BlockingCollection< T> is that calling Add() to add an item
+  will **block the current thread** if another read or write operation is in process.
+- The Take() and TryTake() methods will **take and remove the first remaining item** that was added to the collection.
+  This is because the default underlying collection type within BlockingCollection< T> is **ConcurrentQueue< T>**.
+- Alternatively, you can specify that the collection uses ConcurrentStack< T>, ConcurrentBag< T>, or any collection that
+  implements the IProducerConsumerCollection< T> interface.
+
 ```csharp
 var itemCollection = new BlockingCollection<string>(new
 ConcurrentStack<string>(), 100);
 ```
-- If your application needs to iterate over the items in BlockingCollection<T>, the GetConsumingEnumerable() method can be used in a for or foreach loop. However, keep in mind that this iteration over the collection is also removing items, and it will complete the collection if the enumeration continues until the collection is empty. This is the consuming part of the GetConsumingEnumerable() method name.
 
+- If your application needs to iterate over the items in BlockingCollection<T>, the GetConsumingEnumerable() method can
+  be used in a for or foreach loop. However, keep in mind that this iteration over the collection is also removing
+  items, and it will complete the collection if the enumeration continues until the collection is empty. This is the
+  consuming part of the GetConsumingEnumerable() method name.
 
 ### Using ConcurrentBag
 
-
 ### Using ConcurrentDictionary
-
 
 ### Using ConcurrentQueue
 
-
 ### Using ConcurrentStack
 
-
-
-# Part 3: Advanced Concurrency Concepts 
+# Part 3: Advanced Concurrency Concepts
 
 This part contains the following chapters:
+
 - Chapter 11, Canceling Asynchronous Work
 - Chapter 12, Unit Testing Async, Concurrent, and Parallel Code
 
-
 ## Chapter 11: Canceling Asynchronous Work
-The methods in this chapter will provide alternative ways to cancel background operations using callbacks, polling, and wait handles. 
-You will gain a deeper understanding of how to safely cancel asynchronous work with a variety of methods using some practical scenarios.
+
+The methods in this chapter will provide alternative ways to cancel background operations using callbacks, polling, and
+wait handles.
+You will gain a deeper understanding of how to safely cancel asynchronous work with a variety of methods using some
+practical scenarios.
 
 In this chapter, you will learn about the following topics:
+
 - Canceling managed threads
 - Canceling parallel work
 - Discovering patterns for thread cancellation
 - Handling multiple cancelation sources
 
 ### Canceling managed threads
-Canceling asynchronous work in .NET is based on the use of a cancellation token.
-A token is a simple object that is used to signal that a cancellation request has been made to another thread. 
-The CancellationTokenSource object manages these requests and contains a token. 
 
-A CancellationTokenSource instance has a Token property to access the CancellationToken property and pass it to one or more asynchronous operations.
+Canceling asynchronous work in .NET is based on the use of a cancellation token.
+A token is a simple object that is used to signal that a cancellation request has been made to another thread.
+The CancellationTokenSource object manages these requests and contains a token.
+
+A CancellationTokenSource instance has a Token property to access the CancellationToken property and pass it to one or
+more asynchronous operations.
 The request to cancel can only be made from the CancellationTokenSource object.
-The CancellationToken property provided to the other operations receives the signal to cancel but cannot initiate a cancellation.
+The CancellationToken property provided to the other operations receives the signal to cancel but cannot initiate a
+cancellation.
 
 It is important to understand that cancellation is not forced on the listening code.
 The asynchronous code that receives a cancellation request must determine whether it can currently cancel its work.
-It might decide to immediately cancel, cancel after finishing some intermediate tasks, or finish its work and ignore the request.
-There can be valid reasons why a routine will ignore a request to cancel. 
+It might decide to immediately cancel, cancel after finishing some intermediate tasks, or finish its work and ignore the
+request.
+There can be valid reasons why a routine will ignore a request to cancel.
 It is possible that the work is almost complete or that canceling in the current state will cause some data corruption.
 The decision to cancel must be mutual between the requester and the listener.
-
 
 ```csharp
 
@@ -3810,8 +3992,10 @@ private static void CancelThread()
 
 #### Canceling a parallel loop
 
-- First, we are setting token.Value to the CancellationToken property of a ParallelOptions object. These options are passed as the third parameter to the Parallel.For method.
-- The second major difference is that we handle the cancellation request by catching an OperationCanceledException type. This exception type will be thrown when our other code in Program.cs requests a cancellation.
+- First, we are setting token.Value to the CancellationToken property of a ParallelOptions object. These options are
+  passed as the third parameter to the Parallel.For method.
+- The second major difference is that we handle the cancellation request by catching an OperationCanceledException type.
+  This exception type will be thrown when our other code in Program.cs requests a cancellation.
 
 ```csharp
 public static void Main(string[] args)
@@ -3862,18 +4046,20 @@ static void CancelParallelFor()
 
 #### Canceling a PLINQ query
 
-
 ### Discovering patterns for thread cancellation
 
-So far, we have seen examples of managing cancellation requests by either handling the **OperationCanceledException** type or checking the value of **IsCancellationRequested**.
+So far, we have seen examples of managing cancellation requests by either handling the **OperationCanceledException**
+type or checking the value of **IsCancellationRequested**.
 
 The pattern of checking IsCancellationRequested, usually inside a loop, is called **polling**.
 
 The second pattern we will examine is **receiving the notification** by registering a **callback method**.
 
-The final pattern that we will cover in this section is **listening to cancellation requests with wait handles** using ManualResetEvent or ManualResetEventSlim
+The final pattern that we will cover in this section is **listening to cancellation requests with wait handles** using
+ManualResetEvent or ManualResetEventSlim
 
 #### Canceling with polling
+
 In this section, we will create another example that uses polling to cancel a background task.
 
 ```csharp
@@ -4069,7 +4255,8 @@ public class Sample
     }
 }
 ```
-**TIP -** A background Task will also end if you throw an exception within the Task. 
+
+**TIP -** A background Task will also end if you throw an exception within the Task.
 This has a similar effect of ending the background processing, but TaskStatus will be Faulted instead of Canceled.
 
 
