@@ -4100,12 +4100,14 @@ The following concepts are important to remember:
   it has moved in your repository; the user will now have to fix up their commit history too.
 
 ## Chapter 10: The Stash and the Reflog
+
 Do you ever feel overwhelmed in your daily development cycle when the constant
 interruptions, demands for bug fixes, and requests from coworkers or managers all
 pile up and clutter the real work you are trying to do? If so, the stash was designed to
 help you!
 
 ### The Stash
+
 The stash is a mechanism for capturing your work in progress, allowing you to
 save it and return to it at a more convenient time. Sure, you can already do that
 using Git’s existing branch and commit mechanisms, but the stash lets you quickly
@@ -4115,6 +4117,7 @@ Another single command restores the index and the working directory, allowing yo
 to your resume where you left off.
 
 #### Use Case: Interrupted Workflow
+
 Whatever the circumstance, you realize that you must store your work in progress,
 clean your slate and work tree, and start afresh. This is a perfect opportunity for git
 stash:
@@ -4188,6 +4191,7 @@ dropping it from the stack, use **git stash apply**. Thus, a git stash pop comma
 is a successful git stash apply followed by a git stash drop.
 
 ##### Viewing the stashed context
+
 The git stash list command lists the stack of saved contexts from most to least recent:
 
 ```shell
@@ -4262,6 +4266,7 @@ entries get older, they increase in numerical order. As such, the different stas
 names are stash@{0} and stash@{1}.
 
 #### Use Case: Updating Local Work in Progress with Upstream Changes
+
 Another classic use case for git stash is when you have local changes that are
 not entirely complete but you want to pull in the latest changes from the upstream
 repository to evaluate whether your current changes break the repository with work
@@ -4330,6 +4335,7 @@ error: please commit or stash them.
 ```
 
 Again, this is where git stash helps:
+
 ```shell
 $ git stash
 Saved working directory and index state WIP on main: 5955d14 Some commit log.
@@ -4379,8 +4385,133 @@ content: the stash is purely a local notion.
 
 ![Pushing only completed, uncommitted work upstream](images/Pushingonlycompleteduncommittedworkupstream.jpg)
 
+#### Use Case: Converting Stashed Changes Into a Branch
 
+Sometimes, stashing your changes leads to a sequence of development on your
+branch, and restoring your stashed state on top of those changes may not make sense.
+In addition, merge conflicts might make popping difficult. Nonetheless, you may still
+want to recover the work you stashed. In situations like this, Git offers the git stash
+branch command to help you. This command converts the contents of a saved stash
+into a new branch based on the commit that was current at the time the stash entry
+was made. Let’s see how that works on a repository with a bit of history in it:
+
+```shell
+$ git log --pretty=one --abbrev-commit
+d5ef6c9 Some commit.
+efe990c Initial commit.
+```
+
+Some files are modified and subsequently stashed:
+
+```shell
+$ git stash
+Saved working directory and index state WIP on main: d5ef6c9 Some commit.
+```
+
+Note that the stash was made against commit d5ef6c9.
+
+Due to other development reasons, more commits are made, and the branch drifts
+away from the d5ef6c9 state:
+
+```shell
+$ git log --pretty=one --abbrev-commit
+2c2af13 Another mod
+1d1e905 Drifting file state.
+d5ef6c9 Some commit.
+efe990c Initial commit.
+
+$ git show-branch -a
+[main] Another mod
+```
+
+And although the stashed work is available, it does’t apply cleanly to the current main branch:
+
+```shell
+$ git stash list
+stash@{0}: WIP on main: d5ef6c9 Some commit.
+
+$ git stash pop
+Auto-merging foo
+CONFLICT (content): Merge conflict in foo
+Auto-merging bar
+CONFLICT (content): Merge conflict in bar
+The stash entry is kept in case you need it again.
+```
+
+Therefore, we need to reset some state and take a different approach, creating a new
+branch called mod that contains the stashed changes:
+
+```shell
+$ git reset --hard main
+HEAD is now at 2c2af13 Another mod
+
+$ git stash branch mod
+Switched to a new branch 'mod'
+On branch mod
+Changes not staged for commit:
+    (use "git add <file>..." to update what will be committed)
+    (use "git restore -- <file>..." to discard changes in working directory)
+        modified: bar
+        modified: foo
+    
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (96e53da61f7e5031ef04d68bf60a34bd4f13bd9f)
+```
+
+There are several important points to notice here. First, **notice that the branch is
+based on the original commit d5ef6c9, and not on the current HEAD commit 2c2af13**:
+
+```shell
+$ git show-branch -a
+! [main] Another mod
+* [mod] Some commit.
+  --
++ [main] Another mod
++ [main^] Drifting file state.
+  +* [mod] Some commit.
+```
+
+Finally, reconstituting the stash state doesn’t automatically commit any of your
+changes onto the new branch. All the stashed file modifications (and index changes, if
+desired) are still left in your working directory on the newly created and checked-out
+branch:
+
+```shell
+$ git commit --dry-run
+# On branch mod
+# Changes not staged for commit:
+#   (use "git add <file>..." to update what will be committed)
+#   (use "git checkout -- <file>..." to discard changes in working directory)
+#
+# modified: bar
+# modified: foo
+#
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+At this point, you can commit the changes onto the new branch, presumably as a
+precursor to further development or merging as you deem necessary:
+
+```shell
+$ git commit -a -m "Stuff from the stash"
+[mod 42c104f] Stuff from the stash
+2 files changed, 2 insertions(+), 0 deletions(-)
+
+$ git show-branch
+! [main] Another mod
+*  [mod] Stuff from the stash
+--
+*  [mod] Stuff from the stash
++  [main] Another mod
++  [main^] Drifting file state.
++* [mod^] Some commit.
+```
+
+**TIP -** The ability to create stashes might be appealing, but be careful not to overuse it and
+create too many stashes. And don’t just convert them to named branches to make them linger!
 
 ### The Reflog
+
+
 
 ## Chapter 11: 
