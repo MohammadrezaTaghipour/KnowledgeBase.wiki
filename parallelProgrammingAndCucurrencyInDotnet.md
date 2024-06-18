@@ -2130,6 +2130,135 @@ In this chapter, we will do the following:
 
 ### Leveraging background threads
 
+In Chapter 1, we learned how to create background threads and discussed some of their uses. **Background
+threads have a lower priority than the primary thread of the process and other thread pool threads**.
+In addition, active background threads will not prevent the user or the system from terminating
+the application.
+
+This means that background threads are perfect for tasks such as the following:
+
+- Writing log and analytics data
+- Monitoring network or filesystem resources
+- Reading data into the application
+
+Do not use background threads for critical application operations such as the following:
+
+- Saving application state
+- Performing database transactions
+- Application data processing
+
+#### Which threads are background threads?
+We have learned that a thread can be explicitly created as a background thread by setting its
+IsBackground property to true. All other threads created by calling a Thread constructor
+are foreground threads by default. The application’s primary (or main) thread is a foreground thread.
+All ThreadPool threads are background threads. This includes all asynchronous operations started
+by the Task Parallel Library (TPL).
+
+So, if all task-based operations such as async methods are executing on background threads, should
+you avoid using them for saving important application data? Will .NET allow your application to
+close while these async / await operations are in process? **If there is a foreground thread awaiting
+an async operation, the application will not terminate until the operation is complete. If you do
+not use await, or you start an operation on the thread pool with Task.Run, it is possible for the
+application to terminate normally before the actions have finished**.
+
+#### Using async, await, tasks, and WhenAll
+**Using async and await in your code is the easiest way to introduce some background work using
+ThreadPool**. An asynchronous method must be decorated with the async keyword and will
+return a System.Threading.Tasks.Task type instead of a void return.
+
+**TIP -** Async methods return Task so the calling method can await the result of the method. If
+you were to create an async method with a void return type, it could not be awaited, and
+the calling code would continue processing subsequent code before the async method had
+completed. It is important to note that only event handlers should be declared as async with
+a void return type.
+
+When you call an async method, there are two common patterns to follow.
+
+- First, you can await the call and set the return type to a variable of the type returned inside the method:
+
+```shell
+await ProcessDataAsync();
+string data = await GetStringDataAsync();
+```
+
+- The second option is to use Task variables when invoking the methods and await them later:
+
+```shell
+Task dataTask = ProcessDataAsync();
+Task<string> stringDataTask = GetStringDataAsync();
+DoSomeOtherSynchronousWork();
+string data = await stringDataTask;
+await dataTask;
+```
+
+Using this second method, the application can execute some synchronous work while the two
+async methods continue to run on background threads. Once the synchronous work is complete,
+the application will await the two async methods.
+
+### Using the thread pool
+There are other ways to use ThreadPool threads in a .NET application. Let’s discuss a situation
+where you want to accomplish the same result that was achieved with async and await in the
+previous example, but the methods to fetch the order data are not marked as async. One option
+is to update the methods to be async. If that code is not within your control to change, you have
+some other options available.
+
+The ThreadPool class has a method called QueueUserWorkItem. This method accepts a
+method to call and queues it for execution on the thread pool. We could use it with our project like this:
+
+```shell
+ThreadPool.QueueUserWorkItem(GetCurrentOrders);
+```
+
+There are a few problems with using this method. **The primary issue is that there is no return value
+to get the list of orders from the method call**. You could work around this issue with some wrapper
+methods that update a shared thread-safe collection such as the BlockingCollection. That
+isn’t a great design, and there is a better option.
+
+**The QueueUserWorkItem method was more commonly used before the introduction of the TPL.
+In today’s task-based world, you can use Task.Run to execute a synchronous method as async**.
+
+```shell
+private async Task LoadOrderDataAsync()
+{
+  Task<List<Order>> currentOrdersTask = Task.Run(GetCurrentOrders);
+  Task<List<Order>> archivedOrdersTask = Task.Run(GetArchivedOrders);
+  List<Order>[] results = await Task.WhenAll(new Task<List<Order>>[] {
+    currentOrdersTask, archivedOrdersTask
+  }).ConfigureAwait(false);
+  ProcessOrders(results[0], results[1]);
+}
+```
+
+This is an excellent way to start incorporating async and await into existing code, but always use
+caution when adding threading to your applications. In this application, the two methods being called
+do not access any shared data. So, there was no need to think about thread safety.
+
+Before we move on to a discussion of the UI thread, there is one other Task method to discuss. The
+Task.Factory.StartNew method is similar in use to Task.Run. In fact, you can use them
+in the same way. This code uses Task.Run to get a Task with the current orders:
+
+```shell
+Task<List<Order>> currentOrdersTask = Task.Run (GetCurrentOrders);
+```
+
+This code does the same thing with Task.Factory.StartNew:
+
+```shell
+Task<List<Order>> currentOrdersTask = Task.Factory.StartNew (GetCurrentOrders);
+```
+
+In this case, you should use Task.Run. It is a newer method and is simply a shortcut meant to
+simplify the most common use cases. The Task.Factory.StartNew method has some additional overloads for specific uses. This example uses StartNew to call GetCurrentOrders with some
+optional parameters:
+
+```shell
+Task<List<Order>> currentOrdersTask = Task.Factory.StartNew(GetCurrentOrders,
+  CancellationToken.None,
+  TaskCreationOptions.AttachedToParent,
+  TaskScheduler.Default);
+```
+
+### Updating the UI thread without exceptions
 
 
 # Part 2: Parallel Programming and Concurrency with C#
