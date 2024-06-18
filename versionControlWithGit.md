@@ -4262,8 +4262,122 @@ entries get older, they increase in numerical order. As such, the different stas
 names are stash@{0} and stash@{1}.
 
 #### Use Case: Updating Local Work in Progress with Upstream Changes
+Another classic use case for git stash is when you have local changes that are
+not entirely complete but you want to pull in the latest changes from the upstream
+repository to evaluate whether your current changes break the repository with work
+from the new changes. In the Git manuals, this is referenced as the “pull into a dirty
+tree” scenario. It goes something like this: you’re developing in your local repository
+and have made several commits. You still have some modified files that haven’t been
+committed yet, but you realize there are upstream changes that you want to make. If
+you have conflicting modifications, a simple git pull will fail, refusing to overwrite
+your local changes. One quick way to work around this problem is to use git stash:
 
+```shell
+$ git pull
+# ... pull fails due to merge conflicts ...
 
+$ git stash
+Saved working directory and index state WIP on main: e4896bd ...
+
+$ git pull
+$ git stash pop
+Already up to date.
+On branch main
+...
+...
+Dropped refs/stash@{0} (39351f8d3bd89116df89a67119831638d6268180)
+```
+
+At this point, **you may or may not need to resolve conflicts created by the pop**.
+
+If you have new, uncommitted (and hence “untracked”) files as part of your local
+development, it is possible that a git pull that would also introduce a file of the
+same name might fail, thus not wanting to overwrite your version of the new file.
+In this case, add the **--include-untracked option to your git stash** so that it also
+stashes your new, untracked files along with the rest of your modifications. That will
+ensure a completely clean working directory for the pull.
+
+In a similar scenario, git stash can be used when you want to move modified work
+out of the way, enabling a clean pull --rebase. This would typically happen just
+prior to pushing your local commits upstream:
+
+```shell
+# ... edit and commit ...
+# ... more editing and working...
+
+$ git commit --dry-run
+# On branch main
+# Your branch is ahead of 'origin/main' by 2 commits.
+#
+# Changed but not updated:
+#   (use "git add <file>..." to update what will be committed)
+#   (use "git restore -- <file>..." to discard changes in working directory)
+#   
+#     modified: file1.h
+#     modified: file1.c
+#
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+At this point, you may decide that the commits you have already made should
+go upstream, but you also want to leave the modified files here in your working
+directory. However, Git refuses to pull:
+
+```shell
+$ git pull --rebase
+error: cannot pull with rebase: You have unstaged changes.
+error: please commit or stash them.
+```
+
+Again, this is where git stash helps:
+```shell
+$ git stash
+Saved working directory and index state WIP on main: 5955d14 Some commit log.
+
+$ git pull --rebase
+remote: Counting objects: 63, done.
+remote: Compressing objects: 100% (43/43), done.
+remote: Total 43 (delta 36), reused 0 (delta 0)
+Unpacking objects: 100% (43/43), done.
+From ssh://git/var/git/my_repo
+  871746b..6687d58 main -> origin/main
+Successfully rebased and updated refs/heads/main.
+```
+
+After you pull in upstream commits and rebase your local commits on top of them,
+your repository is in good shape to send your work upstream. If desired, you can
+readily push them now:
+
+```shell
+# Push upstream now if desired!
+$ git push
+```
+
+or after restoring your previous working directory state:
+
+```shell
+$ git stash pop
+Auto-merging file1.h
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+
+Changed but not updated:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore -- <file>..." to discard changes in working directory)
+    modified: file1.h
+    modified: file1.c
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (7e2546f5808a95a2e6934fcffb5548651badf00d)
+
+$ git push
+```
+
+If you decide to git push after popping your stash, remember that only completed,
+committed work will be pushed. There’s no need to worry about pushing your partial,
+uncommitted work. There is also no need to worry about pushing your stashed
+content: the stash is purely a local notion.
+
+![Pushing only completed, uncommitted work upstream](images/Pushingonlycompleteduncommittedworkupstream.jpg)
 
 
 
