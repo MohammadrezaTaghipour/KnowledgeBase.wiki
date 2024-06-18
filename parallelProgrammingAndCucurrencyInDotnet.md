@@ -2120,7 +2120,7 @@ this happens:
 - **Too much threading**: Creating too many thread pool threads will result in more idle threads waiting to be
   processed. It also increases the likelihood of thread contention and starvation.
 
-## Chapter 4: Asynchronous Programming with C#
+## Chapter 4: User Interface Responsiveness and Threading
 
 In this chapter, we will do the following:
 
