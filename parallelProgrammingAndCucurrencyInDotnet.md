@@ -2148,6 +2148,7 @@ Do not use background threads for critical application operations such as the fo
 - Application data processing
 
 #### Which threads are background threads?
+
 We have learned that a thread can be explicitly created as a background thread by setting its
 IsBackground property to true. All other threads created by calling a Thread constructor
 are foreground threads by default. The application’s primary (or main) thread is a foreground thread.
@@ -2162,6 +2163,7 @@ not use await, or you start an operation on the thread pool with Task.Run, it is
 application to terminate normally before the actions have finished**.
 
 #### Using async, await, tasks, and WhenAll
+
 **Using async and await in your code is the easiest way to introduce some background work using
 ThreadPool**. An asynchronous method must be decorated with the async keyword and will
 return a System.Threading.Tasks.Task type instead of a void return.
@@ -2196,6 +2198,7 @@ async methods continue to run on background threads. Once the synchronous work i
 the application will await the two async methods.
 
 ### Using the thread pool
+
 There are other ways to use ThreadPool threads in a .NET application. Let’s discuss a situation
 where you want to accomplish the same result that was achieved with async and await in the
 previous example, but the methods to fetch the order data are not marked as async. One option
@@ -2248,7 +2251,8 @@ Task<List<Order>> currentOrdersTask = Task.Factory.StartNew (GetCurrentOrders);
 ```
 
 In this case, you should use Task.Run. It is a newer method and is simply a shortcut meant to
-simplify the most common use cases. The Task.Factory.StartNew method has some additional overloads for specific uses. This example uses StartNew to call GetCurrentOrders with some
+simplify the most common use cases. The Task.Factory.StartNew method has some additional overloads for specific uses.
+This example uses StartNew to call GetCurrentOrders with some
 optional parameters:
 
 ```shell
@@ -2260,6 +2264,54 @@ Task<List<Order>> currentOrdersTask = Task.Factory.StartNew(GetCurrentOrders,
 
 ### Updating the UI thread without exceptions
 
+When working with managed threading in .NET applications, there are many pitfalls that developers
+must learn to avoid. One of the common mistakes developers make is writing code that updates a UI
+control in a Windows application from a non-UI thread. This kind of error will not be detected by
+the compiler. Developers will receive a runtime error indicating that a control created on the main
+thread cannot be modified on another thread.
+
+So, how do you avoid these runtime errors? The best way to avoid them is by not updating UI controls
+from background threads at all.
+
+If you are updating UI controls directly in your code, either in a WinForms application or in the
+code-behind file of a WPF control, you can use an Invoke call to push the execution to the main
+thread.
+
+```shell
+public partial class Form1 : Form
+{
+  public Form1()
+  {
+    InitializeComponent();
+  }
+  private void btnRunInBackground_Click(object sender, EventArgs e)
+  {
+    Task.Run(UpdateUsername);
+  }
+  private void btnRunOnMainThread_Click(object sender, EventArgs e)
+  {
+    UpdateUsername();
+  }
+  private void UpdateUsername()
+  {
+      var updateAction = new Action(() => {
+        usernameTextBox.Text = "John Doe";
+    });
+    
+    if (this.InvokeRequired)
+    {
+      this.Invoke(updateAction);
+    }
+    else
+    {
+      updateAction();
+    }
+  }
+}
+```
+
+Keep in mind that if the main
+thread is busy with other work, your background thread will wait here for this action to complete.
 
 # Part 2: Parallel Programming and Concurrency with C#
 
