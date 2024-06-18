@@ -4511,7 +4511,94 @@ $ git show-branch
 create too many stashes. And don’t just convert them to named branches to make them linger!
 
 ### The Reflog
+The **reflog is a record of changes to the tips of branches within nonbare repositories**.
+Every time an update is made to any ref, including HEAD, the reflog is updated to
+record how that ref has changed. Think of the reflog as a trail of breadcrumbs showing
+where you and your refs have been. With that analogy, you can also use the reflog
+to follow your trail of crumbs and trace back through your branch manipulations.
 
+Some of the basic operations that record reflog updates include:
+- Cloning
+- Pushing
+- Making new commits
+- Changing or creating branches
+- Rebase operations
+- Reset operations
 
+**TIP -** A bare repository is a repository that is set up on a server and
+has no working directory. You can think of it as being similar to a blueprint.
+
+So, what does the reflog look like?
+```shell
+a44d980 HEAD@{0}: reset: moving to main
+79e881c HEAD@{1}: commit: last foo change
+a44d980 HEAD@{2}: checkout: moving from main to fred
+a44d980 HEAD@{3}: rebase -i (finish): returning to refs/heads/main
+a44d980 HEAD@{4}: rebase -i (pick): Tinker bar
+a777d4f HEAD@{5}: rebase -i (pick): Modify bar
+e3c46b8 HEAD@{6}: rebase -i (squash): More foo and bar with additional stuff.
+8a04ca4 HEAD@{7}: rebase -i (squash): updating HEAD
+1a4be28 HEAD@{8}: checkout: moving from main to 1a4be28
+ed6e906 HEAD@{9}: commit: Tinker bar
+6195b3d HEAD@{10}: commit: Squash into 'more foo and bar'
+488b893 HEAD@{11}: commit: Modify bar
+1a4be28 HEAD@{12}: commit: More foo and bar
+8a04ca4 HEAD@{13}: commit (initial): Initial foo and bar.
+```
+
+Although the reflog records transactions for all refs, git reflog show displays the
+transactions for only one ref at a time. The previous example shows the default ref,
+HEAD. If you recall that branch names are also refs, you will realize that you can
+also get the reflog for any branch as well. From the previous example, we can see
+that there is also a branch named fred, so we can display its changes in another command:
+
+```shell
+$ git reflog fred
+a44d980 fred@{0}: reset: moving to main
+79e881c fred@{1}: commit: last foo change
+a44d980 fred@{2}: branch: Created from HEAD
+```
+
+So what good is all that? Here’s the interesting aspect of the reflog: the sequentially
+numbered HEAD names (e.g., HEAD@{1}) can be used as symbolic names of commits
+for any Git command that takes a commit, for example:
+
+```shell
+$ git show HEAD@{10}
+commit 6195b3dfd30e464ffb9238d89e3d15f2c1dc35b0
+Author: Jon Loeliger <jdl@example.com>
+Date: Sat Oct 29 09:57:05 2011 -0500
+Squash into 'more foo and bar'
+diff --git a/foo b/foo
+index 740fd05..a941931 100644
+--- a/foo
++++ b/foo
+@@ -1,2 +1 @@
+-Foo!
+-more foo
++junk
+```
+One more concern to address: if Git is maintaining a transaction history of every
+operation performed on every ref in the repository, does’t the reflog eventually
+become huge?
+
+Luckily, no. Git automatically runs a garbage collection process occasionally. **During
+this process, some of the older reflog entries are expired and dropped**. Normally, a
+commit that is otherwise not referenced or reachable from some branch or ref will
+expire after a default of 30 days, and commits that are reachable expire after a default
+of 90 days. Take a look at Figure 10-3.
+
+![Unreachable commits](images/unreachableCommits.jpg)
+
+In Figure 10-3, commits G, H, and I are unreachable commits. Commits A through F
+are reachable commits. The key here is where the HEAD is pointing to. You can see that
+for commits G, H, and I, HEAD is in a detached HEAD mode, and those commits are not
+associated with a branch name. This is a result of directly checking out to commit B,
+followed by adding new commits from that point on.
+
+```shell
+$ git reflog expire --expire=now --all
+$ git gc
+```
 
 ## Chapter 11: 
