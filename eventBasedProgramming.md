@@ -72,6 +72,10 @@ to **shift coupling around in the system until it occurs only in desirable place
 
 ## The Coupling Symbol
 
+The symbol is not a Greek letter and should be read as coupling or is coupled to.
+
+![Coupling symbol](images/couplingSymbol.jpg)
+
 ## Is Coupling Bad?
 
 ## The Nature of Coupling
