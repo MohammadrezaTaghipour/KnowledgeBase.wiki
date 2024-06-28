@@ -87,13 +87,93 @@ is **an effect**. It is the consequence of problems introduced at analysis, desi
 
 ## The Nature of Coupling
 
-
+Just how bad the effects of coupling are depends on where it was introduced in the system and which development phases
+are impacted by it.
+I’ll discuss the two key phases: **build time and run time**.
 
 ### Static Coupling
 
+Static coupling occurs between classes A and B when A contains references to symbols defined
+in B. A symbol is a name that can indicate anything from a constant to an enumeration to a method
+to a type declared inside B (such as a field or inner class).
+
+![Static Coupling](images/staticCoupling.jpg)
+
+Just as static coupling can occur between classes, it can also occur between components. Statically
+coupled components must always be kept in sync with each other during the development process.
+Changing one component might break the compilation of other components that are statically
+coupled to it, requiring you to change those components as well. As a result, changes in one component
+can produce a ripple of changes throughout the system and involve several members of the development
+team.
+
+Mathematical Properties of Static Coupling
+
+#### Commutativity vs. Transitivity
+
+Commutativity refers to the property that the order in which two numbers are added or multiplied does not affect the
+result. For example, in addition, the commutative property states that a + b = b + a for any two numbers a and b. In
+multiplication, the commutative property states that a * b = b * a for any two numbers a and b.
+
+Transitivity, on the other hand, refers to the property that if a certain relation holds between two elements, and the
+same relation holds between the second element and a third element, then the same relation must hold between the first
+and third elements. For example, if a = b and b = c, then it follows that a = c.
+
+#### Commutativity
+
+Static coupling is not commutative.
+
+##### Transitivity with Languages That Separate Declarations and Implementations
+
+With languages that separate the class declaration from the implementation, static coupling is transitive,
+if coupling is due to items in the declaration.
+
+##### Transitivity with Languages That Merge Declarations and Implementations
+
+With languages that merge the class declaration and implementation together, **static coupling is not
+transitive**. To understand why, let class A be statically coupled to class B, by embedding a reference
+to class B. Let class B be statically coupled to class C, by embedding a reference to class C. To compile B,
+you need to have C. To compile A, you need to have B, but not C, because A doesn’t reference anything
+defined in class C. Everything the compiler needs to compile A is contained in the compiled code for
+B, so C is not necessary.
+
 ### Dynamic Coupling
 
+Dynamic coupling is a run-time dependency.
+
+![Dynamic coupling is introduced through a direct typed reference.](images/dynamicCouplingDirectTypesReference.jpg)
+
+In this example, assume class A uses the typed reference named myReference to call B.Method1.
+Class A is dynamically coupled to B because the executable code for B.Method1 must be present at
+run time in order to run A. Note that class A is also statically coupled to B, because A references the
+type B (through the typed reference myReference). It is possible to eliminate the static coupling by
+separating the interface of B from the implementation of B, as shown in Figure 1-7.
+
+![Dynamic coupling is introduced through a reference to an interface of a class.](images/dynamicCouplingDCallingInterface.jpg)
+
+Now class A holds a reference to type B, but the executable code for Method1 is in class C, derived
+from B. If you assume that A.myReference is initialized using a reference received from another object,
+A will have dynamic, but not static, coupling to C. A will think myReference points to a B object, while
+it actually points to a C object. Class A does’t know about the existence of C, and calls C.Method1
+through B’s interface. Class A is statically coupled to B because the compiler needs to know the
+layout of type B in order for A to call B.Method1. At run time, C needs to be present, because A calls
+C’s implementation of B.Method1.
+
+#### Mathematical Properties of Dynamic Coupling
+
+##### Commutativity
+
+Dynamic coupling is not commutative.
+
+##### Transitivity
+
+Dynamic coupling is transitive.
+
 ### Static vs. Dynamic Coupling
+
+Which type of coupling is worse: static or dynamic? The short answer is static coupling, because it
+manifests itself at compile time.
+
+The **changeability** and the **Safety** is the matter of difference here.
 
 ## Coupling Flavors
 
