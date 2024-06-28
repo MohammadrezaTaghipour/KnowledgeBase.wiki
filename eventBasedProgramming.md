@@ -78,7 +78,16 @@ The symbol is not a Greek letter and should be read as coupling or is coupled to
 
 ## Is Coupling Bad?
 
+Yes, coupling is bad, but not all forms of coupling are equal.
+
+However, concluding that coupling is the root of all
+evils in software development would not be correct. For one thing, there are many evils that aren’t
+dependent on coupling. Moreover, coupling isn’t really the root of anything. Rather than a cause, it
+is **an effect**. It is the consequence of problems introduced at analysis, design, or implementation time.
+
 ## The Nature of Coupling
+
+
 
 ### Static Coupling
 
