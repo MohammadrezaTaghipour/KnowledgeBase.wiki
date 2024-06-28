@@ -341,8 +341,54 @@ void GetLongCommand(string theCommand)
 
 #### Literal Logic Coupling
 
+In Listing 1-4, the two methods contained equipotent algorithms for extracting the command code
+from a message. To get the command code, the algorithms used a hard-coded literal value to denote
+the position of the command code in the message.
+
+```text
+hashtable["MyKey"] = "MyValue";
+
+then T2 retrieves the value with the code
+
+object myValue = hashtable["MyKey"];
+```
+
+Another example:
+
+```csharp
+A[0] = "Frankenstein";
+A[1] = "Mary Shelley";
+A[2] = "1-593-08005-0";
+```
+
+The message contains a sequence of strings. The first element of the message contains the book
+title, the second contains the author, and the third contains the book’s ISBN. In order for T2 to extract
+meaningful information, T2 needs to know several things about the message, such as:
+
+1. The message describes checked-out books.
+2. The message contains strings.
+3. The strings describe a book title, author, and ISBN, in that specific order.
+
+**TIP-** A special case of LLC can occur even when no literal values are embedded explicitly in the code,
+but are implied: This type of LLC occurs when using streams to exchange information. If the writer
+adds items to the stream, those items have an **implicit order in the stream**. Although the writer doesn’t
+use literals to indicate where items go in the stream, every item has its place. A class that reads the
+stream must know the ordering of items in the stream. Streams are a subset of a broader class of
+shared resources called implicitly ordered resources. **Any time an implicitly ordered resource is used
+to send information between two parties, those parties incur literal logic coupling**.
+
+#### Mathematical Properties of Logic Coupling
+
+##### Commutativity
+
+Logic coupling is commutative.
+
+##### Transitivity
+
+Logic coupling is transitive.
 
 ### Type Coupling
+
 
 ### Signature Coupling.
 
