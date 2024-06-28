@@ -55,6 +55,21 @@ The idea here is that you don’t want to introduce coupling into parts that are
 unless you have no other choice. Together, you should consider these two axioms the guiding principles
 of system design.
 
+### Coupling Is Inevitable
+
+**Theorem 1:** It is impossible to build a software system in which all components are completely decoupled from each
+other.
+
+You may remove all the coupling from some of the parts; you can even remove some of the
+coupling from all the parts; but you can’t remove all of the coupling from all the parts.
+
+An important job during the design phase is to reduce the overall coupling in a system to the
+lowest level possible. But a problem arises: How do you know when you’re finished? In other words,
+**how do you know when coupling is at the lowest level possible?** The goal is to ensure that all complex
+classes and components are entirely decoupled from other components. To accomplish this, and
+because you know that you can’t eliminate coupling completely from a system, you must find ways
+to **shift coupling around in the system until it occurs only in desirable places**.
+
 ## The Coupling Symbol
 
 ## Is Coupling Bad?
