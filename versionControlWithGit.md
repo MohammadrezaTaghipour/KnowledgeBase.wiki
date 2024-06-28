@@ -4511,6 +4511,7 @@ $ git show-branch
 create too many stashes. And don’t just convert them to named branches to make them linger!
 
 ### The Reflog
+
 The **reflog is a record of changes to the tips of branches within nonbare repositories**.
 Every time an update is made to any ref, including HEAD, the reflog is updated to
 record how that ref has changed. Think of the reflog as a trail of breadcrumbs showing
@@ -4518,6 +4519,7 @@ where you and your refs have been. With that analogy, you can also use the reflo
 to follow your trail of crumbs and trace back through your branch manipulations.
 
 Some of the basic operations that record reflog updates include:
+
 - Cloning
 - Pushing
 - Making new commits
@@ -4529,6 +4531,7 @@ Some of the basic operations that record reflog updates include:
 has no working directory. You can think of it as being similar to a blueprint.
 
 So, what does the reflog look like?
+
 ```shell
 a44d980 HEAD@{0}: reset: moving to main
 79e881c HEAD@{1}: commit: last foo change
@@ -4578,6 +4581,7 @@ index 740fd05..a941931 100644
 -more foo
 +junk
 ```
+
 One more concern to address: if Git is maintaining a transaction history of every
 operation performed on every ref in the repository, does’t the reflog eventually
 become huge?
@@ -4601,4 +4605,72 @@ $ git reflog expire --expire=now --all
 $ git gc
 ```
 
-## Chapter 11: 
+## Chapter 11:
+
+### Repository Concepts
+
+#### Bare and Development Repositories
+
+A development repository is used for normal, daily development. It maintains the
+notion of a current branch and provides a checked-out copy of the current branch in
+a working directory. All of the repositories mentioned in the book so far have been
+development repositories.
+
+In contrast, a bare repository has no working directory and shouldn’t be used for
+normal development. Also, a bare repository has no notion of a checked-out branch.
+Think of a bare repository as simply the contents of the .git directory. In other words,
+you shouldn’t make commits in a bare repository.
+
+A bare repository might seem to be of little use, but its role is crucial: to serve as
+an authoritative focal point for collaborative development. **Other developers clone
+and fetch from the bare repository and push updates to it**.
+
+```shell
+# Development (nonbare) repo
+$ cd /tmp
+
+$ git init -b main fluff
+Initialized empty Git repository in /private/tmp/fluff/.git/
+```
+
+If you issue a git clone command with the --bare option, Git creates a bare
+repository; otherwise, a development repository is created.
+Notice that we did not say that git clone --bare creates a
+new or empty repository. We said it creates a bare repository.
+And that newly cloned repository will contain a copy of the content from the upstream repository.
+
+#### Repository Clones
+The **git clone** command creates a new Git repository based on the original repository
+that you specify via a filesystem or network address.
+
+In normal git clone use, the local development branches of
+the original repository, stored within .git/refs/heads/, become
+remote-tracking branches in the new clone under .git/refs/remotes/.
+Remote-tracking branches within .git/refs/remotes/ in the original
+repository are not cloned.
+
+```shell
+$ git clone my_website new_website
+```
+
+Here, my_website is considered the original, “remote” repository. The new, resulting
+clone is new_website.
+
+By default, each new clone maintains a link back to its parent repository via a remote
+called origin. However, the original repository has no knowledge of nor does it
+maintain a link to any clone. It is purely a one-way relationship.
+
+The name origin isn’t special in any way. If you don’t want to use it, simply specify an
+alternative name with the --origin name option during the clone operation.
+
+```shell
+$ git clone git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git  --origin somename
+```
+
+#### Remotes
+
+
+
+
+
+

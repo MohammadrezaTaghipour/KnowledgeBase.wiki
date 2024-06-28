@@ -1,1 +1,107 @@
-# Event-based programming
+# Introduction
+
+## What Is an Event-Based System?
+
+A software system is said to be event-based if its parts **interact** primarily using event notifications.
+In this context, a part is anything containing code, such as a module of functions, an object, or a
+component made up by classes and objects. **Notifications are basically signals sent from one part to
+another, in response to an event**. The focus of this book is not so much on how to structure individual
+parts internally, but on how to use events and notifications as an **interconnection fabric**.
+
+## Event-Based Architectures Are Better
+
+Why is an event-based approach useful? An event-based system is made up of a collection of independent parts that
+interact using event notifications. A system designed this way is easier to build, test, and maintain
+
+What problem does an event-based design try to solve? The answer is this: **coupling**.
+
+An event-based system **reduces the overall complexity of a system**. A side effect is an **increase in
+complexity at the local level**. Parts that interact in an event-based system are generally simpler from
+a coding standpoint, but their operation may be more difficult to understand without seeing the rest
+of the system.
+
+# Chapter 1
+
+## Coupling
+
+stovepipe system:
+
+The expression came about several years
+ago to denote large, monolithic systems, in which none of the system could be used unless all of the
+code was present. Stovepipe systems are the **epitome of nonreusability**. To enhance reusability, you
+should design components with an eye toward the **minimization of dependencies on other components**.
+
+![Stovepipe system](images/stovepipeSystem.jpg)
+
+Thirty years ago, Stevens, Myers, and Constantine1 first defined coupling in a software system
+as the measure of the strength of association established by a connection from one module to another.
+Coupling is frequently cited with another parameter called cohesion. In their paper, Stevens et al.
+defined cohesion as the degree of connectivity among the elements of a single module. Together, coupling
+and cohesion are important indicators of the quality of a software system. While coupling looks at
+the external dependencies between modules, cohesion looks at the internal ones of a single module.
+In the context of event-based systems, the word module should be understood as component.
+In the broadest terms, coupling indicates the presence of interdependencies between classes
+
+**Axiom 1:**  The more complex a class or component is, the more decoupled it should be.
+
+Axiom 1 might appear to be paradoxical, because the more complex a part is, the more coupled
+it tends to be with other parts. The point is that coupling introduces complexity, so if a part is complex
+to start with, due to its internal business logic, then you want to avoid increasing this complexity
+further with coupling. The following is an immediate consequence of the first axiom:
+
+**Axiom 2:**  Coupling should be introduced into simpler classes and components first.
+
+The idea here is that you don’t want to introduce coupling into parts that are inherently complex,
+unless you have no other choice. Together, you should consider these two axioms the guiding principles
+of system design.
+
+## The Coupling Symbol
+
+## Is Coupling Bad?
+
+## The Nature of Coupling
+
+### Static Coupling
+
+### Dynamic Coupling
+
+### Static vs. Dynamic Coupling
+
+## Coupling Flavors
+
+### Logic Coupling
+
+### Type Coupling
+
+### Signature Coupling.
+
+## Coupling Space
+
+## Coupling Charts
+
+## Coupling Diagrams
+
+## Coupling Transforms
+
+### Logic-Coupling Transforms
+
+### Type-Coupling Transforms
+
+### Common Coupling Scenarios
+
+## Coupling with User-Defined Types
+
+### Coupling Due to Interfaces
+
+### Coupling Due to Method Parameters
+
+
+
+
+
+
+
+
+
+
+
