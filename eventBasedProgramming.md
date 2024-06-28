@@ -177,7 +177,170 @@ The **changeability** and the **Safety** is the matter of difference here.
 
 ## Coupling Flavors
 
+In this book, I’ll look at the coupling kaleidoscope in yet a different way, identifying three
+orthogonal flavors of coupling that you can treat as dimensions in a mathematical coupling space:
+
+- Logic coupling: This flavor is the least desirable of the three and is also the most abstract and
+  insidious. Logic coupling does’t impede the software development process, but it can result
+  in run-time errors that are hard to find. Logic coupling often causes headaches during the
+  maintenance phase.
+- Type coupling: This flavor is probably the most recognizable form of coupling. It arises when
+  one component or class uses a type defined in a different component or class.
+- Signature coupling: This flavor occurs only at run time and **has the potential to completely
+  decouple classes from each other**.
+
 ### Logic Coupling
+
+If two classes share information or make assumptions about each other, then they are coupled at the
+logic level.
+
+![Logic coupling](images/logicCoupling.jpg)
+
+Let T1 and T2 be two classes. Don’t worry whether T1 and T2 are part of the same component
+or not. There are basically two different ways in which T1 can share something with T2, in terms of
+logic coupling:
+
+-Algorithmic logic coupling: This type of sharing is a subflavor of logic coupling where T1
+contains an algorithm that is related to an algorithm contained in T2.
+
+- Literal logic coupling: This type of sharing is a subflavor of logic coupling where T1 contains a
+  literal value that is also contained in T2 and is used for the same conceptual purpose.
+
+#### Algorithmic Logic Coupling
+
+The easiest way to describe algorithmic logic coupling (ALC) is with an example. Let T1 and T2 be
+two classes. T1 uses an algorithm F to encrypt data, which is then sent to T2. If T2 needs to decrypt
+the data, it needs a decryption algorithm that I’ll call G. It is obvious that the algorithm G is dependent
+on the algorithm F. If T1 changes the way it encrypts the data, then T2 also needs to change the
+way it decrypts the data. Class T2 is said to have algorithmic logic coupling, or simply algorithmic
+coupling, to T1, as shown in Figure 1-9.
+
+![Algorithmic logic coupling between T1 and T2](images/algorithmicLogic.jpg)
+
+##### Complementary Algorithms
+
+An algorithm G is the complement of an algorithm F if G completes an operation begun by F.
+You can find complementary algorithms for any operation that is characterized by two facets or
+phases. There are many examples, but here are a few:
+
+- Compression/decompression
+- Encryption/decryption
+- Writer/readers
+- Producer/consumers
+- Start/stop operations
+- Open/close operations
+
+```shell
+Listing 1-1. An Example of Complementary Writer and Reader Algorithms
+public class T1
+{
+    public void WriteMessages(StreamWriter theWriter, ArrayList theMessages)
+    {
+        // write all the messages
+        foreach (string s in theMessages)
+            theWriter.WriteLine(s);
+    }
+}
+
+public class T2
+{
+    public void ReadMessages(StreamReader theReader, ArrayList theMessages)
+    {
+        // read all the messages
+        while (true)
+        {
+            string s = theReader.ReadLine();
+            if (s == null)
+                break; // end of file
+            theMessages.Add(s);
+        }
+    }
+}
+```
+
+Note that the relationship “is the complement of” is not commutative. If T2 is the complement
+of T1, you can’t conclude that T1 is the complement of T2. For example, the reader algorithm in this
+example logically completes the writer algorithm, so the reader is the complement of the writer. The
+writer is not the complement of the reader, because the writer does not logically complete any operation
+begun by the reader.
+
+###### Inverse Algorithms
+
+Given two algorithms F and G, you can state that G = Inverse(F), for a given initial system state
+S0, if G(F(S0)) = S0.
+
+When G can invert F only for a certain subset of the possible initial system states, then G is the bounded
+inverse of F, where the bound denotes the set of system states for which G is able to invert F. For
+example, if G is able to invert F only for the initial states {S0, S2}, then G is the bounded inverse of F
+for the set of initial states {S0, S2}. Using mathematical symbols, I’ll state this using this formula:
+
+```text
+G = InverseT(F) where T = {S0, S2}
+```
+
+When G can invert F for any arbitrary initial state, then G is the unbounded inverse of G, or simply the inverse of
+F. An unbounded inverse of F, G can be described using this equation, where Sx is an arbitrary initial
+system state:
+
+```text
+G(F(Sx)) = Sx
+        Using the Inverse function, you can also write this:
+G = Inverse(F)
+```
+
+###### Symmetric Algorithms
+
+Although the relationship is-the-inverse-of is not generally commutative, there
+is a subset of inverse algorithms in which the relationship is commutative.
+
+Two algorithms F and G are symmetric of each other if F is the inverse of G and vice versa.
+
+```text
+G = Symmetric T(F) where T = {S0, S1}
+    
+    You could express exactly the same symmetry using this expression:
+
+F = Symmetric T(G) where T = {S0, S1}
+```
+
+```csharp
+Listing 1-3. Checking to See If Two Algorithms Are Mutually Symmetric
+bool AreFunctionsSymmetric(char theChar, int theDigit)
+{
+    if (theChar != DigitToAscii(AsciiToDigit(theChar)))
+        return false;
+    if (theDigit != AsciiToDigit(DigitToAscii(theDigit)))
+        return false;
+    return true;
+}
+```
+
+###### Equipotent Algorithms
+
+Given two algorithms F and G, and an initial system state S0, F and G are equipotent if they both produce
+the final state S1.
+
+Two algorithms are equipotent if they achieve the same goals.
+
+![Equipotent Algorithms](images/equipotentAlgorithms.jpg)
+
+```csharp
+Listing 1-4. Two Methods That Contain Equipotent Algorithms
+char commandCode;
+char parameters;
+void GetSimpleCommand(string theCommand)
+{
+    commandCode = theCommand[0];
+}
+void GetLongCommand(string theCommand)
+{
+    commandCode = theCommand[0];
+    parameters = theCommand[1];
+}
+```
+
+#### Literal Logic Coupling
+
 
 ### Type Coupling
 
