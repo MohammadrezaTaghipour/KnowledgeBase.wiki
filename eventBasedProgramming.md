@@ -474,9 +474,40 @@ from T2. Figure 1-16 shows T1 using a class T3 derived from T2.
 
 #### Platform Coupling
 
+The coupling that exists between a class and a built-in type is a special case of type coupling
+called platform type coupling, or simply platform coupling.
 
+All OO software incurs platform coupling, but
+the presence of this form of coupling does’t typically reduce the quality of a software system. The
+assumption here is that the built-in components and types are stable and well tested.
+
+![Platform coupling](images/platformCoupling.jpg)
+
+#### Mathematical Properties of Type Coupling
+
+##### Commutativity
+
+Type coupling is not commutative.
+
+##### Transitivity with Languages That Separate Declarations from Implementations
+
+With languages that separate the class declaration from the implementation, static coupling is transitive
+if coupling is due to type references in a class declaration.
+
+Things change if the referenced types are not in header files but in implementation files.
+Assume A.cpp contains a reference to B. It follows that A.cpp needs to include the file B.h. Assume
+also that B.cpp contains a reference to C, so B.cpp needs to include the file C.h. To compile B, the
+compiler needs C.h. To compile A, the compiler needs B.h. This time, B.h contains no references to C, so
+the compiler won’t need C. The implication is that, in this scenario, type coupling is not transitive.
+
+##### Transitivity with Languages That Merge Declarations from Implementations
+
+With languages that merge the class declaration and implementation together, type coupling is not
+transitive.
 
 ### Signature Coupling.
+
+
 
 ## Coupling Space
 
