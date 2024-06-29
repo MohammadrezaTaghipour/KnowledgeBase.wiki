@@ -200,7 +200,7 @@ Let T1 and T2 be two classes. Don’t worry whether T1 and T2 are part of the sa
 or not. There are basically two different ways in which T1 can share something with T2, in terms of
 logic coupling:
 
--Algorithmic logic coupling: This type of sharing is a subflavor of logic coupling where T1
+- Algorithmic logic coupling: This type of sharing is a subflavor of logic coupling where T1
 contains an algorithm that is related to an algorithm contained in T2.
 
 - Literal logic coupling: This type of sharing is a subflavor of logic coupling where T1 contains a
