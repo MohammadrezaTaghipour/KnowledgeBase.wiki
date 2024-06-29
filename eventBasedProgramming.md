@@ -391,6 +391,24 @@ Logic coupling is transitive.
 
 ### Type Coupling
 
+Type coupling occurs when an external type is referenced.
+
+![Classes that have type coupling](images/typeCoupling.jpg)
+
+What’s an external type? Given a type T1, a type T2 is external to T1 if defined outside T1. Type
+coupling can be static and/or dynamic. To understand when it’s static and when it’s dynamic, you
+have to be more specific about what T1 references in T2 and how T1 uses the reference. Type
+coupling is introduced in two basic situations:
+
+- If T1 creates instances of T2
+- If T1 contains references to T2
+
+#### Unambiguous Type Coupling
+
+
+#### Ambiguous Type Coupling
+
+#### Platform Coupling
 
 ### Signature Coupling.
 
