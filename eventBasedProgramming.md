@@ -93,7 +93,7 @@ I’ll discuss the two key phases: **build time and run time**.
 
 ### Static Coupling
 
-Static coupling occurs between classes A and B when A contains references to symbols defined
+Static coupling occurs between classes A and B when A **contains references** to symbols defined
 in B. A symbol is a name that can indicate anything from a constant to an enumeration to a method
 to a type declared inside B (such as a field or inner class).
 
