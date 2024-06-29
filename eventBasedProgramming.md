@@ -405,10 +405,76 @@ coupling is introduced in two basic situations:
 
 #### Unambiguous Type Coupling
 
+Assume a type T1 has a reference to a type T2. If T1 uses the reference to create instances of T2, then
+T1 must have access to T2 at run time in order to invoke the constructor for T2.
+
+There are two common situations in which UTC occurs: between
+
+- unrelated classes
+- related classes
+
+![Unambiguous type coupling between unrelated classes](images/unrelatedUnambiguousTypeCoupling.jpg)
+
+If T1 and T2 are related through inheritance, T1 implicitly calls the constructor for T2 when T1
+is being instantiated. Assume T1 is derived from T2, as shown in Figure 1-13.
+This call is made to the unambiguous type T2, and **no substitutes** (e.g., derived classes) are acceptable.
+
+![Unambiguous type coupling between T1 and T2, due to inheritance](images/relatedUnambiguousTypeCoupling.jpg)
+
+##### K-coupling
+
+K-coupling occurs between two classes Class1 and Class2 when Class2 defines some constant K that
+Class1 uses explicitly. To show K-coupling on diagrams, I’ll use the symbol 􀁶 subscripted with the
+letter K. Figure 1-14 shows an example.
+
+![K-coupling between classes](images/kcoupling.jpg)
+
+If Class1 uses a pointer to get the constant’s value, then the coupling between Class1 and Class2 is not considered
+K-coupling.
+
+```csharp
+public class Class2
+{
+    public const string MyString = "whatever";
+}
+```
+
+Assume that Class1 is defined like this:
+
+```csharp
+public class Class1
+{
+    string whatever;
+    public Class1()
+    {
+        string whatever = Class2.MyString;
+    }
+}
+```
+
+The compiler can see that the string value in Class2 is constant. When compiling Class1, the
+compiler might be able to embed the characters of the string “whatever” somewhere in the executable
+code of the Class1. If so, then Class1 would be K-coupled to Class2. If the compiler did’t embed the
+characters in the Class1 code, it might generate code to use a pointer to Class2.MyString, which
+would then induce unambiguous type coupling between Class1 and Class2.
 
 #### Ambiguous Type Coupling
 
+If type coupling can be unambiguous, it might not be too surprising to learn that it can also be
+ambiguous. If a class T1 contains a reference to a class T2, and T1 does’t create any instances of T2,
+then T1 has ambiguous type coupling (ATC) to T2, as shown in Figure 1-15.
+
+![Ambiguous type coupling between classes](images/ambiguousTypeCoupling.jpg)
+
+The coupling is called ambiguous because the reference in T1 can be set to point to an instance of T2 or to a class
+derived
+from T2. Figure 1-16 shows T1 using a class T3 derived from T2.
+
+![Ambiguous type coupling between classes 2](images/ambiguousTypeCoupling2.jpg)
+
 #### Platform Coupling
+
+
 
 ### Signature Coupling.
 
