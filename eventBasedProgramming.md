@@ -405,7 +405,7 @@ coupling is introduced in two basic situations:
 
 #### Unambiguous Type Coupling
 
-Assume a type T1 has a reference to a type T2. If T1 uses the reference to create instances of T2, then
+Assume a type T1 has a reference to a type T2. If T1 uses the reference to **create instances** of T2, then
 T1 must have access to T2 at run time in order to invoke the constructor for T2.
 
 There are two common situations in which UTC occurs: between
