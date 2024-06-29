@@ -191,7 +191,7 @@ orthogonal flavors of coupling that you can treat as dimensions in a mathematica
 
 ### Logic Coupling
 
-If two classes share information or make assumptions about each other, then they are coupled at the
+If two classes **share information** or **make assumptions about each other**, then they are coupled at the
 logic level.
 
 ![Logic coupling](images/logicCoupling.jpg)
