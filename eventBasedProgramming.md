@@ -341,6 +341,8 @@ void GetLongCommand(string theCommand)
 
 #### Literal Logic Coupling
 
+![Literal logic coupling](images/literalCoupling.jpg)
+
 In Listing 1-4, the two methods contained equipotent algorithms for extracting the command code
 from a message. To get the command code, the algorithms used a hard-coded literal value to denote
 the position of the command code in the message.
