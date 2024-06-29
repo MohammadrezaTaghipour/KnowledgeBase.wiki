@@ -505,7 +505,7 @@ the compiler won’t need C. The implication is that, in this scenario, type cou
 With languages that merge the class declaration and implementation together, type coupling is not
 transitive.
 
-### Signature Coupling.
+### Signature Coupling
 
 Fields are really just classes (or scalars) used inside a class, so you can treat coupling to a field exactly like
 ordinary type coupling.
