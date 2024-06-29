@@ -507,7 +507,141 @@ transitive.
 
 ### Signature Coupling.
 
+Fields are really just classes (or scalars) used inside a class, so you can treat coupling to a field exactly like
+ordinary type coupling.
+Methods are a completely different kind of entity from classes. They are not described by a
+formal type, but by their signature.
 
+a signature represents the type of a method. As an example, consider the following C# class:
+
+```csharp
+public class A
+{
+    public int GetAge(string theName)
+    {
+// ...
+    }
+}
+```
+
+The signature for the GetAge method is:
+
+```csharp
+int f(string theName)
+```
+
+There are three things missing from the signature:
+
+- The type to which the method belongs: Signatures describe methods **outside the context of
+  classes and interfaces**, so they don’t specify a class or interface.
+- The method’s access qualifier: The signature does’t have an access qualifier (e.g., public or
+  private), because qualifiers don’t describe the method, but rather the method’s accessibility,
+  which is a **class-level property**.
+- The method name: The signature does’t have any particular method name, because signatures
+  are abstract: They don’t identify a concrete method.**A given signature can apply to any
+  number of methods**. The letter “f” is used in the signature above to act as a placeholder for the
+  method name.
+
+Signature coupling occurs when one object has a reference pointing to a method in another object.
+
+![Signature Coupling](images/signatureCoupling.jpg)
+
+```csharp
+namespace Signature_Coupling.Example1
+{
+    // declare a reference-to-method type
+    public delegate void SimpleDelegate();
+
+    public class A
+    {
+        // declare a reference-to-method field
+        public SimpleDelegate methodReference;
+
+        // use the reference
+        public void MakeIndirectCall()
+        {
+            // call the method pointed at by
+            // the method reference
+            methodReference();
+        }
+    }
+
+    public class B
+    {
+        public void Method1()
+        {
+        }
+    }
+
+    public class BuilderBinder
+    {
+        A object1;
+        B object2;
+
+        public BuilderBinder()
+        {
+            object1 = new A();
+            object2 = new B();
+
+            object1.methodReference = new SimpleDelegate(object2.Method1);
+        }
+        public void TestSystem()
+        {
+            object1.MakeIndirectCall();
+        }
+    }
+}
+```
+
+C# delegates are types that you can use to declare **method pointers**. The pointer must be initialized
+before being used; otherwise, it will point to nothing.
+
+It is worth reiterating the fact that method references **work at the object level, not the class level**.
+Regarding the example, it would be incorrect to say that A.methodReference is initialized to point at
+B.Method1, because that would imply that class A has some form of coupling to class B, which is not the case.
+
+The method reference introduces signature coupling between
+object1 and object2, but not between A and B. At build time, there is no relationship whatsoever
+between A and B, and therefore no coupling.
+
+Signature coupling applies to instances (e.g., objects), not types (e.g., classes).
+
+At run time, you could set object1.methodReference to point to any signature-compatible
+method. That method could be practically anywhere: in object1, in a different instance of A, or in an
+instance of a different class. The method could be in the same component as the caller, in a different
+component, or in a different thread. Moreover, **at run time you can change repeatedly the method
+that object1.methodReference points to**. However, the reference might go to one object on the first
+call and to a different object on the next call.
+
+#### Signatures As Types
+
+Earlier I stated that signatures are to methods as interfaces are to objects. In other words, signatures
+are similar to types.
+![Signature as Type Coupling](images/signatureAsTypeCoupling.jpg)
+
+Let’s now compare the coupling between a class and an interface with the coupling between a
+method reference and a method signature. Assume that class C1 has a method reference that defines
+a certain signature S1. If you consider the signature a type, you could describe the system as shown
+in Figure 1-24.
+
+![Signature Coupling](images/signatureAsType.jpg)
+
+Assume the item myReference to be a field of a class. If MyType is a class or interface, then at run
+time you can point myReference at any object that implements the class or interface. If MyType is a
+signature, then at run time you can point the reference at any method that implements the signature. In
+both cases, you can use myReference to call a method. In the first case, you can call any method defined
+by the interface. In the second case, you can only call one method. From this perspective, a signature
+looks a lot like an interface that only defines one method.
+
+#### Mathematical Properties of Signature Coupling
+
+##### Commutativity
+
+Signature coupling is not commutative.
+
+##### Transitivity
+
+Signature coupling is not transitive.
 
 ## Coupling Space
 
