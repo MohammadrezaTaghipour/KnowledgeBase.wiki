@@ -138,7 +138,7 @@ B, so C is not necessary.
 
 ### Dynamic Coupling
 
-Dynamic coupling is a run-time dependency.
+Dynamic coupling is a **run-time dependency**.
 
 ![Dynamic coupling is introduced through a direct typed reference.](images/dynamicCouplingDirectTypesReference.jpg)
 
