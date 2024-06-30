@@ -201,7 +201,7 @@ or not. There are basically two different ways in which T1 can share something w
 logic coupling:
 
 - Algorithmic logic coupling: This type of sharing is a subflavor of logic coupling where T1
-contains an algorithm that is related to an algorithm contained in T2.
+  contains an algorithm that is related to an algorithm contained in T2.
 
 - Literal logic coupling: This type of sharing is a subflavor of logic coupling where T1 contains a
   literal value that is also contained in T2 and is used for the same conceptual purpose.
@@ -644,6 +644,7 @@ Signature coupling is not commutative.
 Signature coupling is not transitive.
 
 ## Coupling Space
+
 Since there are multiple flavors of coupling, you need to
 measure the amount of coupling for each flavor separately.
 
@@ -659,6 +660,7 @@ coupling for a given dimension is to count every single occurrence of coupling i
 
 For example, the value for 􀁶Tu might be 0 or 4, but it can’t be 1.2 or -5. Let’s summarize
 what you now know about coupling space:
+
 1. It is a discrete space.
 2. It is defined only in one quadrant.
 
@@ -668,8 +670,40 @@ The overall coupling magnitude is defined as follows:
 
 ## Coupling Charts
 
+To analyze the coupling in a system, a sorted table of magnitudes does’t give you a good
+picture of the overall coupling of a system. A better approach is to use a bar chart, in which the
+vertical axis measures the coupling magnitude, and each vertical bar shows the magnitude of a class.
+
+![A coupling chart for a system having five classes](images/couplingChart.jpg)
+
+Given that you can distribute coupling in any way among the parts of a system, is there a type of
+distribution that is better than others? Is there a pattern you should be looking for in a coupling
+chart?
+
+**Which distribution is more desirable?**
+
+evenly distributed coupling:
+![A system with evenly distributed coupling](images/evenlyDistributedCoupling.jpg)
+
+unevenly distributed coupling:
+![A system with unevenly distributed coupling](images/unevenlyDistributedCoupling.jpg)
+
+It might appear that an even distribution is a good thing,
+but this is not the case. Remember Axiom 2, stated at the beginning of the chapter: Coupling should
+be introduced into simpler classes and components first. If you distribute complexity unevenly across
+the components of a system, you could concentrate complexity in some components and keep other
+components simple. You would then want to offload coupling from the more complex components
+by transferring it to the simpler ones. As you’ll see in later chapters, class factories (which I call Builders
+in this book) are extremely simple components, whose only task is to create instances of other classes.
+A Builder incurs unambiguous type coupling to each class or type it instantiates, so Builders tend to
+be heavily coupled. **Using one or more Builders to create all the classes of a system, you could offload
+a great deal of coupling from the classes that do the heavy lifting in a system**. As a result, the coupling
+chart would show a small number of classes (the Builders) with a very large coupling magnitude. The
+other classes would have a small amount of residual coupling.
 
 ## Coupling Diagrams
+
+
 
 ## Coupling Transforms
 
