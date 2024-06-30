@@ -737,7 +737,21 @@ or not.
 
 ## Coupling Transforms
 
+The dimensions of coupling space are all linearly independent, but it is nonetheless possible to
+convert one coupling flavor into another using a coupling transform.
+
+How malignant a certain flavor of coupling is depends often on the characteristics of the software
+system being built, but the following two statements are generally true:
+
+1. Logic coupling is less desirable than type coupling.
+2. Static coupling is less desirable than dynamic coupling.
+
+**Although it is possible to convert all forms of coupling into signature
+coupling, it might not always be advisable to do so, because conversions generally come at the expense
+of performance, complexity, and loss of compiler type checking**.
+
 ### Logic-Coupling Transforms
+
 
 ### Type-Coupling Transforms
 
