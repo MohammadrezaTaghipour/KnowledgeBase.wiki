@@ -644,8 +644,30 @@ Signature coupling is not commutative.
 Signature coupling is not transitive.
 
 ## Coupling Space
+Since there are multiple flavors of coupling, you need to
+measure the amount of coupling for each flavor separately.
+
+![The logic- and type-coupling planes of coupling space](images/planesOfCouplingSpace.jpg)
+
+To measure the coupling of a class, you need to measure the value of the five coupling values:
+􀁶Ll, 􀁶La, 􀁶Ta, 􀁶Tu, and 􀁶s. You can consider these five entities as dimensions in a five-dimensional
+coupling space, and you can treat the space mathematically like a vector space.
+
+How do you measure coupling for each dimension?
+The approach I’ll use to measure
+coupling for a given dimension is to count every single occurrence of coupling in that dimension.
+
+For example, the value for 􀁶Tu might be 0 or 4, but it can’t be 1.2 or -5. Let’s summarize
+what you now know about coupling space:
+1. It is a discrete space.
+2. It is defined only in one quadrant.
+
+The overall coupling magnitude is defined as follows:
+
+![overall coupling magnitude](images/overallCouplingMagnitude.jpg)
 
 ## Coupling Charts
+
 
 ## Coupling Diagrams
 
