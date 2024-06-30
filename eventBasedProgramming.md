@@ -461,7 +461,7 @@ would then induce unambiguous type coupling between Class1 and Class2.
 #### Ambiguous Type Coupling
 
 If type coupling can be unambiguous, it might not be too surprising to learn that it can also be
-ambiguous. If a class T1 contains a reference to a class T2, and T1 does’t create any instances of T2,
+ambiguous. If a class T1 contains a reference to a class T2, and T1 **does’t create any instances of T2**,
 then T1 has ambiguous type coupling (ATC) to T2, as shown in Figure 1-15.
 
 ![Ambiguous type coupling between classes](images/ambiguousTypeCoupling.jpg)
