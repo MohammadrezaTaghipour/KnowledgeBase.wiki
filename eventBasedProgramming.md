@@ -752,6 +752,31 @@ of performance, complexity, and loss of compiler type checking**.
 
 ### Logic-Coupling Transforms
 
+Logic coupling is often caused by **duplications** of some sort in the source
+code, and it is **invisible to the compiler**.
+
+#### Converting LLC to UTC
+
+If two classes, A and B, contain duplicate literals, do the following:
+
+1. Remove the duplicated values from A and B.
+2. Migrate the values to a third class C.
+3. Change A and B to use the common values stored in C.
+
+![The original logic coupling between A and B](images/originalLogicCoupling.jpg)
+
+To remove the logic coupling between A and B, one solution is to create a third class
+C that contains a single copy of the two literals. A and B then reference the common literal values in
+class C. Figure 1-37 shows the coupling diagram for this new arrangement.
+
+![The coupling diagram for A and B, after removing the logic coupling](images/removingLogicCoupling.jpg)
+
+#### Converting LLC to ATC
+
+
+#### Converting LLC to ATC
+
+#### Converting ALC to UTC
 
 ### Type-Coupling Transforms
 
