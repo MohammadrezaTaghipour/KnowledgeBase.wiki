@@ -769,6 +769,7 @@ To remove the logic coupling between A and B, one solution is to create a third 
 C that contains a single copy of the two literals. A and B then reference the common literal values in
 class C. Figure 1-37 shows the coupling diagram for this new arrangement.
 
+
 ![The coupling diagram for A and B, after removing the logic coupling](images/removingLogicCoupling.jpg)
 
 #### Converting LLC to ATC
