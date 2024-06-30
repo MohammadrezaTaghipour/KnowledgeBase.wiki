@@ -703,7 +703,35 @@ other classes would have a small amount of residual coupling.
 
 ## Coupling Diagrams
 
+![A simple coupling diagram](images/couplingDiagram.jpg)
 
+### Coupling Diagrams As Guides for System Changes
+
+Assume a system has the coupling diagram shown in Figure 1-33.
+
+![The coupling diagram of a system that needs to be changed](images/couplingofChangingSystem.jpg)
+
+In the diagram, all the classes are type-coupled. For this example, don’t worry whether type
+coupling is ambiguous or unambiguous. Say you need to add a new feature, requiring C1 to interact
+with B2. To be more exact, assume C1 needs to call the method B2.DoThis. There are two ways you
+can add the interaction:
+
+- Using direct method calls
+- Using event notifications
+
+#### Using Direct Method Calls
+
+![The coupling diagram if C1 calls B2 directly](images/addDireclyCoupling.jpg)
+
+The coupling diagram has become more complex, but you might be able to live with this new
+design. Even so, the diagram should raise a red flag, because it is starting to degenerate from the clean
+top-down design you started with. Now you have classes at lower levels in the design getting coupled
+to classes higher up. **Coupling from bottom to top could easily introduce circular coupling with future
+changes**, if you’re not careful. Every time you make a change that introduces new static coupling, you
+have to ask yourself if the new coupling is consistent with the goals of the original coupling diagram
+or not.
+
+![The coupling diagram if C1 calls B2 through a separate interface](images/addInterfaceCoupling.jpg)
 
 ## Coupling Transforms
 
