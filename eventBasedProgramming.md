@@ -683,9 +683,11 @@ chart?
 **Which distribution is more desirable?**
 
 evenly distributed coupling:
+
 ![A system with evenly distributed coupling](images/evenlyDistributedCoupling.jpg)
 
 unevenly distributed coupling:
+
 ![A system with unevenly distributed coupling](images/unevenlyDistributedCoupling.jpg)
 
 It might appear that an even distribution is a good thing,
