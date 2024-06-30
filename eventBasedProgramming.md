@@ -93,7 +93,7 @@ I’ll discuss the two key phases: **build time and run time**.
 
 ### Static Coupling
 
-Static coupling occurs between classes A and B when A contains references to symbols defined
+Static coupling occurs between classes A and B when A **contains references** to symbols defined
 in B. A symbol is a name that can indicate anything from a constant to an enumeration to a method
 to a type declared inside B (such as a field or inner class).
 
@@ -138,7 +138,7 @@ B, so C is not necessary.
 
 ### Dynamic Coupling
 
-Dynamic coupling is a run-time dependency.
+Dynamic coupling is a **run-time dependency**.
 
 ![Dynamic coupling is introduced through a direct typed reference.](images/dynamicCouplingDirectTypesReference.jpg)
 
@@ -191,7 +191,7 @@ orthogonal flavors of coupling that you can treat as dimensions in a mathematica
 
 ### Logic Coupling
 
-If two classes share information or make assumptions about each other, then they are coupled at the
+If two classes **share information** or **make assumptions about each other**, then they are coupled at the
 logic level.
 
 ![Logic coupling](images/logicCoupling.jpg)
@@ -200,7 +200,7 @@ Let T1 and T2 be two classes. Don’t worry whether T1 and T2 are part of the sa
 or not. There are basically two different ways in which T1 can share something with T2, in terms of
 logic coupling:
 
--Algorithmic logic coupling: This type of sharing is a subflavor of logic coupling where T1
+- Algorithmic logic coupling: This type of sharing is a subflavor of logic coupling where T1
 contains an algorithm that is related to an algorithm contained in T2.
 
 - Literal logic coupling: This type of sharing is a subflavor of logic coupling where T1 contains a
@@ -405,7 +405,7 @@ coupling is introduced in two basic situations:
 
 #### Unambiguous Type Coupling
 
-Assume a type T1 has a reference to a type T2. If T1 uses the reference to create instances of T2, then
+Assume a type T1 has a reference to a type T2. If T1 uses the reference to **create instances** of T2, then
 T1 must have access to T2 at run time in order to invoke the constructor for T2.
 
 There are two common situations in which UTC occurs: between
@@ -505,7 +505,7 @@ the compiler won’t need C. The implication is that, in this scenario, type cou
 With languages that merge the class declaration and implementation together, type coupling is not
 transitive.
 
-### Signature Coupling.
+### Signature Coupling
 
 Fields are really just classes (or scalars) used inside a class, so you can treat coupling to a field exactly like
 ordinary type coupling.
