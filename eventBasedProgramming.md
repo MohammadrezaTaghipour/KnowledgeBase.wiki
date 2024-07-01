@@ -519,7 +519,7 @@ public class A
 {
     public int GetAge(string theName)
     {
-// ...
+        // ...
     }
 }
 ```
@@ -815,7 +815,7 @@ public class B
 Listing 1-12. Using a Separate Class to Initialize A and B
 public class D : C
 {
-// ...
+    // ...
 }
 public class Z
 {
@@ -879,7 +879,7 @@ public class B
 {
     public void DoSomething()
     {
-// ...
+        // ...
     }
 }
 ```
@@ -989,7 +989,7 @@ public class B
 {
     public void M1()
     {
-// ...
+        // ...
     }
 }
 ```
