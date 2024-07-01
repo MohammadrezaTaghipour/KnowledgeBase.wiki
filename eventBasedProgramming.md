@@ -773,6 +773,70 @@ class C. Figure 1-37 shows the coupling diagram for this new arrangement.
 
 #### Converting LLC to ATC
 
+If two classes, A and B, contain duplicate literals, do the following:
+
+1. Remove the duplicated values from A and B.
+2. Migrate the values as initialized fields into a third class C.
+3. Change A and B to access the fields using a reference to C.
+4. Initialize the reference to point to an object of type C or derived from C.
+
+```csharp
+
+Listing 1-10. A New Class to Store the Literal Values That Were Duplicated in A and B
+public class C
+{
+    public int MessageTypeIndex = 0;
+    public byte VehicleSoldMessage = 15;
+}
+
+Listing 1-11. The New Implementation for Classes A and B
+public class A
+{
+    public C c; // must be initialized at run time
+    public void SendVehicleSoldMessage(byte[] theMessage)
+    {
+        theMessage[c.MessageTypeIndex] = c.VehicleSoldMessage;
+        // ... write the rest of the message
+    }
+}
+public class B
+{
+    public C c; // must be initialized at run time
+    public void ProcessMessage(byte[] theMessage)
+    {
+        byte commandCode = theMessage[c.MessageTypeIndex];
+        if (commandCode == c.VehicleSoldMessage)
+        {
+            // ... handle the message
+        }
+    }
+}
+
+Listing 1-12. Using a Separate Class to Initialize A and B
+public class D : C
+{
+// ...
+}
+public class Z
+{
+    void InitializeAandB()
+    {
+        A a = new A();
+        B b = new B();
+        D d = new D();
+        a.c = d;
+        b.c = d;
+    }
+}
+```
+
+![The coupling diagram for A and B, after removing the logic coupling](images/removingLogicCoupling2.jpg)
+
+There are other ways to transform LLC into UTC. One interesting alternative is to use **virtual
+methods in C** to return the value of the literals. Doing so gives derived classes the opportunity to
+change the literal values by overriding the base class virtual methods.
+
+
 #### Converting LLC to ATC
 
 #### Converting ALC to UTC
