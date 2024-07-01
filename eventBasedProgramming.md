@@ -996,6 +996,41 @@ public class B
 
 ### Common Coupling Scenarios
 
+In the following sections, I’ll discuss some popular designs from a coupling perspective.
+
+#### Client-Server Coupling
+
+In client-server systems, **the servers are reactive. Servers don’t contact clients, and they do
+nothing on behalf of clients until they receive a request of some kind**. Clients begin interactions with
+the server by calling server methods or sending messages to the server. The kind of coupling that
+exists between the client and server depends on how the two interact. Here are two common modes:
+
+1. The client has a reference to an object exposed by the server.
+2. The client knows the address of the server.
+
+##### Client Calls Server Using a Typed Reference
+
+![The coupling that occurs if Class1 creates an instance of a Class2 object](images/clientServerCoupling.jpg)
+
+If the client classes have a nontrivial amount of logic, you want the classes to have minimal
+coupling. One solution is to convert the type coupling between client and proxy classes into signature
+coupling. To do so, you need to introduce a Builder component on the client side. The Builder is
+responsible for instantiating the server proxy objects. The client classes C1_1 through C1_5 use
+method references to invoke server methods. The delegates are initialized by the Builder to point to
+methods of the server proxy objects. The client classes then have zero type coupling to the server
+proxy classes. The coupling chart for the system might then look something like the one in Figure 1-51.
+
+![The coupling chart after the introduction of an active Builder](images/clientServerCoupling2.jpg)
+
+Since the Builder is the only class in the client that has coupling to the server proxies, the classes
+C1_1 through C1_5 incur less coupling, making their development and testing simpler.
+
+##### Client Sends Messages to the Server
+
+#### Parent-Child Coupling
+
+#### Circular Coupling
+
 ## Coupling with User-Defined Types
 
 ### Coupling Due to Interfaces
