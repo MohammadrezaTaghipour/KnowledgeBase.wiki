@@ -1026,6 +1026,13 @@ Since the Builder is the only class in the client that has coupling to the serve
 C1_1 through C1_5 incur less coupling, making their development and testing simpler.
 
 ##### Client Sends Messages to the Server
+In many distributed systems, the client talks to the server over a network connection by sending
+messages. The server runs a listener process of some kind to process incoming client requests. For
+this type of system to work, the client obviously must know the address of the server. If the client
+embeds the server address as an embedded literal in its code, logic coupling exists between the
+client and the server.
+
+![Using a directory service as a focal point of logic coupling](images/clientServerCoupling3.jpg)
 
 #### Parent-Child Coupling
 
