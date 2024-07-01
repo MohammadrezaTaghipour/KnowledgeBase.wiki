@@ -916,7 +916,44 @@ We’re now in a position to state the first Builder pattern for converting UTC 
 
 ##### Using an Active Builder
 
+If class A needs to create an instance of class B, you can transform the coupling between A and B from UTC into ATC by
+using an active builder as follows:
+
+1. Introduce a Builder class.
+2. Make the Builder create an instance of A.
+3. Make the Builder create an instance of B, or a derived class.
+4. Have the builder pass a reference to B (or derived class) to the created instance of A.
+
+It is possible to use a builder in a slightly different manner, without adding to the coupling woes of
+class A. Looking at the coupling diagram in the previous section, you need to reverse the direction of
+the coupling relationship between A and Builder, resulting in the coupling diagram shown in Figure 1-45.
+
+![Using an active builder to avoid adding coupling to class A](images/activeBuilder.jpg)
+
+How does Builder know when to call A? 
+
+There are two typical cases: at
+initialization time, or later on demand, when A signals a need for a new B object. I’ll discuss both
+situations in much more detail in Chapter 10, when dealing with the Builder role.
+Figure 1-45 is obviously more complex than the original system, so let’s look at the pros and
+cons to decide whether the new design is any better than the original one. The design in Figure 1-45
+has less coupling than the design in Figure 1-43, but Figure 1-45 has one additional class (Builder).
+This new class, in turn, is unambiguously coupled to both A and B. The new design essentially moves
+to Builder, from A, the burden of unambiguous type coupling to B. It seems you’ve only reshuffled
+the coupling around at the expense of extra complexity. Are you just playing musical chairs with
+coupling, with no tangible benefits for the system? No. The introduction of an active Builder class is
+often a good solution, and for two reasons. First, Builders are typically very simple classes, providing
+the sole service of instantiating classes. Remember Axiom 2, stated at the beginning of the chapter:
+Coupling should be introduced into simpler classes and components first. If the Builder class is simpler
+than class A, you should try to offload as much coupling from A onto Builder. The second reason the
+Builder approach might be a good idea is because somewhere in the system there might be other
+classes that are in the same predicament as A: They need to create instances of B. Those other classes
+could also use your Builder class, so Builder would be the only class in the system with unambiguous
+type coupling to B. You could also use Builder to instantiate other classes.
+As with reactive builders, active builders can provide A with objects of
+
 #### Converting ATC into Signature Coupling
+
 
 ### Common Coupling Scenarios
 
