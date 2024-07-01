@@ -1014,7 +1014,7 @@ exists between the client and server depends on how the two interact. Here are t
 
 If the client classes have a nontrivial amount of logic, you want the classes to have minimal
 coupling. One solution is to convert the type coupling between client and proxy classes into signature
-coupling. To do so, you need to introduce a Builder component on the client side. The Builder is
+coupling. To do so, **you need to introduce a Builder component on the client side**. The Builder is
 responsible for instantiating the server proxy objects. The client classes C1_1 through C1_5 use
 method references to invoke server methods. The delegates are initialized by the Builder to point to
 methods of the server proxy objects. The client classes then have zero type coupling to the server
