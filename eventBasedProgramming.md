@@ -930,7 +930,7 @@ the coupling relationship between A and Builder, resulting in the coupling diagr
 
 ![Using an active builder to avoid adding coupling to class A](images/activeBuilder.jpg)
 
-How does Builder know when to call A? 
+How does Builder know when to call A?
 
 There are two typical cases: at
 initialization time, or later on demand, when A signals a need for a new B object. I’ll discuss both
@@ -954,6 +954,45 @@ As with reactive builders, active builders can provide A with objects of
 
 #### Converting ATC into Signature Coupling
 
+If a class A uses a typed reference to call a method M1 in a class B, eliminate the ATC between A and B by doing
+the following:
+
+1. Remove the typed reference from A.
+2. Create a public method reference in A, using the signature of B.M1.
+3. Create a Builder class to instantiate A and B as objects objA and objB.
+4. Make the Builder initialize the method reference in objA to point at objB.M1.
+
+![Using an active Builder to eliminate all type coupling between A and B](images/activeBuilderToEliminateAllCoupling.jpg)
+
+```csharp
+Listing 1-15. Using Signature Coupling to Eliminate ATC Between A and B
+public class Builder
+{
+    A a = new A();
+    B b = new B();
+    public void InitializeSystem()
+    {
+        a.methodReference = new A.SimpleMethod(b.M1);
+    }
+}
+public class A
+{
+    public delegate void SimpleMethod();
+    public SimpleMethod methodReference;
+    public void UseB()
+    {
+        if (methodReference != null)
+            methodReference();
+    }
+}
+public class B
+{
+    public void M1()
+    {
+// ...
+    }
+}
+```
 
 ### Common Coupling Scenarios
 
