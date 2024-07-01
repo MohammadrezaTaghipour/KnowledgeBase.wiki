@@ -836,12 +836,87 @@ There are other ways to transform LLC into UTC. One interesting alternative is t
 methods in C** to return the value of the literals. Doing so gives derived classes the opportunity to
 change the literal values by overriding the base class virtual methods.
 
-
-#### Converting LLC to ATC
-
 #### Converting ALC to UTC
 
+two classes, A and B, contain logically coupled algorithms, do the following:
+
+1. Remove the coupled algorithms from A and B.
+2. Migrate the algorithms to a third class C.
+3. Change A and B to reference the algorithms in C.
+
+Regardless of whether the coupled algorithms are complementary or equipotent, the solution is
+the same: Package the coupled algorithms in the same class, as shown in Figure 1-40.
+
+![The system after removing the logic coupling between A and B](images/removingLogicCoupling3.jpg)
+
 ### Type-Coupling Transforms
+
+Of the two subflavors of type coupling—**unambiguous and ambiguous—the latter is often more
+desirable than the former, because it provides more flexibility**, so knowing how to convert UTC into
+ATC is very important. All forms of type coupling are static in nature.
+
+#### Converting UTC to ATC
+
+If a class A references another class B, UTC occurs when A can only work if B itself is present. Classes
+derived from B are not acceptable to A. As discussed in the section “Unambiguous Type Coupling,”
+there are two most common ways A incurs UTC to B:
+
+1. A is derived from B.
+2. A creates instances of B.
+
+```csharp
+Listing 1-13. A Simple C# Implementation of A and B
+public class A
+{
+    B b;
+    public void UseB()
+    {
+        b = new B();
+        b.DoSomething();
+    }
+}
+public class B
+{
+    public void DoSomething()
+    {
+// ...
+    }
+}
+```
+
+Since A calls B’s constructor explicitly, B must be present both at compile time and run time, so
+class A is both statically and dynamically coupled to B. Class A doesn’t accept substitutes for class B,
+such as derived classes. To convert the UTC between A and B into ATC, you must change the design
+so that A accepts B or a derived class. There are two common strategies, both of which entail the use
+of a class builder, increasing somewhat the complexity of the system. Two types of builder approaches
+are possible:
+
+1. Using a reactive builder
+2. Using an active builder
+
+##### Using a Reactive Builder
+
+If class A needs to create an instance of class B, you can transform the coupling between A and B from UTC into ATC by
+using a reactive builder as follows:
+
+1. Introduce a Builder class, responsible for instantiating B.
+2. Make A call the Builder when it needs an instance of B. The Builder might return an instance of B or a derived class.
+
+A builder works in reactive mode if it creates objects on demand and returns them to client objects.
+The builder is not responsible for deciding when to create objects. Reactive builders are similar to
+the Builder OO design pattern.9 Figure 1-44 shows how you might use a reactive builder to solve the
+UTC-to-ATC transform problem.
+
+![Using a reactive builder to eliminate UTC between A and B](images/reactiveBuilder.jpg)
+
+On the con side, A is now coupled to two classes: B and Builder. The subflavor of type coupling that
+occurs between A and Builder depends on whether A instantiates the Builder (causing 􀁶Tu) or A
+receives a reference to Builder from another object (causing 􀁶Ta).
+We’re now in a position to state the first Builder pattern for converting UTC into ATC.
+
+##### Using an Active Builder
+
+#### Converting ATC into Signature Coupling
 
 ### Common Coupling Scenarios
 
