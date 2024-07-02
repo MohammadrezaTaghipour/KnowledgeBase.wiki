@@ -1145,7 +1145,27 @@ public class Child
 
 ### Coupling Due to Interfaces
 
+Most interfaces in nontrivial software systems are user-defined. Making outbound calls through
+a user-defined interface T invariably type-couples the caller and the callee to the component defining
+T.
 
+Most interfaces in nontrivial software systems are user-defined. Making outbound calls through
+a user-defined interface T invariably type-couples the caller and the callee to the component defining
+T. Assume a simple system contains a component C1 with a class T1 that uses the object.method
+notation to call a class T2 contained in a component C2. Also assume that T2 implements the interface
+T, and that T defines only a single method M1 that takes no parameters and returns none. The
+coupling in this system between C1 and C2 is due solely to the use of the interface T in the method
+call. From a packaging standpoint, T can be defined in only three places:
+
+1. In C1, requiring C2 to be statically coupled to C1
+2. In C2, requiring C1 to be statically coupled to C2
+3. In a separate component C3, requiring both C1 and C2 to be statically coupled to C3
+
+![Static coupling when T is packaged with T1](images/packagingUserDefinedTypes1.jpg)
+
+![Static coupling when T is packaged with T2](images/packagingUserDefinedTypes2.jpg)
+
+![Static coupling when T is packaged separately from T1 and T2](images/packagingUserDefinedTypes3.jpg)
 
 ### Coupling Due to Method Parameters
 
