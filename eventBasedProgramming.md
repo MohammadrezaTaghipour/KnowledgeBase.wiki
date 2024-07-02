@@ -1026,6 +1026,7 @@ Since the Builder is the only class in the client that has coupling to the serve
 C1_1 through C1_5 incur less coupling, making their development and testing simpler.
 
 ##### Client Sends Messages to the Server
+
 In many distributed systems, the client talks to the server over a network connection by sending
 messages. The server runs a listener process of some kind to process incoming client requests. For
 this type of system to work, the client obviously must know the address of the server. If the client
@@ -1061,6 +1062,26 @@ involved.
 ![A parent that has children of the same type](images/recursiveParentChildCoupling.jpg)
 
 #### Circular Coupling
+
+When you keep the Parent and Child classes in separate components, there are two common
+ways to break the circular coupling between them: using interfaces and using signature coupling.
+I’ll discuss each separately.
+
+![Circular coupling between components](images/componentCircularCoupling.jpg)
+
+##### Breaking the Circle Using Interfaces
+The decoupling between the Parent and Child classes has come at the expense of a new component
+containing a Builder. Although the system is more complex in terms of the number of components,
+the development of each component is much simpler. The Builder typically contains only code to
+create instances of Child objects, passing them to the Parent. **Component C3 contains only interfaces,
+with no implementation, so C3 is also very simple**. The only complexity remains in the Parent and
+Child classes, which you can now compile—and even run—separately from each other.
+
+![Eliminating all static coupling between the Parent and Child classes](images/parentChildCoupling2.jpg)
+
+##### Breaking the Circle Using Signature Coupling
+
+
 
 ## Coupling with User-Defined Types
 
