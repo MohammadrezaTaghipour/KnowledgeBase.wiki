@@ -1036,6 +1036,30 @@ client and the server.
 
 #### Parent-Child Coupling
 
+A parent-child relationship occurs typically when one class (the parent) manages lower-level classes
+(the children). An example might be a Window class that acts as a parent to child Decorator classes
+like status bars, menu bars, and toolbars. Figure 1-55 shows the class diagram.
+
+![An example of a parent-child relationship](images/parentChildCoupling.jpg)
+
+In parent-child relationships, usually the parent creates instances of the children, so the parent
+has unambiguous type coupling, and therefore static coupling, to each specific child class.
+
+To reduce coupling, you can introduce a separate active Builder object to handle the instantiation
+of the child classes. Once a child object is created, the Builder can hand it over to the parent
+Window object. With the Builder, the coupling between parent and child classes is substantially
+reduced, as shown in Figure 1-57.
+
+![Using a Builder to reduce the coupling between parent and child classes](images/betterParentChildCoupling.jpg)
+
+In some parent-child relationships, the parent and child can be of the same type. For example,
+a TreeNode class, used to represent the nodes of a UI Tree control, can act recursively as a parent to
+child nodes that are also TreeNode objects, as shown in Figure 1-59.
+In Figure 1-59, coupling is obviously not a problem in this case, since there is only one class
+involved.
+
+![A parent that has children of the same type](images/recursiveParentChildCoupling.jpg)
+
 #### Circular Coupling
 
 ## Coupling with User-Defined Types
