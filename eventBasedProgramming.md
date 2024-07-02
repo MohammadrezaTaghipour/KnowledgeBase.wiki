@@ -1070,6 +1070,7 @@ I’ll discuss each separately.
 ![Circular coupling between components](images/componentCircularCoupling.jpg)
 
 ##### Breaking the Circle Using Interfaces
+
 The decoupling between the Parent and Child classes has come at the expense of a new component
 containing a Builder. Although the system is more complex in terms of the number of components,
 the development of each component is much simpler. The Builder typically contains only code to
@@ -1081,7 +1082,64 @@ Child classes, which you can now compile—and even run—separately from each o
 
 ##### Breaking the Circle Using Signature Coupling
 
+You can remove all static coupling between the Parent and Child by using a separate Builder
+class that creates Child objects on behalf of the Parent. Both the Parent and Child call each other
+through method pointers, and the Builder is responsible for initializing those method pointers.
 
+```csharp
+Listing 1-17.Using a Builder to Remove All Static Coupling Between Parent and Child
+public class Builder
+{
+    public Parent parent;
+    public Child child;
+
+    public Builder()
+    {
+        // build the parent and child objects
+        parent = new Parent();
+        child = new Child();
+        // bind parent and child together
+        parent.OnSetVisible += new Parent.EventVisible(child.Show);
+        child.OnModified += new Child.EventModified(parent.UpdateScreen);
+    }
+}
+
+public class Parent
+{
+    public delegate void EventVisible();
+    public event EventVisible OnSetVisible;
+
+    public void ShowChild()
+    {
+        if (OnSetVisible != null)
+            OnSetVisible();
+    }
+
+    public void UpdateScreen()
+    {
+        // redraw the screen and show the child
+        ShowChild();
+    }
+}
+
+public class Child
+{
+    public delegate void EventModified();
+    public event EventModified OnModified;
+
+    public void DoSomething()
+    {
+        // notify the parent that we were modified
+        if (OnModified != null)
+            OnModified();
+    }
+
+    public void Show()
+    {
+        // show the child on the screen...
+    }
+}
+```
 
 ## Coupling with User-Defined Types
 
