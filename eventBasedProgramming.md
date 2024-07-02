@@ -1145,7 +1145,16 @@ public class Child
 
 ### Coupling Due to Interfaces
 
+
+
 ### Coupling Due to Method Parameters
+
+![Packaging common user-defined types together](images/packagingUserDefinedTypes.jpg)
+
+The diagram tells you that changes to C3 require you to rebuild all the other components, but
+changes to C1, C2, C4, and C5 don’t impact any other components. An ideal system has a star-shaped
+static coupling diagram, with the user-type component at the center. The system would require C3
+to be built first. You could then build the remaining components in any order.
 
 
 
