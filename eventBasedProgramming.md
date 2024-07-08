@@ -1176,6 +1176,110 @@ changes to C1, C2, C4, and C5 don’t impact any other components. An ideal syst
 static coupling diagram, with the user-type component at the center. The system would require C3
 to be built first. You could then build the remaining components in any order.
 
+# Chapter 2: Events and Notifications
 
+## Defining Events and Notifications
+
+In the software context, the definitions of events and notifications are inextricably bound,
+with one being defined in terms of the other. **Events are a cause; notifications are an effect**.
+
+**Definition** An event is a **detectable condition** that can trigger a notification.
+**Definition** A notification is an event-triggered signal sent to **a run-time–defined recipient**.
+
+The condition that is associated with an event might be based on any number of predicates—
+for example, that today is Tuesday, that the time is 10:30 a.m., or that my cat licked his left front paw
+for the seventh time in the last five minutes. **The detection of the condition must be associated with
+a notification**. Software systems detect all sorts of conditions. Of all those conditions, **the only ones
+I’ll call events are those that can trigger a notification**.
+
+Let’s analyze a bit more what is and is not in the definitions. For starters, a condition must be
+detectable to be called an event. For example, consider the following C# code snippet:
+
+```csharp
+void DoSomething()
+{
+    for (int x = 0; x < 10; i++)
+        Console.Out.Write("hello");
+}
+```
+According to the definition of event, can you consider the condition in which x assumes
+the value 3 to be an event? **No, because the condition is not detectable in the code**. 
+When x assumes the value 3, nothing special happens. Let’s add some code to detect the condition:
+
+```csharp
+void DoSomething()
+{
+    for (int x = 0; x < 10; x++)
+    {
+        if (x == 3)
+        Console.Out.Write("hello");
+    }
+}
+```
+
+Is the condition an event now? **The answer is still no. Although the condition is detectable, no
+notification mechanism is associated with the condition**. The code prints a string, but it does’t use
+a notification to do so. The call to Console.Out.Write is not a notification, because the callee is identified
+at **compile time**. The caller always knows who the callee is. Let’s change the code again:
+
+```csharp
+public delegate void Updater(string theMessage);
+public Updater xHasValueThreeHandler;
+
+void DoSomething()
+{
+    for (int x = 0; x < 10; i++)
+    {
+        if (x == 3)
+        if (xHasValueThreeHandler != null)
+        xHasValueThreeHandler ("Third iteration");
+    }
+}
+```
+
+**Now you can say that the condition (in which x assumes the value 3) is an event**.
+When the event is detected, a notification is sent in the form of a call to
+the method pointed at by xHasValueThreeHandler, if such a method exists.
+
+Let’s look at notifications in more detail. A notification is essentially a signal sent when an event
+occurs. The signal can be sent in two basic ways: 
+- by transferring data  
+- by transferring execution control.
+
+When the signal transfers data, the signal is a **message written to a resource that is shared** by the
+sender and receiver. In order for the notification to have an effect, the receiver must monitor the shared resource and be able to
+detect any new data written to it.
+
+When the signal transfers execution control, the signal is sent as a **procedure call*. Depending on
+the relative locations of the sender and receiver, the procedure call might be local or remote. The
+signal is the call itself, with optional data passed as parameters or returned values. Figure 2-1 shows
+the steps involved in the production of a notification:
+
+![Notifications as signals sent from one place to another](images/notificationsSsSignals.jpg)
+
+Notifications can be sent pretty much anywhere, limited only by their implementation strategy.
+Notifications can cross process boundaries, machine boundaries, and even network boundaries. Notifications
+sent by one component sometimes trigger events in others, producing a sequence of
+notifications and events that propagate through a system in a chain reaction. One component’s notifications
+are another component’s events, as shown in Figure 2-2.
+
+![Notifications and events in a chain reaction](images/NotificationsinAChainReaction.jpg)
+
+### A Brief History of Events
+
+
+## Event Subscription
+
+## Subscription Models
+
+### Channels
+
+### Types
+
+### Filters
+
+### Groups
+
+## Subscription Policies
 
 
