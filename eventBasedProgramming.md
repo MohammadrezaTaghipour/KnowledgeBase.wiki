@@ -1265,9 +1265,9 @@ are another component’s events, as shown in Figure 2-2.
 
 ![Notifications and events in a chain reaction](images/NotificationsinAChainReaction.jpg)
 
-### Nomenclature and Semantics
-
 ## Event Subscription
+
+
 
 ## Subscription Models
 
