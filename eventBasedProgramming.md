@@ -1418,6 +1418,8 @@ Subscribers might only be interested in a certain sequence of events. Subscripti
 filters must identify the events in a sequence and their temporal constraints.
 When events occur that fit the sequence filter, a notification is sent to the subscriber.
 
+The idea is to send a notification when a certain sequence of events has occurred.
+
 ```text
 (freewayTrafficAlert.route: 405) and
 (freewayTrafficAlert.date: today) and
@@ -1437,6 +1439,24 @@ notifications already sent in a designated period of time.
 
 #### Translation Filtering
 
+Translation filters, also known as message transforming functions,35 allow the following kinds of
+translations:
+
+- Notification content: The filter might convert the content from one language to another or
+  change the format of any dates found into a specific format. This type of filtering is obviously
+  expensive, because it generally requires the entire payload to be processed.
+- Notification type: This kind of filtering can be used to exclude specific types of notifications.
+  Say a channel carries notifications related to events of type n1, n2, and n3. You could use a
+  translation filter to block notification types that were’t of interest. You can also use notification
+  type filtering to convert types. For example, a subscriber might wish for notifications of
+  type n1, n2, and n3 to be converted to type n4, perhaps because the subscriber considers the
+  three types to be equivalent.
+- Notification sequence: This type of filtering is also known as composite event detection. The
+  idea is to send a notification when a certain sequence of events has occurred. For example, a
+  subscriber might want to be sent a notification n1 when events e1, e2, and e3 occur in a row
+  and within five minutes of each other. In order to keep track of past occurrences of events, a
+  translation filter needs to be stateful and maintain a separate state for each subscriber, which
+  obviously can be computationally expensive in the presence of many subscribers.
 
 ### Groups
 
