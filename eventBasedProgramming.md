@@ -1202,8 +1202,9 @@ void DoSomething()
         Console.Out.Write("hello");
 }
 ```
+
 According to the definition of event, can you consider the condition in which x assumes
-the value 3 to be an event? **No, because the condition is not detectable in the code**. 
+the value 3 to be an event? **No, because the condition is not detectable in the code**.
 When x assumes the value 3, nothing special happens. Let’s add some code to detect the condition:
 
 ```csharp
@@ -1242,12 +1243,14 @@ When the event is detected, a notification is sent in the form of a call to
 the method pointed at by xHasValueThreeHandler, if such a method exists.
 
 Let’s look at notifications in more detail. A notification is essentially a signal sent when an event
-occurs. The signal can be sent in two basic ways: 
-- by transferring data  
+occurs. The signal can be sent in two basic ways:
+
+- by transferring data
 - by transferring execution control.
 
 When the signal transfers data, the signal is a **message written to a resource that is shared** by the
-sender and receiver. In order for the notification to have an effect, the receiver must monitor the shared resource and be able to
+sender and receiver. In order for the notification to have an effect, the receiver must monitor the shared resource and
+be able to
 detect any new data written to it.
 
 When the signal transfers execution control, the signal is sent as a **procedure call*. Depending on
@@ -1267,7 +1270,50 @@ are another component’s events, as shown in Figure 2-2.
 
 ## Event Subscription
 
+Event subscription is **the process of linking an event publisher to an event subscriber**.
+When a subscriber subscribes to an event, it essentially signs up to receive future notifications from the publisher.
+Event publishers are usually capable of detecting several types of events and sending different types of notifications.
+During the subscription process, the subscriber must identify the type of event it is interested in.
+The publisher stores the subscriber’s subscription.
+Any time an event is detected, the publisher sends a notification to the subscriber of the event.
 
+### The Subscription Process
+
+The subscription process includes everything that happens in order for a subscriber to become
+subscribed to one or more event notifications. The subscription process occurs at run time, never at
+compile time. If a subscription were made at compile time, you would’t call it a subscription and
+you would’t consider the interaction to be event-based.
+
+The subscription process can occur several ways, based on the arrangement of the publisher,
+the subscriber, and ancillary objects.
+
+#### Direct-delivery model
+
+In the simplest arrangement, called the direct-delivery model, the subscriber submits subscriptions
+directly to the publisher. The publisher fires events directly to the subscriber, as shown in
+Figure 2-3.
+
+![Subscriptions in a direct-delivery system](images/direct-deliveryystem.jpg)
+
+#### Indirect-delivery model
+
+In larger systems, publishers might need to handle large numbers of subscribers or provide
+notification features that are computationally intensive. In such systems, a middleware system is
+often allocated to offload the event source from the notification overhead. Subscribers don’t interact
+directly with the event publisher; they interact only with the middleware. Figure 2-4 shows the
+arrangement, called the indirect-delivery model.
+
+![Subscriptions in an indirect-delivery system](images/indirect-deliverySystem.jpg)
+
+When it is important for subscribers to not be coupled to publishers or middleware, a different
+subscription process can be used: Instead of the subscriber requesting subscriptions itself, a separate
+**binder agent** makes the request. You can use binders in both direct- and indirect-delivery systems,
+as shown in Figure 2-5 and Figure 2-6.
+
+![Using a binder with the direct-delivery and indirect-delivery model](images/binderDeliveryModel.jpg)
+
+The binder is coupled to both the publisher and the subscriber, while the subscriber
+is often completely decoupled from both the binder and the publisher and can be developed and tested on its own.
 
 ## Subscription Models
 
