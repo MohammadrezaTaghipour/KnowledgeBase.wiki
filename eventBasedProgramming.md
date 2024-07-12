@@ -1317,8 +1317,42 @@ is often completely decoupled from both the binder and the publisher and can be 
 
 ## Subscription Models
 
-### Channels
+The subscription model is based on **how the subscriber identifies the events of interest**.
 
+Many systems allow subscribers to be organized into groups. The group is an entity that
+subscribes to certain events. Subscribers need only to specify which group or groups they are members of.
+
+![The hierarchy of subscription models](images/hierarchySubscriptionModels.jpg)
+
+### Channels
+You can think of notification channels like television channels: Once you select a channel, you get all
+the programs broadcast on that channel.
+
+A channel denotes the physical or abstract construct through which event notifications leave
+the publisher. In direct-delivery models, it is the responsibility of the event publisher to establish a
+mapping between events and channels. In indirect-delivery models, the notification middleware
+might be responsible for establishing the mapping. A channel can provide notifications for a single
+event or a group of events, as shown in Figure 2-8, Figure 2-9, and Figure 2-10.
+
+![A single channel carrying all notifications](images/singleChannelSubscription.jpg)
+
+![The multiple channel subscription models](images/channelization.jpg)
+
+The event-to-channel mapping, also called channelization, can also be related to notification
+content. The need for channelization arises often when notifications contain textual information.
+For example, a news service might expose different channels for international news, local news,
+weather news, and so on, as shown in Figure 2-11.
+
+![Channels associated with content types](images/ChannelsAssociatedWithContentTypes.jpg)
+
+Large systems often use a separate system
+to handle the job, splitting the job of event detection and channelization, as shown Figure 2-12.
+
+![Using a separate system to channelize notifications](images/separatesystemToChannelize.jpg)
+
+The event publisher detects events, while the channelizer uses an internal algorithm to route
+notifications to the proper channel.
+  
 ### Types
 
 ### Filters
