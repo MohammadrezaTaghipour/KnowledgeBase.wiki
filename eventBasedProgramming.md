@@ -1374,22 +1374,69 @@ both the filtering expression and the channel identifying the notifications to f
 
 #### Content Filtering
 
-Content-based subscriptions apply to systems in which notifications always carry a payload representing
-the content. The subscription somehow describes what content is of interest.
-
-Content-based subscriptions apply to systems in which notifications always carry a payload representing
-the content. The subscription somehow describes what content is of interest.
+Content-based subscriptions apply to systems in which **notifications always carry a payload representing
+the content**. The subscription somehow describes what content is of interest.
 
 A significant problem with content filtering is its computational cost: It is usually necessary to
-parse much (or even all) of a notification’s payload to filter it properly and determine whether it passes
+**parse much (or even all) of a notification’s payload** to filter it properly and determine whether it passes
 the filtration criterion.
 
 #### Attribute Filtering
 
+In many systems, it is possible to **classify events using a set of attributes**.
+These attributes can be considered part of an n-dimensional attribute space.
+An attribute-based subscription identifies notifications of interest by specifying constraints in the attribute space.
+Attribute-based filtering also goes by different names in the literature, such as **topic-based*
+or **subject-based** filtering.
+
+There are two fundamental types of attribute filters: those that work with **pre-classified events**
+and those that must *classify events on the fly, according to some criteria**. The first type, also known
+as source-side filtering, requires the event source to add attributes to the event content. To simplify
+processing at the subscriber end, attributes are usually put in a special section of the notification
+payload, such as a header.
+
+The second type of attribute filter puts the attribute extraction burden on the notification
+service, based on the **event’s content**, **history**, **traffic** patterns, or other. If the attributes are based on
+keywords found in the content, the notification service must parse the content of every notification,
+which is computationally expensive.
+
+Attribute-filtering performance can be very good when the attributes are **clearly defined in a
+content header**. Such attribute-based filtering can have good enough performance to be used in
+embedded systems.32 As an example of attribute filtering, consider a news server that receives
+stories classified by headline, date, author name, country, and name of the originating newswire
+service. The system’s attribute space would have the dimensions {headline, date, author, country,
+wireService}. When specifying a filter, the subscription would use an expression that might look
+something like this:
+
+```text
+(date: today) and (wireService: Reuters) and (location: Congo)
+```
 
 #### Sequence Filtering
 
+Subscribers might only be interested in a certain sequence of events. Subscriptions for sequence
+filters must identify the events in a sequence and their temporal constraints.
+When events occur that fit the sequence filter, a notification is sent to the subscriber.
+
+```text
+(freewayTrafficAlert.route: 405) and
+(freewayTrafficAlert.date: today) and
+(precipitation.location: california.southern) and
+(precipitation.time.hour > now.hour - 6) and
+(precipitation.amount > 0)
+```
+
+You could also use a sequence filter to reduce often-occurring notifications by **specifying a cutoff
+frequency**. For example, even if a notification occurs at the rate of three per second, a subscriber might
+only be interested in getting them once a minute.
+
+**TIP -** Sequence filtering generally requires the management of **internal state for each subscriber**,
+which can result in a substantial amount of overhead for the filtering service. The filter state might
+be required to track the notification history for a given subscriber, such as the number and type of
+notifications already sent in a designated period of time.
+
 #### Translation Filtering
+
 
 ### Groups
 
