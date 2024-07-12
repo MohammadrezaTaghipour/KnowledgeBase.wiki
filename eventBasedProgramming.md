@@ -1325,6 +1325,7 @@ subscribes to certain events. Subscribers need only to specify which group or gr
 ![The hierarchy of subscription models](images/hierarchySubscriptionModels.jpg)
 
 ### Channels
+
 You can think of notification channels like television channels: Once you select a channel, you get all
 the programs broadcast on that channel.
 
@@ -1352,10 +1353,43 @@ to handle the job, splitting the job of event detection and channelization, as s
 
 The event publisher detects events, while the channelizer uses an internal algorithm to route
 notifications to the proper channel.
-  
+
 ### Types
 
+Conceptually, a certain amount of overlap exists between channel-based and type-based
+subscriptions. Many systems associate channels with types, so that each channel relates to notifications
+of a given type. However, a channel can also carry many types of notifications, so type-based
+subscriptions are generally more selective and deterministic than channel-based ones.
+
 ### Filters
+
+Filter-based subscriptions are necessary when the subscriber wants only a subset of the notifications
+available. The subscriber specifies a filtering expression, and the publisher applies the filter to all the
+notifications generated.
+
+You can also use filters in conjunction with channels. In this case, the subscription identifies
+both the filtering expression and the channel identifying the notifications to filter.
+
+![Using separate systems to channelize and filter notifications](images/filtersInConjunctionWithChannels.jpg)
+
+#### Content Filtering
+
+Content-based subscriptions apply to systems in which notifications always carry a payload representing
+the content. The subscription somehow describes what content is of interest.
+
+Content-based subscriptions apply to systems in which notifications always carry a payload representing
+the content. The subscription somehow describes what content is of interest.
+
+A significant problem with content filtering is its computational cost: It is usually necessary to
+parse much (or even all) of a notification’s payload to filter it properly and determine whether it passes
+the filtration criterion.
+
+#### Attribute Filtering
+
+
+#### Sequence Filtering
+
+#### Translation Filtering
 
 ### Groups
 
