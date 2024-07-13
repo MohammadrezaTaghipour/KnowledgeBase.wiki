@@ -1460,6 +1460,62 @@ translations:
 
 ### Groups
 
+When subscribers sign up for the same events and use the same filters, it can be advantageous to
+use grouping to simplify the subscription and notification-delivery process. **Groups act like virtual
+subscribers** and can have an arbitrary number of members, including none.
+
+A subscriber belonging to a group receives all the notifications the group is subscribed to.
+A subscriber might belong to multiple groups. **Who determines which group or groups a subscriber
+belongs to?** It depends on the system, but three general cases are possible:
+
+- The publisher: This might determine the subscriber group based on something it knows
+  about the subscriber, such the subscriber’s name, role, age, or country.
+- The notification infrastructure: This might determine the group based on the subscriber’s
+  connection speed, the node address, and so on. An important case is based on the subscriber’s
+  **physical location**. If the notification infrastructure defines **service areas** for different geographic
+  areas or network nodes, the system might use this information to determine which notifications
+  to send a subscriber.
+- The subscriber: This might determine the group by specifying the group explicitly in the
+  subscription, or indirectly by signing up for the same events as other subscribers.
+
+  Groups may have an overlap in the notifications they specify, as shown in Figure 2-18.
+
+![Overlapping groups](images/overlappingGroups.jpg)
+
+Members who belong to overlapping groups could receive duplicates of certain notifications,
+depending on the implementation.
+
+#### Predefined Groups
+Predefined groups are those that are defined by an event publisher or notification service. For
+example, a notification service for diagnostics events of a banking network might predefine three
+groups: administrator, supervisor, and technician. Each group would come with a built-in subscription
+for certain types of notifications. Members joining such groups **can’t change the group’s
+subscription**, but members wanting additional notifications beyond those provided by the group
+might be able to add their own private subscriptions.
+
+#### Implicit Groups
+Implicit groups are those that are **set up automatically when two or more subscribers request the
+same subscription**. The event publisher or notification service handling the subscription can use an
+optimized delivery mechanism to notify members of the group. Subscribers are generally not aware
+that they belong to an implicit group.
+
+#### Explicit Groups
+Explicit groups must be created at run time through a system-dependent operation. You can associate
+a group with any number of subscriptions. Once you create an explicit group, subscribers can
+join it as members. A group acts like a virtual middleware system, with its own subscriptions and list
+of subscribers. You can use such groups to classify subscribers in any number of ways, such as by
+role (e.g., administrator, supervisor, guest), creditworthiness (e.g., excellent, good, bad), and so on.
+A system using explicit groups must identify a policy for managing groups. Most systems identify a
+special administrator to set up and administer groups, barring normal subscribers from doing so.
+
+### Location Groups
+The middleware systems are often situated in different geographic areas, and the middleware
+to which a subscriber is connected identifies the location of the subscriber. You can then associate
+each middleware with a predefined group, whose subscriptions determine the types of notifications
+sent to a subscriber. Such location groups are important, especially if subscribers are mobile. For
+example, a system could use location groups to distribute traffic information to wireless receivers in
+cars. Cars would only receive notifications pertinent to their location.
+
+![A subscriber connected to a network of middleware systems](images/locationGroups.jpg)
+
 ## Subscription Policies
-
-
