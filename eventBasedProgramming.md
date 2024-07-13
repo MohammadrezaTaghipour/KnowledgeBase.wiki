@@ -1486,6 +1486,7 @@ Members who belong to overlapping groups could receive duplicates of certain not
 depending on the implementation.
 
 #### Predefined Groups
+
 Predefined groups are those that are defined by an event publisher or notification service. For
 example, a notification service for diagnostics events of a banking network might predefine three
 groups: administrator, supervisor, and technician. Each group would come with a built-in subscription
@@ -1494,12 +1495,14 @@ subscription**, but members wanting additional notifications beyond those provid
 might be able to add their own private subscriptions.
 
 #### Implicit Groups
+
 Implicit groups are those that are **set up automatically when two or more subscribers request the
 same subscription**. The event publisher or notification service handling the subscription can use an
 optimized delivery mechanism to notify members of the group. Subscribers are generally not aware
 that they belong to an implicit group.
 
 #### Explicit Groups
+
 Explicit groups must be created at run time through a system-dependent operation. You can associate
 a group with any number of subscriptions. Once you create an explicit group, subscribers can
 join it as members. A group acts like a virtual middleware system, with its own subscriptions and list
@@ -1509,6 +1512,7 @@ A system using explicit groups must identify a policy for managing groups. Most 
 special administrator to set up and administer groups, barring normal subscribers from doing so.
 
 ### Location Groups
+
 The middleware systems are often situated in different geographic areas, and the middleware
 to which a subscriber is connected identifies the location of the subscriber. You can then associate
 each middleware with a predefined group, whose subscriptions determine the types of notifications
@@ -1519,3 +1523,21 @@ cars. Cars would only receive notifications pertinent to their location.
 ![A subscriber connected to a network of middleware systems](images/locationGroups.jpg)
 
 ## Subscription Policies
+
+Subscriptions have a **life cycle**: They can be created, administered, and canceled. A subscription
+policy identifies who has the right to change subscriptions and how subscriptions behave over a
+given period of time. For example, a policy might issue subscriptions that are valid per a specific
+lease period, after which they expire.
+
+The expiration policy might be based on criteria other than time, such as the total
+number of messages sent to a subscriber or the number of responses the subscriber sent. Other
+aspects defined in a policy are related to the following:
+
+- Can subscriptions be changed?
+- Can subscriptions be canceled?
+- How many different subscriptions can a subscriber have?
+
+**TIP -** When a subscription is changed or canceled, a certain amount of latency can exist between the
+time the change request is sent and the time the event publisher receives and processes it.
+During this time, which is often variable and related to system load, the publisher might send notifications
+that the subscriber is no longer interested in. The subscription policy should address this issue as well.
