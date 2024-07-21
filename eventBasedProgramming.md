@@ -1541,3 +1541,57 @@ aspects defined in a policy are related to the following:
 time the change request is sent and the time the event publisher receives and processes it.
 During this time, which is often variable and related to system load, the publisher might send notifications
 that the subscriber is no longer interested in. The subscription policy should address this issue as well.
+
+# Chapter 3: Notification Delivery
+
+Notification delivery refers to the process of getting a notification from an event publisher to a
+subscriber. The complexity of the process depends on a number of issues, such as the distance of the
+subscribers from the event publisher, the presence of middleware components, and the delivery
+protocol used.
+
+Different types of traffic patterns require specific event notification architectures.
+To decide which notification architecture is best for a system, you need to answer the following questions,
+among others:
+
+- Should notification delivery use a centralized architecture or a point-to-point one?
+- When are shared resources better than procedure calls for delivery?
+- Is a messaging server useful?
+- Should distributed shared memory be used?
+- How scalable is a given architecture?
+
+## Delivery Protocols
+
+In all but the simplest systems, you can use an indirect-delivery model to get notifications from the
+publisher to subscribers. In distributed systems, the notification system has a layered architecture,
+with processes or systems on different layers. Figure 3-1 shows the basic idea.
+
+![The layered architecture associated with distributed EBSs](images/EBSlayeredArchitecture.jpg)
+
+You might think there is an almost infinite number of ways to send and receive signals in a software system,
+but at the most basic level, there are only two fundamental techniques:
+
+1. By transferring data
+2. By transferring control
+
+The first technique sends data, and the second technique transfers execution control. The first
+technique requires a resource that the sender writes data to. The resource must be accessible to the
+receiver, so it is called a shared resource. This resource is the conduit connecting the sender to the
+receiver. The second technique uses procedure calls. Each technique gives rise to a number of
+specialized protocols, as shown in Figure 3-2.
+
+![The basic notification delivery protocols](images/notificationDeliveryProtocols.jpg)
+
+**TIP -** Shared resource (SR) and procedure call (PC) protocols are not entirely orthogonal,
+in terms of what they transfer. While shared resources only allow data to
+be transferred, procedure calls allow both execution control and data to be transferred.
+
+## Delivery Using Shared Resources
+
+
+## Delivery Using Procedure Calls
+
+## Notification Architectures
+
+## Delivery Synchrony
+
+## Delivery Fanout
