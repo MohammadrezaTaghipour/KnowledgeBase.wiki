@@ -1606,6 +1606,22 @@ what type of shared resource is used.
 
 ### Shared Files
 
+Files make it very easy to share data. When the sending and receiving processes are on the same
+machine and that machine has a file system, the implementation is straightforward.
+Once the sender has saved the notification in the file, it can’t send any more files until the
+receiver processes and deletes the shared file. To overcome this problem, there are two solutions:
+
+1. Use multiple shared files.
+2. Append notifications to an existing file.
+
+![Using a series of numbered files to send notifications](images/numberedFilesNotificationSending.jpg)
+
+To append notifications to a single shared file, the sender must obtain an exclusive read-write
+lock on the file before appending data to it. Before reading data, the receiver would also need to
+obtain an exclusive read-write lock on the file. Figure 3-5 shows the timing details.
+
+![Using a single file to send notifications](images/singleFileNotificationSending.jpg)
+
 ### Shared Memory
 
 #### Distributed Shared Memory
