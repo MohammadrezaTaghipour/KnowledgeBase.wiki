@@ -1624,6 +1624,43 @@ obtain an exclusive read-write lock on the file. Figure 3-5 shows the timing det
 
 ### Shared Memory
 
+![Processor and memory modules in a multiprocessor system](images/sharedMemoryMultiprocessorSystem.jpg)
+
+All multiprocessing buses define hardware rules to prevent bus contention.
+A properly designed card for a particular bus contains hardware that abides by the appropriate bus rules.
+
+The prevention of bus contention is not sufficient to ensure proper operation of a shared memory
+system. A mechanism must exist that allows each processor to lock a data structure from concurrent
+alteration by other processors. The mechanism is often based on software flags. Each lockable data
+structure is associated with a flag.
+
+![Competing processors interfering with each other](images/competingProcessorsSharedMemory.jpg)
+
+Multiprocessing buses provide so-called atomic test-and-set bus cycles to prevent this type of
+interference. As long as all the processors in the system respect the software locks in shared memory,
+everyone gets along. You can use software flags to lock any portion of shared memory, from a single
+data structure to the entire memory.
+
+When using shared memory to send notifications, an area of memory is set aside to handle the
+notification payload.
+
+![The timing of operations when sending a notification through shared memory](images/sharedMemoryTimingOperation.jpg)
+
+The system essentially uses the shared data structure for two purposes:
+
+- To control data flow between sender receiver
+- To hold the data being transferred
+
+The system described only works if the signals used
+to control data flow are distinguishable from ordinary data. Such systems are said to use in-band
+signaling to control the flow of notifications from sender to receiver.
+
+Getting back to notification delivery using shared memory, you can consider the set of all
+possible shared data structure values as a communication band. If the system never uses certain
+values in the data structure with ordinary notifications, those values can be reserved for signaling
+purposes between sender and receiver. If the shared data structure values contain no reserved values,
+**a separate data structure (which is out-of-band, relative to the notification data structure) is required**.
+
 #### Distributed Shared Memory
 
 ### Process Synchronization Primitives
