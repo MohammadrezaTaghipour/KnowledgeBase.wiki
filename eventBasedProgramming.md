@@ -1587,6 +1587,46 @@ be transferred, procedure calls allow both execution control and data to be tran
 
 ## Delivery Using Shared Resources
 
+If two processes need to exchange data, there must be some kind of connection between them.
+When the connection is a resource, the resource acts as a rendezvous point for the sender and
+receiver. The sender writes data to the resource, and the receiver reads the data. Figure 3-3 shows the
+basic arrangement.
+
+![Sending notifications through a shared resource](images/sharedResource.jpg)
+
+The shared delivery model provides a built-in level of security, because the sender and receiver
+generally have no access to each other’s local data. Moreover, in many cases, the shared resource
+can act as a buffer, allowing the system to function even if the sender and receiver aren’t running
+at the same time. If the receiver is not present when a notification is sent, the shared resource can
+maintain the notification until the receiver reads it later.
+
+All shared resource protocols work in the same conceptual way: The sender writes data to the
+resource, and the receiver reads it. But there are differences that arise in the details, depending on
+what type of shared resource is used.
+
+### Shared Files
+
+### Shared Memory
+
+#### Distributed Shared Memory
+
+### Process Synchronization Primitives
+
+#### Semaphores
+
+#### Event Objects
+
+### Out-of-Band Channels
+
+### Serialized Connections
+
+#### Network
+
+#### Pipe
+
+#### USB
+
+#### FireWire
 
 ## Delivery Using Procedure Calls
 
