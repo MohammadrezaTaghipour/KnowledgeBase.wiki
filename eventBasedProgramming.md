@@ -1663,13 +1663,61 @@ purposes between sender and receiver. If the shared data structure values contai
 
 #### Distributed Shared Memory
 
+![A conceptual view of distributed shared memory](images/distributedMemory.jpg)
+
+Each system participating in a DSM system can map part or all of its local memory into the
+distributed shared memory, accessible to all participants. Conceptually, DSM is similar to virtual
+memory, and end-user processes can access any portion of DSM without needing to know where the
+physical memory is located.
+
 ### Process Synchronization Primitives
 
 #### Semaphores
 
+Semaphores offer a high-performance way of firing events across thread or process boundaries on
+the same machine. Semaphores are operating-system kernel objects designed for process and thread
+synchronization. Contrary to other types of shared resources, semaphores are pure signaling mechanisms:
+They allow no data to be passed from sender to receiver. Since no data can be passed, there
+is no way to use a single semaphore directly for more than one type of event notification.
+
+![A typical semaphore use](images/typicalSemaphoreUse.jpg)
+
+Semaphores generally allow multiple processes to wait for signals, so semaphore implementation typically
+maintains a First In, First Out (FIFO) list of blocked processes.
+When the semaphore gets signaled, a process is removed from the list and allowed to resume execution.
+
+![Using semaphores as a shared resource to deliver notifications](images/semaphoresAsSharedResource.jpg)
+
+**TIP -** One problem with semaphores is in dealing with multiple subscribers. Read about stealing notifications.
+
+**TIP -** Semaphores are somewhat special shared resources, because they are operating-system kernel
+objects. You shouldn’t use semaphores in large numbers, so it would be a bad idea to design a
+system that uses thousands of them to handle notifications delivery.
+
 #### Event Objects
 
 ### Out-of-Band Channels
+
+Not all shared resources allow a notification payload to be sent. The semaphores described in the
+previous section are a good example. Semaphores let you send a signal, but no other data. With such
+shared resources, you can use a separate delivery channel to send a payload. This secondary channel
+is called an out-of-band channel.
+
+![Using a second shared resource for out-of-band payload delivery](images/out-of-bandPayloadDelivery.jpg)
+
+When using this dual shared resource approach, the sender first writes the necessary notification
+payload data to the secondary shared resource and then signals the semaphore that acts as the
+primary shared resource. The semaphore releases waiting receivers, which can then read the notification
+payload data from the secondary shared resource, as shown in Figure 3-13.
+
+![Using a secondary shared resource to pass out-of-band data with a notification](images/secondarySharedResource.jpg)
+
+Using semaphores to coordinate access to a shared resource like memory is not a new idea, of
+course. What is new is the way you look at what is happening. From the perspective of event-based
+systems, you consider semaphores to be a communication channel for notifications. You can consider
+shared memory to be a secondary channel carrying the event notification payload. **The semaphore not
+only acts as the primary signaling channel, but it also protects the secondary channel from concurrent
+access by the notification sender and receiver.**
 
 ### Serialized Connections
 
