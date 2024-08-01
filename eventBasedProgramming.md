@@ -1541,3 +1541,198 @@ aspects defined in a policy are related to the following:
 time the change request is sent and the time the event publisher receives and processes it.
 During this time, which is often variable and related to system load, the publisher might send notifications
 that the subscriber is no longer interested in. The subscription policy should address this issue as well.
+
+# Chapter 3: Notification Delivery
+
+Notification delivery refers to the process of getting a notification from an event publisher to a
+subscriber. The complexity of the process depends on a number of issues, such as the distance of the
+subscribers from the event publisher, the presence of middleware components, and the delivery
+protocol used.
+
+Different types of traffic patterns require specific event notification architectures.
+To decide which notification architecture is best for a system, you need to answer the following questions,
+among others:
+
+- Should notification delivery use a centralized architecture or a point-to-point one?
+- When are shared resources better than procedure calls for delivery?
+- Is a messaging server useful?
+- Should distributed shared memory be used?
+- How scalable is a given architecture?
+
+## Delivery Protocols
+
+In all but the simplest systems, you can use an indirect-delivery model to get notifications from the
+publisher to subscribers. In distributed systems, the notification system has a layered architecture,
+with processes or systems on different layers. Figure 3-1 shows the basic idea.
+
+![The layered architecture associated with distributed EBSs](images/EBSlayeredArchitecture.jpg)
+
+You might think there is an almost infinite number of ways to send and receive signals in a software system,
+but at the most basic level, there are only two fundamental techniques:
+
+1. By transferring data
+2. By transferring control
+
+The first technique sends data, and the second technique transfers execution control. The first
+technique requires a resource that the sender writes data to. The resource must be accessible to the
+receiver, so it is called a shared resource. This resource is the conduit connecting the sender to the
+receiver. The second technique uses procedure calls. Each technique gives rise to a number of
+specialized protocols, as shown in Figure 3-2.
+
+![The basic notification delivery protocols](images/notificationDeliveryProtocols.jpg)
+
+**TIP -** Shared resource (SR) and procedure call (PC) protocols are not entirely orthogonal,
+in terms of what they transfer. While shared resources only allow data to
+be transferred, procedure calls allow both execution control and data to be transferred.
+
+## Delivery Using Shared Resources
+
+If two processes need to exchange data, there must be some kind of connection between them.
+When the connection is a resource, the resource acts as a rendezvous point for the sender and
+receiver. The sender writes data to the resource, and the receiver reads the data. Figure 3-3 shows the
+basic arrangement.
+
+![Sending notifications through a shared resource](images/sharedResource.jpg)
+
+The shared delivery model provides a built-in level of security, because the sender and receiver
+generally have no access to each other’s local data. Moreover, in many cases, the shared resource
+can act as a buffer, allowing the system to function even if the sender and receiver aren’t running
+at the same time. If the receiver is not present when a notification is sent, the shared resource can
+maintain the notification until the receiver reads it later.
+
+All shared resource protocols work in the same conceptual way: The sender writes data to the
+resource, and the receiver reads it. But there are differences that arise in the details, depending on
+what type of shared resource is used.
+
+### Shared Files
+
+Files make it very easy to share data. When the sending and receiving processes are on the same
+machine and that machine has a file system, the implementation is straightforward.
+Once the sender has saved the notification in the file, it can’t send any more files until the
+receiver processes and deletes the shared file. To overcome this problem, there are two solutions:
+
+1. Use multiple shared files.
+2. Append notifications to an existing file.
+
+![Using a series of numbered files to send notifications](images/numberedFilesNotificationSending.jpg)
+
+To append notifications to a single shared file, the sender must obtain an exclusive read-write
+lock on the file before appending data to it. Before reading data, the receiver would also need to
+obtain an exclusive read-write lock on the file. Figure 3-5 shows the timing details.
+
+![Using a single file to send notifications](images/singleFileNotificationSending.jpg)
+
+### Shared Memory
+
+![Processor and memory modules in a multiprocessor system](images/sharedMemoryMultiprocessorSystem.jpg)
+
+All multiprocessing buses define hardware rules to prevent bus contention.
+A properly designed card for a particular bus contains hardware that abides by the appropriate bus rules.
+
+The prevention of bus contention is not sufficient to ensure proper operation of a shared memory
+system. A mechanism must exist that allows each processor to lock a data structure from concurrent
+alteration by other processors. The mechanism is often based on software flags. Each lockable data
+structure is associated with a flag.
+
+![Competing processors interfering with each other](images/competingProcessorsSharedMemory.jpg)
+
+Multiprocessing buses provide so-called atomic test-and-set bus cycles to prevent this type of
+interference. As long as all the processors in the system respect the software locks in shared memory,
+everyone gets along. You can use software flags to lock any portion of shared memory, from a single
+data structure to the entire memory.
+
+When using shared memory to send notifications, an area of memory is set aside to handle the
+notification payload.
+
+![The timing of operations when sending a notification through shared memory](images/sharedMemoryTimingOperation.jpg)
+
+The system essentially uses the shared data structure for two purposes:
+
+- To control data flow between sender receiver
+- To hold the data being transferred
+
+The system described only works if the signals used
+to control data flow are distinguishable from ordinary data. Such systems are said to use in-band
+signaling to control the flow of notifications from sender to receiver.
+
+Getting back to notification delivery using shared memory, you can consider the set of all
+possible shared data structure values as a communication band. If the system never uses certain
+values in the data structure with ordinary notifications, those values can be reserved for signaling
+purposes between sender and receiver. If the shared data structure values contain no reserved values,
+**a separate data structure (which is out-of-band, relative to the notification data structure) is required**.
+
+#### Distributed Shared Memory
+
+![A conceptual view of distributed shared memory](images/distributedMemory.jpg)
+
+Each system participating in a DSM system can map part or all of its local memory into the
+distributed shared memory, accessible to all participants. Conceptually, DSM is similar to virtual
+memory, and end-user processes can access any portion of DSM without needing to know where the
+physical memory is located.
+
+### Process Synchronization Primitives
+
+#### Semaphores
+
+Semaphores offer a high-performance way of firing events across thread or process boundaries on
+the same machine. Semaphores are operating-system kernel objects designed for process and thread
+synchronization. Contrary to other types of shared resources, semaphores are pure signaling mechanisms:
+They allow no data to be passed from sender to receiver. Since no data can be passed, there
+is no way to use a single semaphore directly for more than one type of event notification.
+
+![A typical semaphore use](images/typicalSemaphoreUse.jpg)
+
+Semaphores generally allow multiple processes to wait for signals, so semaphore implementation typically
+maintains a First In, First Out (FIFO) list of blocked processes.
+When the semaphore gets signaled, a process is removed from the list and allowed to resume execution.
+
+![Using semaphores as a shared resource to deliver notifications](images/semaphoresAsSharedResource.jpg)
+
+**TIP -** One problem with semaphores is in dealing with multiple subscribers. Read about stealing notifications.
+
+**TIP -** Semaphores are somewhat special shared resources, because they are operating-system kernel
+objects. You shouldn’t use semaphores in large numbers, so it would be a bad idea to design a
+system that uses thousands of them to handle notifications delivery.
+
+#### Event Objects
+
+### Out-of-Band Channels
+
+Not all shared resources allow a notification payload to be sent. The semaphores described in the
+previous section are a good example. Semaphores let you send a signal, but no other data. With such
+shared resources, you can use a separate delivery channel to send a payload. This secondary channel
+is called an out-of-band channel.
+
+![Using a second shared resource for out-of-band payload delivery](images/out-of-bandPayloadDelivery.jpg)
+
+When using this dual shared resource approach, the sender first writes the necessary notification
+payload data to the secondary shared resource and then signals the semaphore that acts as the
+primary shared resource. The semaphore releases waiting receivers, which can then read the notification
+payload data from the secondary shared resource, as shown in Figure 3-13.
+
+![Using a secondary shared resource to pass out-of-band data with a notification](images/secondarySharedResource.jpg)
+
+Using semaphores to coordinate access to a shared resource like memory is not a new idea, of
+course. What is new is the way you look at what is happening. From the perspective of event-based
+systems, you consider semaphores to be a communication channel for notifications. You can consider
+shared memory to be a secondary channel carrying the event notification payload. **The semaphore not
+only acts as the primary signaling channel, but it also protects the secondary channel from concurrent
+access by the notification sender and receiver.**
+
+### Serialized Connections
+
+#### Network
+
+#### Pipe
+
+#### USB
+
+#### FireWire
+
+## Delivery Using Procedure Calls
+
+## Notification Architectures
+
+## Delivery Synchrony
+
+## Delivery Fanout
