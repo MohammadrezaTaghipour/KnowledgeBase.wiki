@@ -326,7 +326,9 @@ In the preceding example:
   this client share the same circuit state.
 
 ## Header propagation middleware
-Header propagation is an ASP.NET Core middleware to propagate HTTP headers from the incoming request to the outgoing HttpClient requests. To use header propagation:
+
+Header propagation is an ASP.NET Core middleware to propagate HTTP headers from the incoming request to the outgoing
+HttpClient requests. To use header propagation:
 
 - Install the Microsoft.AspNetCore.HeaderPropagation package.
 - Configure the HttpClient and middleware pipeline in Program.cs:
@@ -352,4 +354,31 @@ app.UseHeaderPropagation();
 
 app.MapControllers();
 ```
+
+## Use HttpContext in ASP.NET Core
+
+HttpContext encapsulates all information about an individual HTTP request and response.
+An HttpContext instance is initialized when an HTTP request is received.
+The HttpContext instance is accessible by middleware and app frameworks such as Web API controllers, Razor Pages,
+SignalR, gRPC, and more.
+
+### HttpContext isn't thread safe
+
+This article primarily discusses using HttpContext in request and response flow from Razor Pages, controllers,
+middleware, etc. Consider the following when using HttpContext outside the request and response flow:
+
+- The HttpContext is NOT thread safe, accessing it from multiple threads can result in exceptions, data corruption and
+  generally unpredictable results.
+- The IHttpContextAccessor interface should be used with caution. As always, the HttpContext must not be captured
+  outside the request flow. IHttpContextAccessor:
+    - Relies on AsyncLocal<T> which can have a negative performance impact on asynchronous calls.
+    - Creates a dependency on "ambient state" which can make testing more difficult.
+- IHttpContextAccessor.HttpContext may be null if accessed outside the request flow.
+- To access information from HttpContext outside the request flow, copy the information inside the request flow. Be
+  careful to copy the actual data and not just references. For example, rather than copying a reference to an
+  IHeaderDictionary, copy the relevant header values or copy the entire dictionary key by key before leaving the request
+  flow.
+- Don't capture IHttpContextAccessor.HttpContext in a constructor.
+
+
 
