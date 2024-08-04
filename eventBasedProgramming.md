@@ -1721,6 +1721,40 @@ access by the notification sender and receiver.**
 
 ### Serialized Connections
 
+![A serialized connection as a shared resource](images/serializedConnection.jpg)
+
+A serialized connection can be considered a queue, with the sender adding data at one end and
+the receiver removing data concurrently at the other. This model abstracts away all the physical
+transmission characteristics of the connection. However, there are two important things you should
+always keep in mind about serialized connections:
+1. Connections might not be reliable.
+2. The transmission latency might be unpredictable.
+
+The transmission latency of a connection is related to two key parameters: 
+- The amount of traffic in the system and
+- The system’s bandwidth
+
+When the sender and receiver are in different computers in different places, the sender might
+not know whether the receiver is online. Even if the receiver is online, it might be too busy to accept
+incoming data, or the data might arrive faster than the receiver can handle it. For these situations,
+middleware components like message queues can be helpful.
+
+The marshaling/unmarshaling processes transfer objects from one address space into another.
+When the transfer entails the use of a serialized connection, the marshaling process also serializes
+the object, while the unmarshaler deserializes them on the other end. Omitted from the previous
+figures are software layers related to networking. From this point of view, the networking software is
+transparent. Of course, you need to consider certain aspects of the underlying protocol when designing
+a notification system.
+
+![Sending notifications using serialized connections](images/serializedConnection2.jpg)
+
+**TIP -** Note that the remote procedure calls are not included in the serialized connection protocol described
+here, although they do use a connection. The reason is due to the semantics of procedure calls,
+which are profoundly different from shared resource semantics. Recall that procedure calls transfer
+execution control from sender to receiver. Shared resources are used only to transfer data from
+sender to receiver. The receiver must be able to look at the message and determine, from its contents
+or its origin, what to do with it.
+
 #### Network
 
 #### Pipe
