@@ -1795,6 +1795,7 @@ Callees can signal errors by throwing exceptions, which the caller can catch.
 
 While procedure calls are certainly easy to use, they also have drawbacks, which might preclude
 them from being used in many situations. The main disadvantages are
+
 - The caller and callee must be running simultaneously.
 - With synchronous calls, the caller is vulnerable to failures or delays in the callee.
 - There are security issues related to data safety.
@@ -1805,6 +1806,31 @@ them from being used in many situations. The main disadvantages are
 ### Remote Procedure Calls
 
 ## Notification Architectures
+
+There are two basic architectures: direct delivery and indirect delivery.
+The latter has two derivatives, as shown in Figure 3-18.
+
+![A taxonomy of event notification architectures](images/eventNotificationArchitectures.jpg)
+
+### Direct Delivery
+
+With a direct-delivery architecture, also known as point-to-point (PTP), there is no central notification
+service, and each event publisher assumes the responsibility for delivering events directly to subscribers.
+With direct delivery, no middleware components exist between the event publisher and the
+subscriber.
+
+![The direct-delivery notification model](images/direct_deliveryNotificationModel.jpg)
+
+#### Peer-to-Peer Delivery
+
+All nodes in the figure can act both as event publishers and subscribers. Each node maintains a
+routing table, referencing discovered nodes in relative vicinity. The discovery process begins when
+a node attempts to connect to the network.
+
+![A peer-to-peer direct-delivery notification model](images/peer_to_peer_direct-delivery_notification_model.jpg)
+
+### Indirect Delivery
+
 
 ## Delivery Synchrony
 
