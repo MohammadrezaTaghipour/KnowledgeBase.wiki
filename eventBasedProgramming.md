@@ -1727,10 +1727,12 @@ A serialized connection can be considered a queue, with the sender adding data a
 the receiver removing data concurrently at the other. This model abstracts away all the physical
 transmission characteristics of the connection. However, there are two important things you should
 always keep in mind about serialized connections:
+
 1. Connections might not be reliable.
 2. The transmission latency might be unpredictable.
 
-The transmission latency of a connection is related to two key parameters: 
+The transmission latency of a connection is related to two key parameters:
+
 - The amount of traffic in the system and
 - The system’s bandwidth
 
@@ -1764,6 +1766,43 @@ or its origin, what to do with it.
 #### FireWire
 
 ## Delivery Using Procedure Calls
+
+Shared resource delivery protocols are widely used in large systems, particularly those designed for
+lots of publishers and/or subscribers. For smaller systems, especially those in which events are
+exchanged by components **running in the same process space**, a procedure call delivery protocol is
+often more appropriate. Instead of transferring data from the sender to the receiver, execution control
+(and possibly also data) is transferred.
+
+![A notification delivered using a procedure call](images/deliveredUsingProcedureCall.jpg)
+
+The arrow in Figure 3-16 shows the direction of travel of execution control, not the direction of
+data transferred by the notification.
+
+When sending notifications with procedure calls, the procedure call itself represents the notification
+signal. Procedure calls might or might not have parameters. If they do, the arguments represent
+the notification’s payload. The payload also includes data returned from the callee. Although notifications
+usually push information from the sender to the receiver, they can also pull information.
+
+Procedure calls as a notification delivery protocol have a number of interesting features,
+regardless of whether they use type references or method references:
+
+- They offer a simple computing model.
+- They allow data to be passed from caller to callee and vice versa.
+- They support a simple error-handling model, using exceptions.
+
+Component models like .NET, JavaBeans, and Object Pascal support an exception-based, error-handling model.
+Callees can signal errors by throwing exceptions, which the caller can catch.
+
+While procedure calls are certainly easy to use, they also have drawbacks, which might preclude
+them from being used in many situations. The main disadvantages are
+- The caller and callee must be running simultaneously.
+- With synchronous calls, the caller is vulnerable to failures or delays in the callee.
+- There are security issues related to data safety.
+- Parameter passing requires marshaling, which might be expensive.
+
+### Local Procedure Calls
+
+### Remote Procedure Calls
 
 ## Notification Architectures
 
