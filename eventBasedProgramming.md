@@ -1960,6 +1960,30 @@ from the n1 notification handler.
 
 ### Asynchronous Delivery
 
+Asynchronous delivery is commonly used in distributed systems, in which the sender and receiver
+are in different process spaces or machines. The sender sends a notification without blocking and
+continues on while the receiver is busy handling the notification. There are two main scenarios, in
+terms of the overall interaction between sender and receiver:
 
+1. The sender does’t care about the outcome of processing in the receiver.
+2. The sender does care about the outcome of processing in the receiver or needs to know
+   when the receiver has finished handling the notification.
+
+In the first case, called a fire-and-forget notification, the sender does’t need to get information
+back from the receiver. In the second case, the sender needs to be informed when the receiver has
+finished handling the notification. In the return notification, the receiver can furnish status information,
+indicating the results of its processing. Figure 3-30 shows an example, in which the completion
+signal is delivered using a synchronous procedure call.
+
+![Asynchronous notification with completion signaling, based on procedure calls](images/asynchronous_notification_with_completion_signaling.jpg)
+
+When notification delivery is based on shared resources, two resources are used—one for the
+forward and one for the return notification, as shown in Figure 3-31.
+
+![Asynchronous notification with completion, based on shared resources](images/asynchronous_notification_with_completion.jpg)
+
+Figure 3-31 is similar to Figure 3-30. The difference is that in Figure 3-31, A doesn’t block while
+waiting for the endSignal to return. A is free to continue with its internal processing, and it periodically
+checks the shared resource to see if the endSignal is available.
 
 ## Delivery Fanout
