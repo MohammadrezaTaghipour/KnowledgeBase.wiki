@@ -1894,7 +1894,38 @@ system uses notification services or messaging services, the advantage of centra
 it offers good scalability compared to direct delivery.
 
 ### Distributed Delivery
+The simplest distributed-delivery system uses two middleware components, connected
+together as shown in Figure 3-24.
 
+![A simple distributed-notification system](images/simple_distributed_notification_system.jpg)
+
+You can connect middleware components together in a string to support increasing numbers of
+subscribers, as shown in Figure 3-25.
+
+![Chaining multiple middleware components in a string topology](images/string_topology.jpg)
+
+Figure 3-26 shows a simple hierarchy of middleware components.
+
+![Middleware systems arranged hierarchically](images/middleware_systems_arranged_hierarchically.jpg)
+
+
+**TIP -** In order to route things correctly, the middleware components need to share a
+certain amount of information regarding the subscriptions, subscribers, and publishers they handle.
+This information serves to keep all the middleware components in sync with each other.
+
+The drawback of simple tree topologies is vulnerability to single-point failures. Given two arbitrary
+nodes, there is only one path through the network that connects them. If the root node or a node
+near it failed, a large number of publishers and subscribers could be affected. One solution is to use
+extra links between the middleware components. Figure 3-27 shows a redundant system using three
+middleware components.
+
+![Using redundant connections for improved availability](images/redundant_connections_for_improved_availability.jpg)
+
+Most large-scale distributed-notification systems today use the Internet as the backbone
+connecting the middleware systems, which may be distributed across a wide geographic area,
+as shown in Figure 3-28.
+
+![The distributed-notification delivery model](images/distributed_notification_delivery_model.jpg)
 
 ## Delivery Synchrony
 
