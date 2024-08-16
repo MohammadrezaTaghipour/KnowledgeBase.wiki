@@ -1894,6 +1894,7 @@ system uses notification services or messaging services, the advantage of centra
 it offers good scalability compared to direct delivery.
 
 ### Distributed Delivery
+
 The simplest distributed-delivery system uses two middleware components, connected
 together as shown in Figure 3-24.
 
@@ -1907,7 +1908,6 @@ subscribers, as shown in Figure 3-25.
 Figure 3-26 shows a simple hierarchy of middleware components.
 
 ![Middleware systems arranged hierarchically](images/middleware_systems_arranged_hierarchically.jpg)
-
 
 **TIP -** In order to route things correctly, the middleware components need to share a
 certain amount of information regarding the subscriptions, subscribers, and publishers they handle.
@@ -1928,5 +1928,38 @@ as shown in Figure 3-28.
 ![The distributed-notification delivery model](images/distributed_notification_delivery_model.jpg)
 
 ## Delivery Synchrony
+
+For one thing, not all EBSs use middleware, and even those that do might have reasons to prefer synchronous delivery.
+
+Another consideration is that not all the notifications in a system need be delivered using the
+same synchrony. For example, in a distributed system, notifications between systems might use
+asynchronous delivery, while those between objects in the same system might use synchronous
+delivery.
+
+### Synchronous Delivery
+
+When a notification is delivered synchronously, **the sender blocks while the receiver is busy processing
+the notification**. Synchronous delivery is used most often with notifications sent via procedure calls.
+The reason is **simplicity**, because the mechanics of blocking are built into the procedure call substrate.
+
+When delivering notifications using shared resources, true synchronous delivery is not possible,
+since the sender and receiver are generally in separate processes running concurrently. By resorting
+to a simple stratagem, it’s possible to make a notification appear to have been delivered synchronously,
+from the perspective of the sender. To produce blocking, a secondary shared resource is required to
+notify the sender when the receiver has finished processing the notification. This design pattern
+uses a sequence of reads and writes to emulate a single synchronous operation. Figure 3-29 shows
+the details.
+
+![Using a secondary shared resource to unblock the sender of a synchronous notification sent
+using a shared resource](images/secondarySharedResource.jpg)
+
+Two shared resources are used—one (SR 1) for the forward notification, from A to B, and one
+(SR 2) for the return notification, from B to A. A writes the n1 notification to SR- and then blocks,
+waiting for B to send some kind of endSignal, denoting completion and also returning optional data
+from the n1 notification handler.
+
+### Asynchronous Delivery
+
+
 
 ## Delivery Fanout
