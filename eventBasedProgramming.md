@@ -1987,3 +1987,19 @@ waiting for the endSignal to return. A is free to continue with its internal pro
 checks the shared resource to see if the endSignal is available.
 
 ## Delivery Fanout
+
+In the software world, fanout denotes the maximum number of receivers a sender is capable of sending a notification to.
+There are two important cases of fanout:
+
+1. One
+2. More-than-one
+
+When the fanout is one, the event notification is said to be **unicast**: The notification can only be
+sent to one receiver. If a second receiver subscribes, it generally preempts an existing subscription,
+effectively stealing the notification from the prior subscriber.
+
+When the fanout is more than one, the event notification is said to be **multicast**: The notification can
+be sent to multiple subscribers. The upper limit of subscribers supported is implementation-dependent and often not
+defined.
+
+## Quality of Service
