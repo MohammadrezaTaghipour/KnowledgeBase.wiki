@@ -1831,6 +1831,70 @@ a node attempts to connect to the network.
 
 ### Indirect Delivery
 
+With indirect-delivery architectures, publishers send notifications to a middleware system, which
+then takes responsibility for notifying subscribers. The middleware components serve as decouplers,
+because publishers and subscribers no longer talk to each other directly.
+
+#### Centralized Delivery
+
+For letters mailed in the city, the postal service acts as a centralized notification system: It picks up mail that is
+sent to you
+and delivers it to your address. The sender does’t need to know how to physically get to your address.
+All he or she needs to know is your postal address. E-mail services use the same conceptual model.
+
+The middleware systems used in centralized-delivery architectures may use one computer or
+multiple computers. When using one middleware system, the simplest layout is probably the huband-
+spoke arrangement, shown in Figure 3-21.
+
+![The hub-and-spoke structure of centralized-delivery systems](images/hub_and_spokeStructure.jpg)
+
+**TIP -** There are two basic types of middleware components used in centralized-delivery models:
+those based on notification services and those based on messaging services. The main difference is
+in who determines the recipients. In the former case, the notification service does, while in the latter
+case, the event publisher does.
+
+##### Notification Services
+
+Notification services use a true publish-subscribe model. Notification services are also sometimes
+called event services in the literature. In order to receive notifications, subscribers must send a
+subscription request to the middleware. The middleware manages the subscription itself, without
+informing the event publisher. When the publisher sends a notification to the middleware, the latter
+determines who the recipients are by looking at each subscriber’s subscription. A subscriber receives
+all those notifications that satisfy the subscription criteria.
+
+Systems using notification services generally use a push-push approach:
+The event publisher pushes notifications to the middleware, which then pushes them to the appropriate subscribers.
+
+##### Messaging Services
+
+Messaging services are in widespread use today. They act as middleware between senders and receivers,
+and are based on internally managed message queues. Messages are sent by writing them to the
+queue associated with the intended recipient, as shown in Figure 3-22.
+
+![Sending messages using a messaging service](images/messaging_service.jpg)
+
+Messaging services support point-to-point delivery, because any sender can send messages to any
+recipient connected to the service. The burden of choosing which recipients a message should go to
+is on the message sender, not the messaging service, because it is the sender that chooses which message
+queue it writes to.
+
+Systems using messaging services can use both push-push and push-pull delivery approaches.
+With the push-pull approach, the subscribers must fetch messages from the middleware. This
+approach can work in two ways:
+
+1. The messaging service notifies a client that a message has arrived. The subscriber then retrieves (pulls) the message
+   from the messaging service.
+2. The subscriber periodically polls the messaging service to see when messages are available.
+   Once messages are detected, the subscriber retrieves them from the messaging service.
+
+**TIP -** Centralized-delivery systems are pretty much the de facto standard for medium-sized, commercial,
+event-based distributed systems. By using redundant failover servers, you can build centralized-delivery
+systems with any desired degree of resilience to single points of failure. Regardless of whether a
+system uses notification services or messaging services, the advantage of centralized delivery is that
+it offers good scalability compared to direct delivery.
+
+### Distributed Delivery
+
 
 ## Delivery Synchrony
 
