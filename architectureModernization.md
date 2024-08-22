@@ -6,7 +6,6 @@ However, with the coming of automation and cloud technologies in 2008 and beyond
 the architecture of organizations and software systems is now free to serve the needs
 of the user or customer through value streams. To achieve this, we need architecture modernization for fast flow.
 
-
 When I first became an architect, software architecture was proudly practiced in a “big
 design upfront” fashion for creating new code from a clean slate—architecture as a
 blueprint was carried over as a metaphor from the building industry. Fast forward 15
@@ -24,3 +23,18 @@ teams working with other teams and the value exchange between the organization
 and its environment. Software decisions, product decisions, and business decisions are
 interconnected—it is hard to bring all players onto the same page and even harder to
 let people influence and negotiate decisions.
+
+Architecture discipline.
+
+The first step in making this transition is to upgrade our thinking tools to the multidisciplinary language of
+architecture modernization.
+
+Synthesis of visual models, thinking and communication tools, and collaborative design methods.
+
+# Preface
+
+I could see that many organizations still treated modernization as a technical exercise,
+lacking the domain, organizational, and strategic perspectives needed to exploit the full potential of modernization
+that some organizations were achieving.
+
+# Chapter 1: What is architecture modernization?
