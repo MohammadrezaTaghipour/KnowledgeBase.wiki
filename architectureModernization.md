@@ -85,3 +85,5 @@ we can explore how architecture modernization can contribute to each outcome.
 
 ![Jonathan Smart’s Better Value Sooner Safer Happier](images/Better_Value_Sooner_Safer_Happier.jpg)
 
+## 1.2 Independent value streams: The building blocks of modern architecture
+
