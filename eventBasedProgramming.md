@@ -2003,3 +2003,54 @@ be sent to multiple subscribers. The upper limit of subscribers supported is imp
 defined.
 
 ## Quality of Service
+
+Quality of Service (QoS) basically defines a number of added-value options that a delivery system
+can make available to users. In the QoS context, a service refers to a level of assurance regarding
+some aspect of notification delivery.
+
+The following categories:
+
+- Reliability
+- Priority
+- Timing
+- Throughput
+- Order
+
+### Reliability
+
+- At least once
+- Exactly once
+- At most, n times
+- Best effort
+- Certified delivery
+
+**TIP -** The first four options fall under the heading fire-and-forget, because the sender doesn’t know
+if and when a notification is delivered. Keep in mind that none of the reliability options guarantees delivery.
+
+### Priority
+
+As long as the delivery system can keep up with the publisher in sending notifications,
+priorities have no effect. If notifications can’t be delivered fast enough, or if the recipient goes offline,
+the notifications will have to be queued, and only then will the prioritization order become
+significant. When scanning the queue for the next notification to send, the delivery service must
+select the highest-priority item. If there are many with the same priority, a scheme
+must be supplied to choose which one goes first. FIFO order is generally the norm.
+
+**TIP -** When notifications are given priorities, the system designer’s intention is to change
+the delivery order. If causal order is important in a system—and it is often priority QoS attributes shouldn’t be set.
+
+### Timing
+
+
+
+
+
+
+
+
+
+
+
+
+
+
