@@ -2136,6 +2136,13 @@ During the second phase, one of the receivers might die after some of the receiv
 their commit. Dealing with this type of failure scenario and others requires adding complexity to the
 commit phase, the details of which are beyond the scope of this book.
 
+## Delivery Order
+
+When notifications reach their final destinations, they might arrive out of order, with respect to the
+order in which they were sent. There are several factors that can change the order, including propagation
+latency, system loading, and QoS ordering.
+
+### Causal Order
 
 
 
