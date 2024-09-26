@@ -2041,6 +2041,100 @@ the delivery order. If causal order is important in a system—and it is often p
 
 ### Timing
 
+Timing constraints are used to indicate the timing window within which a notification must be delivered.
+If delivery can’t be completed within this time, the notification is considered undeliverable and
+discarded.
+
+### Throughput
+
+Throughput indicates how much information a subscriber gets in a given period of time. In theory,
+subscribers should get all the notifications directed to them. In practice, there can be reasons to not
+allow all notifications to be delivered, such as insufficient bandwidth.
+
+### Order
+
+This category relates to the previous three and is significant only if a notification service can’t keep
+up with the publisher and is forced to queue notifications. When choosing the next notification to
+send from the queue, the service needs to know what criterion to use. The following are common ones:
+
+- **Any:** The order is not important. If no other QoS services are specified, FIFO order is the
+  default ordering.
+- **FIFO:** Notifications are delivered on a first-come, first-served basis, disregarding constraints
+  related to priority, timing, and throughput.
+- **Priority:** Notifications are delivered in order of priority.
+- **Deadline:** The notifications with the nearest expiration time are delivered first.
+
+**TIP -** Supporting QoS requires a certain amount of computing power, so QoS is usually available only
+if a dedicated notification service is used to handle delivery. QoS is not supported in non-distributed
+systems built with technologies like JavaBeans and .NET, in which the event source is responsible for
+notification delivery.
+
+### Transaction
+
+In some situations, it might be necessary for a group of notifications to be considered atomic, or
+indivisible. The intent is to either have all or none of the notifications processed, because processing
+only some of them would leave the system in an invalid state. There are two important cases in
+which groups of notifications occur:
+
+1. With one receiver
+2. With multiple receivers
+
+![Notifications to be processed as a group](images/QoSTransaction.jpg)
+
+In the single-receiver case, you don’t want the recipient to process any of the notifications
+unless it gets all of them. In the multiple-receiver case, you might not want any of the recipients to
+process their notification unless all the receivers got their notifications. For example, you might
+want the receiver that gets the n1 notification to wait until the other two receivers get the n2 and n3
+notifications, before processing n1. You can also combine the two cases together, if you send multiple
+notifications to multiple receivers.
+
+The question at this point is how to implement transactions?
+
+The communication protocol between the sender and receiver must be able to detect transmission failures.
+The single subscriber case is not too difficult to implement. What you need to do is create special 
+notifications to designate transactional commands. The notifications might be called BeginTransaction, 
+CommitTransaction, and RollbackTransaction. In the single-subscriber case in Figure 3-32, 
+you would wrap the notification sequence (n1, n2, n3)in a transaction by using the 
+sequence (BeginTransaction, n1, n2, n3, CommitTransaction), as shown in Figure 3-33.
+
+![Using transactions with a single receiver](images/UsingTransactionsWithaSingleReceiver.jpg)
+
+Using transacted deliveries like this, the subscriber would have to buffer all notifications received
+after a BeginTransaction, executing them only after a CommitTransaction was received. If the
+sender detected a failure of some kind after sending BeginTransaction but before sending Commit-
+Transaction, it could send a RollbackTransaction, causing the subscriber to disregard the previous
+notifications that were part of the transaction.
+
+#### Distributed Transactions
+
+Distributed transactions, involving multiple receivers, are more complicated because you have to
+make sure two things happen:
+
+1. All recipients get the intended notifications.
+2. All recipients get the CommitTransaction command.
+
+Because failures could occur after giving some of the receivers the CommitTransaction command,
+it is necessary to use a multistage commit process. A common approach is to use a two-phase commit
+process. Assume a sender needs to send notifications as part of a single transaction to three receivers,
+as shown back in Figure 3-32. All multistage commit approaches require the presence of a separate
+process (called the transaction coordinator) to coordinate the overall transaction. The sender instructs
+the transaction coordinator when to start a new transaction. The sender then sends notifications to
+each receiver, but the receivers don’t process them immediately. When the sender instructs the transaction
+coordinator to commit the transaction, the coordinator starts the two-phase commit process
+by doing the following:
+
+1. The coordinator asks if each receiver would be able to commit the notifications received but
+   not processed yet.
+2. If all receivers answer affirmatively, the coordinator sends a CommitTransaction command
+   to each receiver. If even one of the receivers answers negatively, the coordinator sends a
+   RollbackTransaction command to each receiver.
+
+Two-phase commits are not infallible and have the potential to leave the system in an undetermined
+state if a failure occurs at certain critical points in the commit process. For example, the
+coordinator might have received a collective affirmative answer for the first phase of the commit.
+During the second phase, one of the receivers might die after some of the receivers already performed
+their commit. Dealing with this type of failure scenario and others requires adding complexity to the
+commit phase, the details of which are beyond the scope of this book.
 
 
 
