@@ -2091,10 +2091,10 @@ notifications to multiple receivers.
 The question at this point is how to implement transactions?
 
 The communication protocol between the sender and receiver must be able to detect transmission failures.
-The single subscriber case is not too difficult to implement. What you need to do is create special 
-notifications to designate transactional commands. The notifications might be called BeginTransaction, 
-CommitTransaction, and RollbackTransaction. In the single-subscriber case in Figure 3-32, 
-you would wrap the notification sequence (n1, n2, n3)in a transaction by using the 
+The single subscriber case is not too difficult to implement. What you need to do is create special
+notifications to designate transactional commands. The notifications might be called BeginTransaction,
+CommitTransaction, and RollbackTransaction. In the single-subscriber case in Figure 3-32,
+you would wrap the notification sequence (n1, n2, n3)in a transaction by using the
 sequence (BeginTransaction, n1, n2, n3, CommitTransaction), as shown in Figure 3-33.
 
 ![Using transactions with a single receiver](images/UsingTransactionsWithaSingleReceiver.jpg)
@@ -2144,8 +2144,69 @@ latency, system loading, and QoS ordering.
 
 ### Causal Order
 
+The causal order indicates that notifications reach their destinations ordered in the same way as the events that
+triggered them.
 
+When dealing with causality, it is important to understand what I mean by event order.
+Events in the real world can occur at any time. If a software system is waiting for certain conditions
+to occur, there is going to be a difference between the time a condition occurs and the time it is detected
+as an event.
 
+For example, assume three conditions occur in the order e1, e2, e3. If the system uses a
+loop to check for each event, it might detect e3 first, then e1 and e2, as shown in Figure 3-34.
+
+After X checks for e1, that event occurs, so it is missed. The same thing occurs for e2, so X misses
+detecting the first two events, because they occur after their presence is checked in the polling loop.
+Object X does catch the third one, though. A bit later, the loop repeats, and the first two events are
+detected.
+
+![Detecting events in the wrong order](images/DetectingEventsInTheWrongOrder.jpg)
+
+**TIP -** To avoid detecting events out of order, the system could avoid polling and rely on real-time
+hardware detection.
+
+Notifications sent from a sender might trigger events in the receivers.
+** If notifications are delivered using procedure calls, each notification could directly invoke
+the appropriate event-handler method, ensuring that the various handlers are invoked
+in the same order as the incoming notifications**.
+But here again there is a potential problem regarding how to handle the incoming notifications
+that are **concurrent**, produced from callers in different processes or threads.
+
+A common ordering problem occurs with multicast event notifications. Consider the example
+in Figure 3-35.
+
+![system using multicast notifications](images/systemUsingMulticastNotifications.jpg)
+
+Object A detects event e1 and consequently sends a multicast notification, first to B and then to
+C. Object B treats the arrival of n1.1 as an event (which you can call e2), producing the notification
+n2 sent to C. An important issue is this: **Does n1.2 reach C before or after n2?** The diagram doesn’t
+tell us. The order of arrival of n1.2 and n2 **depends entirely on the implementation**. The order is
+causal if n1.2 reaches C before n2, because the event e1 occurred before event e2, which triggers n2.
+
+One approach is to add timestamps to each notification in a system.
+The timestamps are obtained from a centralized timeserver. During debugging,
+timestamps allow you to see the relative ordering of notifications captured using a diagnostic tool.
+At run time, however, timestamps don’t help as much as you might think. Using the example in
+Figure 3-35, assume Object C receives a timestamped notification n2 before n1.2. In all likelihood, C
+has no way of knowing that n1.2 is on its way, unless it waits for a certain amount of time, postponing
+the handling of n2.
+
+Another approach for ensuring the preservation of causal order is to add a number, taken from
+a monotonically increasing number sequence, to each notification sent in the system. A centralized
+number server would have to generate the numbers, so all notifications in a given system would use
+numbers obtained from the same server. Assume the notifications in Figure 3-35 were numbered as
+in Table 3-1.
+
+![Using Sequence Numbers to Order Notifications](images/UsingSequenceNumberstoOrderNotifications.jpg)
+
+Any numbering scheme is possible, as long as it identifies the relative order between two arbitrary
+values. The scheme makes missing notifications obvious, but you still have a problem. When C
+receives e2 with sequence number 2, how does it know that a notification with a smaller
+
+An entirely different approach uses formal methods to prove or deduce causal order.32 Rather
+than trying to determine causal order a posteriori, when notifications arrive, it can be more advantageous
+to design the delivery mechanism so that notifications are sent in the right order to begin
+with, **shifting the ordering emphasis from the receivers to the senders**.
 
 
 
