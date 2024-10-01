@@ -2162,8 +2162,8 @@ detected.
 
 ![Detecting events in the wrong order](images/DetectingEventsInTheWrongOrder.jpg)
 
-**TIP -** To avoid detecting events out of order, the system could avoid polling and rely on real-time
-hardware detection.
+**TIP -** **To avoid detecting events out of order, the system could avoid polling and rely on real-time
+hardware detection**.
 
 Notifications sent from a sender might trigger events in the receivers.
 ** If notifications are delivered using procedure calls, each notification could directly invoke
@@ -2207,6 +2207,75 @@ An entirely different approach uses formal methods to prove or deduce causal ord
 than trying to determine causal order a posteriori, when notifications arrive, it can be more advantageous
 to design the delivery mechanism so that notifications are sent in the right order to begin
 with, **shifting the ordering emphasis from the receivers to the senders**.
+
+### Partial Order
+
+![Identifying a partial system on which a partial ordering of notifications can be applied](images/partialOrderingOfNotificationsCanBeApplied.jpg)
+
+Partial order is much easier to deal with in a distributed system, because each system can maintain
+its own internal clock and order events according to this clock. Using partial ordering, you adopt
+a centrist view of notifications: The only ones you care about are those in a given subset of the overall
+system. The typical subset includes one part, with its direct neighbors. There are two broad ways
+notifications can be partially ordered: depth-first and breadth-first. The following sections describe
+them in some detail.
+
+#### Depth-First
+
+With depth-first delivery, an event source must block when sending a notification and remain
+blocked until the recipient is through processing the notification. The recipient’s processing might
+entail sending notifications to other components or even back to the original sender. Figure 3-37
+shows an example.
+
+![A system using depth-first notification delivery order](images/depth-firstNotificationDeliveryOrder.jpg)
+
+Following the detection of event e1, A sends a notification to B. While B is processing n1, A is
+blocked. When B gets the notification, it reacts by sending a notification n2 to C. While C is
+processing n2, B is also blocked. Once C is through, B unblocks and returns control to A, which now
+can send the next notification n3. Figure 3-38 shows the system timing.
+The delivery order might appear to be stable and predictable, but you must take care if event
+handlers can make reentrant calls back to the event source. If, after receiving n2, C sends a notification
+to A, A might not be prepared to handle it, since it is blocked waiting for B to finish handling n1.
+If A locks a resource before sending n1 and needs access to that resource to handle the callback from
+C, then the system deadlocks. A simple solution is to adopt the policy to never lock a resource while
+sending a notification.
+
+![The timing of depth-first delivery](images/timingOfdepth-firstDelivery.jpg)
+
+When dealing with multicast notifications, depth-first order can produce an ordering that isn’t
+causal. This can happen both in single-threaded and multithreaded systems. For example, consider
+the diagram in Figure 3-39, in which an event e1 triggers notifications n1.1 and n1.2 that are sent to
+B and C, respectively.
+
+![A depth-first system using multicast notifications](images/depth-firstSystemUsingMulticastNotifications.jpg)
+
+C receives the notification n2 before n1.2, because A blocks after sending n1.1. While A is blocked,
+B sends the notification n2 to C, making n1.2 and n2 reach C in non-causal order.
+Even though depth-first delivery doesn’t preserve causal order, it is used widely because it is
+easy to implement and reliable: The delivery order is fixed and guaranteed. The order is not a function of
+the delivery latency time. The only implementation requirement to support depth-first delivery is
+this: When sending a notification, the sender must block until the receiver has finished handling the
+notification.
+
+#### Breadth-First
+
+Breadth-first delivery is used primarily in concurrent systems. You can deliver notifications using
+either procedure calls or shared resources, but the delivery must be asynchronous. The event source
+must not block when sending a notification. Breadth-first delivery may provide causal ordering of
+notifications in some cases.
+
+![Breadth-first delivery timing](images/Breadth-firstDeliveryTiming.jpg)
+
+In order for A to be able to send n1.1 and n1.2 in a breadth-first manner, A must not block when
+sending n1.1. Right after sending n1.1, A sends n1.2. **The underpinning assumption in breadth-first
+delivery is that t11 < t12**, as shown in Figure 3-41. In some situations, due to uncontrollable delivery
+latencies, it might be possible to have t11 > t12. If this happens, n2 reaches C before n1.2, resulting
+in non-causal order.
+
+
+
+
+
+
 
 
 
