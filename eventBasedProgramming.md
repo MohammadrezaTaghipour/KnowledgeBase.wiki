@@ -2299,10 +2299,24 @@ before sending n2, and can do so by using a synchronous delivery protocol.
 **TIP -** Other solutions are possible for avoiding race conditions, but a completely generic solution that
 is easy to implement doesn’t currently exist.
 
+### Total Order
 
+![A system consisting of three concurrent processes](images/totalOrderOfConcurrentProcesses.jpg)
 
+How do you determine the partial order of ex
+and ey from the point of view of P2? In other words, how do you know whether to deliver ex or ey first to P2?
 
+Total order generally requires the presence of a centralized notification service that handles all
+notifications between processes. In large systems, multiple networked machines, arranged in some
+topology, can implement the service. When a notification arrives, it is delivered according to its
+global timestamp.
 
+There are two important variants of total order, first identified by Wilhelm and Schiper:34 strong
+and weak. Strong total order is used in systems with mobile nodes that can disconnect from the
+network and reconnect at a different physical network location. In these systems, strong total order
+guarantees that messages are delivered in the same order to all intended recipients, even in the presence
+of disconnections from the network and reconnections. Weak order applies to fixed systems, in
+which nodes aren’t mobile and don’t disconnect and reconnect to the network.
 
 
 
