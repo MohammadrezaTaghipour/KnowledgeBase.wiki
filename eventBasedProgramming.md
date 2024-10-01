@@ -2271,7 +2271,33 @@ delivery is that t11 < t12**, as shown in Figure 3-41. In some situations, due t
 latencies, it might be possible to have t11 > t12. If this happens, n2 reaches C before n1.2, resulting
 in non-causal order.
 
+#### Race Conditions
 
+Without explicit safeguards, breadth-first delivery can incur race conditions. To prevent a race
+condition in the system shown in Figure 3-41, B must not deliver n2 to C before A delivers n1.2 to C.
+If the values of t11 and t12 can vary, there could be situations in which C receives n2 before n1.2. The
+problem with race conditions is that they are hard to duplicate and therefore hard to detect and fix,
+but there are a number of workarounds.
+
+One solution might be to rearrange the notification multicasting order. For example, if A sends
+n1.1 to C first and then n1.2 to B, you can be confident that C gets the notification from A before
+getting the one from B, regardless of B’s timing, as shown in Figure 3-42.
+
+![Avoiding a race condition by reordering notifications](images/reorderingNotifications.jpg)
+
+Another solution to race conditions is to distribute the multicasting machinery throughout the
+system, as peer-to-peer architectures do. Instead of having A send two notifications, n1.1 and n1.2,
+it sends only the first one. In this notification, A adds extra information telling B to send n1.2 to C
+before doing anything else. The system is shown in Figure 3-43.
+
+![Using a notification relay system to handle multicasting](images/relaySystemToHandleMulticasting.jpg)
+
+The advantage of the relayer approach is that it is deterministically stable: C always gets n2 after
+n1.2, because B is in charge of sending both. Of course, B needs to wait for n1.2 to be delivered to C
+before sending n2, and can do so by using a synchronous delivery protocol.
+
+**TIP -** Other solutions are possible for avoiding race conditions, but a completely generic solution that
+is easy to implement doesn’t currently exist.
 
 
 
