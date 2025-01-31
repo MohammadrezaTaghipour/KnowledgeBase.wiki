@@ -21,3 +21,11 @@ Question 2:
     gibi (gi) = 1024^3 bytes
 
     example -> 4 Mi is 4*(1024^2) = 4,194,304 bytes
+
+Question 3:
+    What is STATIC allocation?
+    
+    the static allocation means the memory cells are determined in compiled time.
+    so defined variables live over the whole lifetime of the program.
+    nowadays, in C# you can define static variables to store data avaialbe globally in program.
+
