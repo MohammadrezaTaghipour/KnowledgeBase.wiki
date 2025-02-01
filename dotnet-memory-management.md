@@ -29,3 +29,11 @@ Question 3:
     so defined variables live over the whole lifetime of the program.
     nowadays, in C# you can define static variables to store data avaialbe globally in program.
 
+Question 4:
+    What is Activation Frame in stack?
+
+    when a subroutine is executed, an specific area is reserved in memory to hold some data.
+    the data includes arguments, local variables and return address.
+    the more nested subroutines calls, the more activation frame on the stack will be.
+
+    ![stack-activation-frame.jpg](images%2FdotnetMemoryManagement%2Fstack-activation-frame.jpg)
