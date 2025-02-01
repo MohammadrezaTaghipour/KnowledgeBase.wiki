@@ -38,3 +38,12 @@ Question 4:
 
 <img src="images/dotnetMemoryManagement/stack-activation-frame.jpg" width="400" height="200" />
 
+
+Question 5:
+    What is the Pointer?
+
+    a pointer is a variable in stack holding an address of place in memory.
+
+
+<img src="images/dotnetMemoryManagement/pointer.JPG" width="300" height="150" />
+
