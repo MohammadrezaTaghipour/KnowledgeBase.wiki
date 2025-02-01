@@ -47,3 +47,20 @@ Question 5:
 
 <img src="images/dotnetMemoryManagement/pointer.JPG" width="300" height="150" />
 
+
+Question 6:
+    What is Heap?
+
+    the Heap is a mechanism able to provide a continious block of memory with specified size.
+    this operaion is called dynamic memory allocation because both the size and actual location of the memory block do
+    not need to be known at compilation time.
+
+<img src="images/dotnetMemoryManagement/heap.JPG" width="300" height="150" />
+    
+Question 7:
+    What is heap Fragmentation?
+
+    it is a situation where there is no enough continous free space for a given object. 
+    although, in total there is enough space in heap.
+
+<img src="images/dotnetMemoryManagement/heap-fragmentation.JPG" width="300" height="150" />
