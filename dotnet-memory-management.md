@@ -36,8 +36,5 @@ Question 4:
     the data includes arguments, local variables and return address.
     the more nested subroutines calls, the more activation frame on the stack will be.
 
-```html
-<img src="images/dotnetMemoryManagement/stack-activation-frame.jpg" width="200" height="100" />
-```
-<img src="images/dotnetMemoryManagement/stack-activation-frame.jpg" width="500" height="300" />
+<img src="images/dotnetMemoryManagement/stack-activation-frame.jpg" width="400" height="200" />
 
