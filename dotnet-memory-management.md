@@ -64,3 +64,23 @@ Question 7:
     although, in total there is enough space in heap.
 
 <img src="images/dotnetMemoryManagement/heap-fragmentation.JPG" width="300" height="150" />
+
+
+Question 8:
+    What are Allocator, Mutator and Collector in automatic memory management?
+
+    the Mutator ...
+
+    the Allocator ...
+ 
+    the Collector ... it finds the true reachability of an object's lifetime and can make a better decision
+    about whether it is a good time to delete an object. it does its job by starting from the Mutator's roots and 
+    recursivly tracking the whole object's graph of a program.
+
+Question 9:
+    How a collector knows liveness of an object?
+
+    reachability ...    
+
+    reference counter ...
+
