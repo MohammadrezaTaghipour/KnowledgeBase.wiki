@@ -112,7 +112,14 @@ Question 2:
 Question 3:
     What is Cache Line?
 
-    
+    data between RAM and the cache is transferred via blocks called cache line.
+    you can not read or write data less than data from memory than the cache line size.
+    even if you want to read one single bit from memory, a whole 64-byte cache line will be populated.
+    Because of cache lines, data stored in memory is aligned on a 64-byte boundary. So, to read two
+    successive bytes, in the worst-case scenario two cache lines have to be consumed with a total size of 128 bytes.
+
+<img src="images/dotnetMemoryManagement/cache-line.JPG" width="400" height="250" />
+
 
 
 
