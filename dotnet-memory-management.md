@@ -98,6 +98,17 @@ Question 1:
 
 <img src="images/dotnetMemoryManagement/ddr.JPG" width="400" height="250" />
 
+Question 2:
+    What is Data Locality?
+
+    cach is based on a concept named Data Locality. you can distinguish two kinds of locality:
+        . Temporal locality: if you access some memory region, you will probably access it again in the near future.
+                             this make using a cache perfectly valid.
+
+        . Spatial locality: if you aceess some memory region, you will most probably access data from the close 
+                            neighborhood. this type of locality can become your ally if you cache a little more 
+                            surronding data than you currently need.
+
 
 
 
