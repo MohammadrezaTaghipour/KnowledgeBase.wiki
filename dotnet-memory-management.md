@@ -109,7 +109,10 @@ Question 2:
                             neighborhood. this type of locality can become your ally if you cache a little more 
                             surronding data than you currently need.
 
+Question 3:
+    What is Cache Line?
 
+    
 
 
 
