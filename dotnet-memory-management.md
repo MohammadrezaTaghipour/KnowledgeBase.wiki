@@ -84,3 +84,24 @@ Question 9:
 
     reference counter ...
 
+
+## Chapter 2: Low-Level Memory Management 
+
+
+Question 1:
+    What is Double Data Rate (DDR)?
+
+    there are some tricks used to overcome memory low internal clock frequency limitations.
+    most of them rely on multiplying the READ of data:
+        . sending data twice from the interanl memory cell within a single clock cycle.
+        . using internal buffering to make a few reads at once (burst mode) in one memory clock cycle.
+
+<img src="images/dotnetMemoryManagement/ddr.JPG" width="300" height="150" />
+
+
+
+
+
+
+
+
