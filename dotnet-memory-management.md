@@ -96,7 +96,7 @@ Question 1:
         . sending data twice from the interanl memory cell within a single clock cycle.
         . using internal buffering to make a few reads at once (burst mode) in one memory clock cycle.
 
-<img src="images/dotnetMemoryManagement/ddr.JPG" width="300" height="150" />
+<img src="images/dotnetMemoryManagement/ddr.JPG" width="400" height="250" />
 
 
 
