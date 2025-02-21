@@ -120,6 +120,19 @@ Question 3:
 
 <img src="images/dotnetMemoryManagement/cache-line.JPG" width="400" height="250" />
 
+Question 4:
+    How much data fits in 65,536 bytes?
+
+    1 Kib = 1024 bytes
+    65,536 bytes = 64 KiB
+    fore example, for text data each character in a typical ASCII text file takes 1 byte.
+                  so, 65,536 bytes can store 65,536 characters.
+
+Question 5:
+    How much data fits into the cache?
+
+    L1 cache has 64 KiB of data (split into 32 KiB for code and 32 KiB for data), while the L2 has 256 KiB and the 
+    L3 cache much bigger, is 8 MiB.
 
 
 
