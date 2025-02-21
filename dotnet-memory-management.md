@@ -134,8 +134,24 @@ Question 5:
     L1 cache has 64 KiB of data (split into 32 KiB for code and 32 KiB for data), while the L2 has 256 KiB and the 
     L3 cache much bigger, is 8 MiB.
 
+Question 6:
+    What is Cache Coherency?
+
+    due to simultaneous multithreading mechanism (SMT), each thread can run on a seprate processor and/or core, there
+    is a consitency problem of cached data. each core has its own version of the first- and second-level caches, and 
+    only the third level is shared. cache coherency is a mechanism describes how consistency of stored data is maintained,
+    and it is being applied by cachecoherency protocol – a way of informing about data changes between cores.
 
 
+Question 7:
+    What FALSE SHARING in cache coherency?
+
+
+<img src="images/dotnetMemoryManagement/false-sharing1.JPG" width="300" height="150" />
+
+<img src="images/dotnetMemoryManagement/false-sharing2.JPG" width="300" height="150" />
+
+<img src="images/dotnetMemoryManagement/false-sharing3.JPG" width="300" height="150" />
 
 
 
