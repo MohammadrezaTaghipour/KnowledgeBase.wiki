@@ -154,4 +154,17 @@ Question 7:
 <img src="images/dotnetMemoryManagement/false-sharing3.JPG" width="300" height="150" />
 
 
+Question 8:
+    What is Virtual Memory?
 
+    it is an abstraction which moves memory management logic into the operation system, whcih provides a so-called 
+    Virtual Address Space to any program. 
+
+Question 9:
+    What is Memory Page?
+
+    it would be so expensive to map virtual-to-physical space byte by byte, so it's instead done by continuous blocks 
+    of memory called PAGES. 
+
+<img src="images/dotnetMemoryManagement/page-mapping.png" width="300" height="150" />
+    
